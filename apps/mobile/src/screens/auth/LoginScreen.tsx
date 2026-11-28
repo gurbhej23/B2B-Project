@@ -357,13 +357,6 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                 >
                   <Text style={styles.modalPrimaryBtnText}>Send Reset Link</Text>
                 </TouchableOpacity>
-
-                <View style={styles.supportNoteBox}>
-                  <Text style={styles.supportNoteTitle}>Need instant commercial support?</Text>
-                  <Text style={styles.supportNoteBody}>
-                    Wholesale account managers can assist you directly at accounts@necessityindia.com or +91 98760 76067.
-                  </Text>
-                </View>
               </>
             ) : (
               <View style={styles.submittedBox}>

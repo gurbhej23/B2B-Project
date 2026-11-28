@@ -11,7 +11,6 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
-  Linking,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -299,21 +298,6 @@ export const AccountScreen: React.FC = () => {
           onPress: logout,
         },
       ]
-    );
-  };
-
-  // --- External Support Links ---
-  const handleCallHelpline = () => {
-    Linking.openURL('tel:9876076067').catch(() => {
-      Alert.alert('Contact Helpline', 'Dial +91 9876076067 for wholesale merchant support.');
-    });
-  };
-
-  const handleEmailSupport = () => {
-    Linking.openURL('mailto:accounts@necessityindia.com?subject=Wholesale%20Merchant%20Inquiry').catch(
-      () => {
-        Alert.alert('Email Support', 'Contact us at accounts@necessityindia.com');
-      }
     );
   };
 
@@ -672,7 +656,7 @@ export const AccountScreen: React.FC = () => {
             <View style={styles.iconPill}>
               <Icon name="bell" size={16} color={colors.primary} />
             </View>
-            <Text style={styles.sectionTitle}>Preferences & Commercial Desk</Text>
+            <Text style={styles.sectionTitle}>Preferences</Text>
           </View>
         </View>
 
@@ -702,43 +686,6 @@ export const AccountScreen: React.FC = () => {
             thumbColor={priceOffers ? colors.primary : '#999'}
           />
         </View>
-
-        <View style={styles.menuDivider} />
-
-        {/* Support actions */}
-        <TouchableOpacity
-          style={styles.interactiveRow}
-          onPress={handleCallHelpline}
-          activeOpacity={0.7}
-        >
-          <View style={styles.supportRowLeft}>
-            <View style={styles.smallCircleIcon}>
-              <Icon name="phone" size={14} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1, paddingRight: 6 }}>
-              <Text style={styles.interactiveRowTitle}>Customer Support Helpline</Text>
-              <Text style={styles.interactiveRowSub}>Direct line: +91 9876076067</Text>
-            </View>
-          </View>
-          <Icon name="chevron-right" size={16} color={colors.slate400} />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.interactiveRow}
-          onPress={handleEmailSupport}
-          activeOpacity={0.7}
-        >
-          <View style={styles.supportRowLeft}>
-            <View style={styles.smallCircleIcon}>
-              <Icon name="mail" size={14} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1, paddingRight: 6 }}>
-              <Text style={styles.interactiveRowTitle}>Commercial Accounts Desk</Text>
-              <Text style={styles.interactiveRowSub}>accounts@necessityindia.com</Text>
-            </View>
-          </View>
-          <Icon name="chevron-right" size={16} color={colors.slate400} />
-        </TouchableOpacity>
 
         <View style={styles.menuDivider} />
 

@@ -149,6 +149,22 @@ export const OrderDetailsScreen: React.FC = () => {
           name: user?.name || retailer?.businessName || order.retailerName || '',
         },
         theme: { color: colors.primary },
+        // Disable Pay Later and EMI
+        config: {
+          display: {
+            hide: [
+              { method: 'emi' },
+              { method: 'paylater' },
+            ],
+            preferences: {
+              show_default_blocks: true,
+            },
+          },
+        },
+        method: {
+          emi: false,
+          paylater: false,
+        },
       };
 
       const paymentData = await RazorpayCheckout.open(options);

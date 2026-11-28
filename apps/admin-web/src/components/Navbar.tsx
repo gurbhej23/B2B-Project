@@ -129,9 +129,9 @@ export const Navbar: React.FC = () => {
           {/* Page Title H1 next to hamburger */}
           <div className="flex items-center space-x-2 min-w-0">
             <span className="p-1 rounded-lg bg-[#FFF1E8] text-[#F47732] flex-shrink-0">
-              <PageIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <PageIcon className="h-5 w-5 sm:h-5 sm:w-5" />
             </span>
-            <h1 className="text-sm sm:text-base font-bold text-[#292929] tracking-tight truncate">
+            <h1 className="text-xl sm:text-base font-bold text-[#292929] tracking-tight truncate">
               {pageInfo.title}
             </h1>
           </div>

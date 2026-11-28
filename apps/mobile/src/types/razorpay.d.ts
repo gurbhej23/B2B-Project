@@ -37,6 +37,25 @@ declare module 'react-native-razorpay' {
       ondismiss?: () => void;
       animation?: boolean;
     };
+    config?: {
+      display?: {
+        hide?: Array<{ method: string }>;
+        preferences?: {
+          show_default_blocks?: boolean;
+        };
+        sequence?: string[];
+        blocks?: Record<string, any>;
+      };
+    };
+    method?: {
+      netbanking?: boolean;
+      card?: boolean;
+      wallet?: boolean;
+      upi?: boolean;
+      emi?: boolean;
+      paylater?: boolean;
+      [key: string]: boolean | undefined;
+    };
   }
 
   export default class RazorpayCheckout {

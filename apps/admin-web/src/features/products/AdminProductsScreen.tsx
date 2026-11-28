@@ -403,7 +403,7 @@ export const AdminProductsScreen: React.FC = () => {
       </div>
 
       {/* Secondary Filter Row: Brand, Stock, Sort */}
-      <div className="text-xs pt-1 lg:justify-between">
+      <div className="text-xs lg:justify-between">
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Category Filter */}
           <div className="w-70 sm:w-74">

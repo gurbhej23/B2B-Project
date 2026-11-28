@@ -21,17 +21,9 @@ export const AccountDisabledScreen: React.FC = () => {
 
         <View style={styles.supportBox}>
           <Text style={styles.supportTitle}>Need Assistance?</Text>
-          <Text style={styles.supportText}>
-            If you believe this is in error or wish to reactivate your trade account, please contact our commercial accounts team:
+          <Text style={[styles.supportText, { marginBottom: 0 }]}>
+            If you believe this is in error or wish to reactivate your trade account, please reach out to platform administration.
           </Text>
-          <View style={styles.contactItem}>
-            <Text style={styles.contactLabel}>Commercial Accounts Desk:</Text>
-            <Text style={styles.contactValue}>accounts@necessityindia.com</Text>
-          </View>
-          <View style={styles.contactItem}>
-            <Text style={styles.contactLabel}>Support Helpline:</Text>
-            <Text style={styles.contactValue}>+91 22 6123 4567</Text>
-          </View>
         </View>
 
         <TouchableOpacity style={styles.logoutButton} onPress={logout} activeOpacity={0.8}>
