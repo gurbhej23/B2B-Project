@@ -595,18 +595,6 @@ export const ProductDetailsScreen: React.FC = () => {
                   per {product.uom || 'unit'} {activeTiers.length > 0 ? '(Tier Discounted)' : ''}
                 </Text>
               </View>
-
-              {baseMrpPrice > effectiveProductPricePaise && (
-                <View style={styles.mrpCol}>
-                  <Text style={styles.mrpLabel}>MAX RETAIL PRICE</Text>
-                  <Text style={styles.mrpPrice}>{formatPaiseToINR(baseMrpPrice)}</Text>
-                  <View style={styles.savingsPill}>
-                    <Text style={styles.savingsText}>
-                      Save {Math.round(((baseMrpPrice - effectiveProductPricePaise) / baseMrpPrice) * 100)}%
-                    </Text>
-                  </View>
-                </View>
-              )}
             </View>
           )}
 

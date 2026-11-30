@@ -1030,12 +1030,6 @@ export const AdminProductsScreen: React.FC = () => {
                     {formatPaiseToINR(detailProduct.dealerPricePaise)}
                   </span>
                 </div>
-                <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">MRP</span>
-                  <span className="font-bold text-slate-800">
-                    {formatPaiseToINR(detailProduct.mrpPaise)}
-                  </span>
-                </div>
 
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-bold block">Available Stock</span>

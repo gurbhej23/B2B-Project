@@ -2645,7 +2645,7 @@ export const AddProductScreen: React.FC = () => {
                             <th className="py-2.5 px-3 text-left">Variant &amp; Attributes</th>
                             <th className="py-2.5 px-3 text-center">SKU</th>
                             <th className="py-2.5 px-3 text-center">Stock</th>
-                            <th className="py-2.5 px-3 text-center">Price / MRP (₹)</th>
+                            <th className="py-2.5 px-3 text-center">B2B Price (₹)</th>
                             <th className="py-2.5 px-3 text-center">GST / MOQ</th>
                             <th className="py-2.5 px-3 text-center">Status</th>
                             <th className="py-2.5 px-3 text-center">Actions</th>
@@ -2698,7 +2698,6 @@ export const AddProductScreen: React.FC = () => {
                                 </td>
                                 <td className="py-2.5 px-3 text-center">
                                   <div className="font-bold text-[#E95B2A]">₹{dealerRs}</div>
-                                  <div className="text-[10px] text-[#737373] line-through">MRP ₹{mrpRs}</div>
                                 </td>
                                 <td className="py-2.5 px-3 text-center text-[11px] text-[#292929]">
                                   <div>GST: {v.gstRatePercent !== undefined ? `${v.gstRatePercent}%` : `${gstRatePercent}%`}</div>
@@ -3170,7 +3169,7 @@ export const AddProductScreen: React.FC = () => {
               </div>
 
               {/* Stock and Pricing */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
                     Stock On Hand *
@@ -3198,22 +3197,6 @@ export const AddProductScreen: React.FC = () => {
                     className="w-full text-xs p-2.5 border border-[#F0E0D5] rounded-lg font-bold text-[#E95B2A] bg-white focus:ring-2 focus:ring-[#F47732]"
                   />
                   <p className="text-[9px] text-[#737373] mt-0.5">Default: ₹{dealerPriceRupees || '0'}</p>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
-                    MRP (₹)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={varMrp}
-                    onChange={(e) => setVarMrp(e.target.value)}
-                    placeholder={mrpRupees || 'Base MRP'}
-                    className="w-full text-xs p-2.5 border border-[#F0E0D5] rounded-lg font-bold bg-white text-[#292929] focus:ring-2 focus:ring-[#F47732]"
-                  />
-                  <p className="text-[9px] text-[#737373] mt-0.5">Default: ₹{mrpRupees || '0'}</p>
                 </div>
               </div>
 

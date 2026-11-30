@@ -179,19 +179,10 @@ export const PricingOffersScreen: React.FC = () => {
     e.preventDefault();
     if (!editingProduct) return;
 
-    const mrp = Number(mrpInput);
     const dealer = Number(dealerPriceInput);
 
-    if (isNaN(mrp) || mrp <= 0) {
-      setModalError('Valid MRP is required');
-      return;
-    }
     if (isNaN(dealer) || dealer <= 0) {
       setModalError('Valid B2B/Dealer price is required');
-      return;
-    }
-    if (dealer > mrp) {
-      setModalError('B2B dealer price cannot exceed MRP');
       return;
     }
 
@@ -200,7 +191,7 @@ export const PricingOffersScreen: React.FC = () => {
 
     try {
       await apiClient.patch(`/products/${editingProduct.id}`, {
-        mrpPaise: Math.round(mrp * 100),
+        mrpPaise: Math.round(dealer * 100),
         dealerPricePaise: Math.round(dealer * 100),
         offers,
         wholesaleTiers,
@@ -597,9 +588,7 @@ export const PricingOffersScreen: React.FC = () => {
                         <tr>
                           <th className="py-3 px-4 text-center">SKU / Item</th>
                           <th className="py-3 px-4 text-center">Category & Brand</th>
-                          <th className="py-3 px-4 text-center">MRP (₹)</th>
                           <th className="py-3 px-4 text-center">B2B Price (₹)</th>
-                          <th className="py-3 px-4 text-center">Retailer Price Difference</th>
                           <th className="py-3 px-4 text-center">Volume Slabs</th>
                           <th className="py-3 px-4 text-center">Account Tiers</th>
                           <th className="py-3 px-4 text-center">Action</th>
@@ -622,14 +611,8 @@ export const PricingOffersScreen: React.FC = () => {
                                 <div>{p.categoryName || '—'}</div>
                                 <div className="text-[#737373]/80 font-medium">{p.brand}</div>
                               </td>
-                              <td className="py-3 px-4 text-center font-mono text-[#737373]">
-                                ₹{mrp.toFixed(2)}
-                              </td>
                               <td className="py-3 px-4 text-center font-mono font-bold text-[#292929]">
                                 ₹{dealer.toFixed(2)}
-                              </td>
-                              <td className="py-3 px-4 text-center font-mono font-semibold text-[#E95B2A]">
-                                {diffPercent}% (₹{priceDiff.toFixed(2)})
                               </td>
                               <td className="py-3 px-4 text-center">
                                 {p.offers && p.offers.length > 0 ? (
@@ -694,18 +677,10 @@ export const PricingOffersScreen: React.FC = () => {
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#FFF8F3]/60 border border-[#F0E0D5] text-center text-xs">
+                          <div className="p-2.5 rounded-xl bg-[#FFF8F3]/60 border border-[#F0E0D5] text-center text-xs">
                             <div>
-                              <span className="text-[10px] text-[#737373] block uppercase font-medium">MRP</span>
-                              <span className="font-mono font-medium text-[#737373]">₹{mrp.toFixed(2)}</span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] text-[#737373] block uppercase font-medium">B2B</span>
+                              <span className="text-[10px] text-[#737373] block uppercase font-medium">B2B Price</span>
                               <span className="font-mono font-bold text-[#292929]">₹{dealer.toFixed(2)}</span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] text-[#737373] block uppercase font-medium">Margin</span>
-                              <span className="font-mono font-bold text-[#E95B2A]">{diffPercent}%</span>
                             </div>
                           </div>
 
@@ -803,35 +778,22 @@ export const PricingOffersScreen: React.FC = () => {
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929] mb-3 flex items-center gap-1.5">
                       <Tag className="h-3.5 w-3.5 text-[#F47732]" />
-                      Base Prices (Exclusive of GST)
+                      Base Price (Exclusive of GST)
                     </h4>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold text-[#292929] mb-1">MRP (₹)</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          required
-                          value={mrpInput}
-                          onChange={(e) => setMrpInput(e.target.value === '' ? '' : parseFloat(e.target.value))}
-                          className="w-full px-3 py-2 border border-[#F0E0D5] rounded-xl text-sm font-mono text-[#292929] bg-white focus:outline-none focus:border-[#F47732] focus:ring-1 focus:ring-[#F47732]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-[#292929] mb-1">
-                          B2B Dealer Price (₹)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          required
-                          value={dealerPriceInput}
-                          onChange={(e) =>
-                            setDealerPriceInput(e.target.value === '' ? '' : parseFloat(e.target.value))
-                          }
-                          className="w-full px-3 py-2 border border-[#F0E0D5] rounded-xl text-sm font-mono font-bold text-[#292929] bg-white focus:outline-none focus:border-[#F47732] focus:ring-1 focus:ring-[#F47732]"
-                        />
-                      </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#292929] mb-1">
+                        B2B Dealer Price (₹)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        required
+                        value={dealerPriceInput}
+                        onChange={(e) =>
+                          setDealerPriceInput(e.target.value === '' ? '' : parseFloat(e.target.value))
+                        }
+                        className="w-full px-3 py-2 border border-[#F0E0D5] rounded-xl text-sm font-mono font-bold text-[#292929] bg-white focus:outline-none focus:border-[#F47732] focus:ring-1 focus:ring-[#F47732]"
+                      />
                     </div>
                   </div>
 

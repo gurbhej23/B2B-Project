@@ -287,19 +287,6 @@ export const CatalogueScreen: React.FC = () => {
                   )}
                 </View>
               </View>
-
-              {mrp > dealerPrice && (
-                <View style={styles.mrpContainer}>
-                  <Text style={styles.mrpLabel}>MRP</Text>
-                  <Text style={styles.mrp}>{formatPaiseToINR(mrp)}</Text>
-                </View>
-              )}
-            </View>
-          )}
-
-          {marginPercent > 0 && !isPriceLocked && (
-            <View style={styles.marginTag}>
-              <Text style={styles.marginTagText}>{marginPercent}% Retail Margin</Text>
             </View>
           )}
 

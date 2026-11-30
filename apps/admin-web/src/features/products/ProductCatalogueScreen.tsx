@@ -319,11 +319,6 @@ export const ProductCatalogueScreen: React.FC = () => {
                           </div>
                           <span className="text-[11px] text-[#737373]"> / {product.uom}</span>
                         </div>
-                        {product.mrpPaise > effectivePrice && (
-                          <span className="text-xs text-[#737373] line-through">
-                            MRP: {formatPaiseToINR(product.mrpPaise)}
-                          </span>
-                        )}
                       </div>
                     )}
 

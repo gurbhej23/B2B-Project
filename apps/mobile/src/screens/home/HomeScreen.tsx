@@ -382,22 +382,7 @@ export const HomeScreen: React.FC = () => {
                             {formatPaiseToINR(dealerPrice)}
                           </Text>
                         </View>
-                        {mrp > dealerPrice && (
-                          <View style={styles.mrpContainer}>
-                            <Text style={styles.mrpLabel}>MRP</Text>
-                            <Text style={styles.mrpText}>{formatPaiseToINR(mrp)}</Text>
-                          </View>
-                        )}
                       </View>
-
-                      {/* Retail Margin Tag */}
-                      {marginPercent > 0 && (
-                        <View style={styles.marginTag}>
-                          <Text style={styles.marginTagText}>
-                            {marginPercent}% Retail Margin
-                          </Text>
-                        </View>
-                      )}
 
                       {/* MOQ & Variants info */}
                       <View style={styles.specRow}>
