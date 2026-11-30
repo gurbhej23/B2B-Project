@@ -62,7 +62,7 @@ export const RetailerDashboard: React.FC = () => {
             <div>
               <p className="font-semibold">Your business account is awaiting distributor approval.</p>
               <p className="text-xs text-[#737373] mt-0.5">
-                Necessity India administrators are reviewing your registration details. Your wholesale dealer pricing and catalog access will be activated upon approval.
+                Necessity India administrators are reviewing your registration details. Your B2B dealer pricing and catalog access will be activated upon approval.
               </p>
             </div>
           </div>

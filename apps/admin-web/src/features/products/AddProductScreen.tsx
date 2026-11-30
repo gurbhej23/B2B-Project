@@ -844,7 +844,7 @@ export const AddProductScreen: React.FC = () => {
     const dealerPrice = parseFloat(dealerPriceRupees);
 
     if (isNaN(dealerPrice) || dealerPrice <= 0) {
-      errors.dealerPriceRupees = 'Valid wholesale base price greater than ₹0 is required.';
+      errors.dealerPriceRupees = 'Valid B2B base price greater than ₹0 is required.';
     }
 
     if (![0, 5, 12, 18, 28].includes(Number(gstRatePercent))) {
@@ -1213,7 +1213,7 @@ export const AddProductScreen: React.FC = () => {
     }
   };
 
-  // Calculations for Wholesale Pricing & GST Breakdown
+  // Calculations for B2B Pricing & GST Breakdown
   const wholesaleBasePrice = Math.max(0, parseFloat(dealerPriceRupees) || 0);
   const currentGstRate = Number(gstRatePercent) || 0;
   const applicableGstRs = (wholesaleBasePrice * currentGstRate) / 100;
@@ -1401,7 +1401,7 @@ export const AddProductScreen: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-[11px] text-[#737373] mt-1">
-                    Single product with one SKU, one wholesale price, and one stock balance.
+                    Single product with one SKU, one B2B price, and one stock balance.
                   </p>
                 </button>
 
@@ -1968,10 +1968,10 @@ export const AddProductScreen: React.FC = () => {
                       clearFieldError('gstRatePercent');
                     }}
                     options={[
-                      { value: 0, label: '0% (Exempted Wholesale Goods)' },
-                      { value: 5, label: '5% (Essential Wholesale Goods)' },
+                      { value: 0, label: '0% (Exempted B2B Goods)' },
+                      { value: 5, label: '5% (Essential B2B Goods)' },
                       { value: 12, label: '12% (Apparel / Textiles / Specified)' },
-                      { value: 18, label: '18% (Standard Wholesale Rate)' },
+                      { value: 18, label: '18% (Standard B2B Rate)' },
                       { value: 28, label: '28% (Luxury / Specified Goods)' },
                     ]}
                   />
@@ -1982,7 +1982,7 @@ export const AddProductScreen: React.FC = () => {
                     </p>
                   ) : (
                     <p className="text-[10px] text-[#737373] mt-1">
-                      Tax added on wholesale base price during checkout
+                      Tax added on B2B base price during checkout
                     </p>
                   )}
                 </div>
@@ -2142,7 +2142,7 @@ export const AddProductScreen: React.FC = () => {
                     <>
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <p className="text-xs text-[#737373]">
-                          Configure continuous tiers starting at MOQ ({minOrderQuantity || 1} {uom}). Orders outside or below the first tier are charged at the base wholesale price (₹{dealerPriceRupees}).
+                          Configure continuous tiers starting at MOQ ({minOrderQuantity || 1} {uom}). Orders outside or below the first tier are charged at the base B2B price (₹{dealerPriceRupees}).
                         </p>
                         <div className="flex items-center gap-2">
                           <button
@@ -2334,7 +2334,7 @@ export const AddProductScreen: React.FC = () => {
                                   ₹{priceRs.toFixed(2)} / {uom}
                                 </span>
                                 <span className="text-[10px] font-bold text-emerald-600 block">
-                                  {discountPct > 0 ? `${discountPct}% off base wholesale` : 'Standard base rate'}
+                                  {discountPct > 0 ? `${discountPct}% off base B2B` : 'Standard base rate'}
                                 </span>
                                 <span className="text-[10px] text-slate-500 block mt-1">
                                   e.g. {exampleQty} {uom}s = ₹{(priceRs * exampleQty).toFixed(2)}
@@ -2347,7 +2347,7 @@ export const AddProductScreen: React.FC = () => {
                     </>
                   ) : (
                     <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center text-xs text-[#737373]">
-                      Bulk quantity discounts are currently disabled. All orders will be priced at the standard wholesale base price of{' '}
+                      Bulk quantity discounts are currently disabled. All orders will be priced at the standard B2B base price of{' '}
                       <span className="font-bold text-[#292929]">₹{wholesaleBasePrice.toFixed(2)}</span> per {uom}. Toggle the switch above to enable volume tiers.
                     </div>
                   )}
@@ -2813,7 +2813,7 @@ export const AddProductScreen: React.FC = () => {
                     <span className="text-[10px] text-[#737373]">{brand || '—'}</span>
                   </div>
                   <div className="bg-white p-2.5 rounded-lg border border-[#F0E0D5]">
-                    <span className="text-[10px] text-[#737373] block uppercase font-bold">Wholesale Pricing</span>
+                    <span className="text-[10px] text-[#737373] block uppercase font-bold">B2B Pricing</span>
                     <span className="font-bold text-[#E95B2A]">₹{wholesaleBasePrice.toFixed(2)}</span>
                     <span className="text-[10px] text-[#737373] block">
                       +{currentGstRate}% GST (₹{wholesalePriceInclGst.toFixed(2)} incl. tax)
@@ -2869,7 +2869,7 @@ export const AddProductScreen: React.FC = () => {
                       Visible in Customer Mobile App
                     </span>
                     <span className="text-[#737373]">
-                      Controls whether verified wholesale retailers see this product in their mobile ordering catalogue.
+                      Controls whether verified B2B retailers see this product in their mobile ordering catalogue.
                     </span>
                   </div>
                   <button
@@ -3034,11 +3034,12 @@ export const AddProductScreen: React.FC = () => {
 
       {/* PRODUCT VARIANT CREATION & EDIT MODAL */}
       {isVariantModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 !m-0">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 !m-0">
           <div
-            className="modal-card bg-white !bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-[#F0E0D5] space-y-4 max-h-[90vh] overflow-y-auto touch-scroll"
+            className="modal-card bg-white !bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#F0E0D5] max-h-[88vh] overflow-hidden flex flex-col"
             style={{ backgroundColor: '#FFFFFF' }}
           >
+            <div className="modal-scroll overflow-y-auto p-4 sm:p-6 space-y-4 flex-1 touch-scroll">
             <div className="flex items-center justify-between pb-3 border-b border-[#F0E0D5]">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-[#FFF1E8] rounded-lg text-[#F47732]">
@@ -3185,7 +3186,7 @@ export const AddProductScreen: React.FC = () => {
 
                 <div>
                   <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
-                    Wholesale Price (₹)
+                    B2B Price (₹)
                   </label>
                   <input
                     type="number"
@@ -3436,6 +3437,7 @@ export const AddProductScreen: React.FC = () => {
               >
                 {editingVariantIndex !== null ? 'Save Changes' : 'Add Variant'}
               </button>
+            </div>
             </div>
           </div>
         </div>

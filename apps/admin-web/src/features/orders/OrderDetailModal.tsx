@@ -462,7 +462,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                     Code: {order.retailerCode || (order.retailerId ? String(order.retailerId).slice(-6).toUpperCase() : 'N/A')}
                   </span>
                   <span className="bg-[#FFF1E7] text-[#E0620E] font-semibold px-2 py-0.5 rounded border border-[#FDE4D2]">
-                    Type: {order.retailerType || order.customerType || 'Wholesale Retailer'}
+                    Type: {order.retailerType || order.customerType || 'B2B Retailer'}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 mt-2">

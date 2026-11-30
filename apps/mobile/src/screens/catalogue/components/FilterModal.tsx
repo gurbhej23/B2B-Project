@@ -103,7 +103,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     <View style={styles.toggleLeft}>
                       <Text style={styles.toggleTitle}>In-Stock Items Only</Text>
                       <Text style={styles.toggleSubtitle}>
-                        Hide temporarily out of stock wholesale lines
+                        Hide temporarily out of stock B2B lines
                       </Text>
                     </View>
                     <View

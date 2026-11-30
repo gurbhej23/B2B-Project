@@ -115,7 +115,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       } else {
         Alert.alert(
           'Approval Pending ⏳',
-          'Your wholesale account is currently under review by our commercial operations team. Once verified, access to wholesale catalog and credit pricing will be activated.'
+          'Your business account is currently under review by our commercial operations team. Once verified, access to B2B catalog and credit pricing will be activated.'
         );
       }
     } catch (err: any) {
@@ -363,7 +363,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.successEmoji}>📬</Text>
                 <Text style={styles.submittedTitle}>Reset Instructions Requested</Text>
                 <Text style={styles.submittedBody}>
-                  If an approved wholesale account is associated with <Text style={styles.boldText}>{forgotEmail}</Text>, our commercial security desk has sent verification instructions.
+                  If an approved business account is associated with <Text style={styles.boldText}>{forgotEmail}</Text>, our commercial security desk has sent verification instructions.
                 </Text>
                 <TouchableOpacity
                   style={styles.modalPrimaryBtn}

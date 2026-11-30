@@ -307,7 +307,7 @@ export class ZohoIntegrationService {
       date: invoice.issueDate.toISOString().split('T')[0],
       due_date: invoice.dueDate.toISOString().split('T')[0],
       line_items: lineItems,
-      notes: invoice.notes || 'B2B Wholesale Tax Invoice issued by Necessity India Pvt. Ltd.',
+      notes: invoice.notes || 'B2B B2B Tax Invoice issued by Necessity India Pvt. Ltd.',
     };
 
     const url = `${ENV.ZOHO_API_BASE_URL}/invoices?organization_id=${ENV.ZOHO_ORGANIZATION_ID}`;

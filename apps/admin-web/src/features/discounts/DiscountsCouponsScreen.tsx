@@ -736,7 +736,7 @@ export const DiscountsCouponsScreen: React.FC = () => {
                 <p className="text-xs text-[#737373] mt-1">
                   {discountSearch || statusFilter !== 'all'
                     ? 'No discounts match your current search or status filter.'
-                    : 'Create your first promotional scheme to boost wholesale purchasing volume.'}
+                    : 'Create your first promotional scheme to boost B2B purchasing volume.'}
                 </p>
                 <button
                   onClick={() => openProductDiscountModal()}
@@ -1095,11 +1095,12 @@ export const DiscountsCouponsScreen: React.FC = () => {
 
       {/* MODAL: CREATE / EDIT PRODUCT DISCOUNT */}
       {isDiscountModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 !m-0">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 !m-0">
           <div
-            className="modal-card relative bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)] border border-[#F0E0D5] my-8 animate-dropdown-in"
+            className="modal-card relative bg-white rounded-2xl max-w-lg w-full shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)] border border-[#F0E0D5] max-h-[88vh] overflow-hidden flex flex-col animate-dropdown-in"
             style={{ backgroundColor: '#FFFFFF' }}
           >
+            <div className="modal-scroll overflow-y-auto p-6 sm:p-7 flex-1">
             {/* Header */}
             <div className="flex items-start justify-between pb-4 border-b border-[#F0E0D5] mb-5">
               <div>
@@ -1107,7 +1108,7 @@ export const DiscountsCouponsScreen: React.FC = () => {
                   {editingDiscount ? 'Edit Discount' : 'Create Discount'}
                 </h2>
                 <p className="text-xs text-[#737373] mt-0.5">
-                  Set up wholesale discount schemes and order incentives
+                  Set up B2B discount schemes and order incentives
                 </p>
               </div>
               <button
@@ -1386,17 +1387,19 @@ export const DiscountsCouponsScreen: React.FC = () => {
                 </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* MODAL: CREATE / EDIT COUPON */}
       {isCouponModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 !m-0">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 !m-0">
           <div
-            className="modal-card relative bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)] border border-[#F0E0D5] my-8 animate-dropdown-in"
+            className="modal-card relative bg-white rounded-2xl max-w-lg w-full shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)] border border-[#F0E0D5] max-h-[88vh] overflow-hidden flex flex-col animate-dropdown-in"
             style={{ backgroundColor: '#FFFFFF' }}
           >
+            <div className="modal-scroll overflow-y-auto p-6 sm:p-7 flex-1">
             {/* Header */}
             <div className="flex items-start justify-between pb-4 border-b border-[#F0E0D5] mb-5">
               <div>
@@ -1629,6 +1632,7 @@ export const DiscountsCouponsScreen: React.FC = () => {
                 </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}
@@ -1684,7 +1688,7 @@ export const DiscountsCouponsScreen: React.FC = () => {
                           {r.orderNumber || 'N/A'}
                         </td>
                         <td className="py-2.5 px-3 text-[#292929] text-center">
-                          {r.retailerName || (r as any).retailerId?.businessName || 'Wholesale Buyer'}
+                          {r.retailerName || (r as any).retailerId?.businessName || 'B2B Buyer'}
                         </td>
                         <td className="py-2.5 px-3 font-semibold text-emerald-600 text-center">
                           {formatPaiseToINR(r.discountAmountPaise)}

@@ -96,7 +96,7 @@ export const CartDrawer: React.FC = () => {
           {/* Header */}
           <div className="p-4 sm:p-6 bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <h2 className="text-lg font-bold">Wholesale Cart</h2>
+              <h2 className="text-lg font-bold">Order Cart</h2>
               <span className="text-xs bg-[#FFF1E8] text-[#F47732] border border-[#F0E0D5] font-semibold px-2.5 py-0.5 rounded-full">
                 {items.length} {items.length === 1 ? 'item' : 'items'}
               </span>
@@ -146,7 +146,7 @@ export const CartDrawer: React.FC = () => {
                 <Truck className="h-8 w-8" />
               </div>
               <h3 className="text-base font-semibold text-[#292929] mb-1">
-                Your wholesale cart is empty
+                Your order cart is empty
               </h3>
               <p className="text-xs text-[#737373] max-w-xs mb-6">
                 Browse our product catalogue of luxury towels, paper napkins, and
@@ -434,7 +434,7 @@ export const CartDrawer: React.FC = () => {
                     </>
                   ) : (
                     <span>
-                      Place Wholesale Order •{' '}
+                      Place B2B Order •{' '}
                       {summary ? formatPaiseToINR(summary.grandTotalPaise) : '...'}
                     </span>
                   )}

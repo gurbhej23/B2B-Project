@@ -570,7 +570,7 @@ export class DiscountService {
         !coupon.eligibleCustomerTypes.some((t) => t.toLowerCase() === customerType.toLowerCase())
       ) {
         throw ApiError.badRequest(
-          `Coupon code '${cleanCode}' is only available for eligible wholesale accounts (${coupon.eligibleCustomerTypes.join(', ')})`
+          `Coupon code '${cleanCode}' is only available for eligible business accounts (${coupon.eligibleCustomerTypes.join(', ')})`
         );
       }
     }
@@ -735,9 +735,9 @@ export class DiscountService {
         isActive: true,
       },
       {
-        name: 'Bulk Wholesaler Discount Group',
+        name: 'Bulk Bulk Buyer Discount Group',
         code: 'wholesaler-bulk',
-        description: 'Special additional incentives for high-volume wholesale dealers',
+        description: 'Special additional incentives for high-volume B2B dealers',
         discountPercent: 5,
         applicableCustomerTypes: [CustomerType.WHOLESALER, 'wholesaler', 'old'],
         isActive: true,

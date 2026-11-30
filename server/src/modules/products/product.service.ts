@@ -35,7 +35,7 @@ function transformProductForUser(
       id: p._id.toString(),
       availableStock,
       isPriceLocked: true,
-      priceLockReason: priceLockReason || 'Approval required to view wholesale pricing',
+      priceLockReason: priceLockReason || 'Approval required to view B2B pricing',
       dealerPricePaise: 0,
       mrpPaise: 0,
       tierPricing: [],
@@ -1316,7 +1316,7 @@ export class ProductService {
           throw new Error(`Invalid MRP value: ${row.mrp}`);
         }
         if (isNaN(rawDealerPrice) || rawDealerPrice < 0) {
-          throw new Error(`Invalid Wholesale/Dealer Price value: ${row.dealerPrice}`);
+          throw new Error(`Invalid B2B/Dealer Price value: ${row.dealerPrice}`);
         }
 
         // Convert to Paise (if user gave rupees e.g. 150 -> 15000 paise)
@@ -1498,7 +1498,7 @@ export class ProductService {
       'Category',
       'Brand',
       'MRP (INR)',
-      'Wholesale Price (INR)',
+      'B2B Price (INR)',
       'GST (%)',
       'HSN Code',
       'UOM',
@@ -1810,7 +1810,7 @@ export class ProductService {
     return {
       total: products.length,
       synced,
-      message: `Successfully processed Zoho sync for ${synced} wholesale products.`,
+      message: `Successfully processed Zoho sync for ${synced} B2B products.`,
     };
   }
 }

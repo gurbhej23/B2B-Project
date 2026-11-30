@@ -243,7 +243,7 @@ export class EmailService {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Wholesale Onboarding Application Received</title>
+  <title>B2B Onboarding Application Received</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0f172a; margin: 0; padding: 20px; color: #334155; }
     .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
@@ -267,12 +267,12 @@ export class EmailService {
   <div class="container">
     <div class="header">
       <h1>NECESSITY INDIA PVT. LTD.</h1>
-      <p>Institutional Supplies & Wholesale Distribution</p>
+      <p>Institutional Supplies & B2B Distribution</p>
     </div>
     <div class="content">
       <div class="badge">Application Under Review</div>
       <p style="font-size: 16px; font-weight: 600; color: #0F172A;">Dear ${customerName},</p>
-      <p>Thank you for submitting your wholesale customer registration with Necessity India for <strong>${businessName}</strong>.</p>
+      <p>Thank you for submitting your B2B customer registration with Necessity India for <strong>${businessName}</strong>.</p>
       <p>Your onboarding profile has been registered in our system and is currently undergoing institutional verification.</p>
 
       <table class="info-table">
@@ -300,7 +300,7 @@ export class EmailService {
 
       <div class="instructions">
         <h3>What Happens Next?</h3>
-        <p>To protect wholesale prices and trade margins, every account is reviewed by our compliance team. Once verified, you will receive an account approval notification email unlocking institutional pricing and ordering lines.</p>
+        <p>To protect B2B prices and trade margins, every account is reviewed by our compliance team. Once verified, you will receive an account approval notification email unlocking institutional pricing and ordering lines.</p>
       </div>
 
       <p style="font-size: 13px; color: #64748B;">If you have any questions or wish to submit additional trade documentation, please reply to this email or contact our support team.</p>
@@ -315,11 +315,11 @@ export class EmailService {
 
     const textContent = `
 NECESSITY INDIA PVT. LTD.
-Wholesale Onboarding Application Received
+B2B Onboarding Application Received
 
 Dear ${customerName},
 
-Thank you for submitting your wholesale customer registration for ${businessName}.
+Thank you for submitting your B2B customer registration for ${businessName}.
 Your onboarding application has been received and is currently under institutional verification.
 
 Application Summary:
@@ -330,7 +330,7 @@ Application Summary:
 - Mobile: +91 ${phone}
 
 What Happens Next:
-Our compliance team will review your submitted business credentials. Once approved, you will receive an account activation notification email with access to wholesale catalogs and ordering lines.
+Our compliance team will review your submitted business credentials. Once approved, you will receive an account activation notification email with access to B2B catalogs and ordering lines.
 
 Support Contact:
 Email: ${ENV.SUPPORT_EMAIL}
@@ -343,7 +343,7 @@ Necessity India Pvt. Ltd.
       const info = await transporter.sendMail({
         from: ENV.SMTP_FROM,
         to,
-        subject: `Wholesale Application Received – Reference #${referenceNumber.slice(-8).toUpperCase()}`,
+        subject: `B2B Application Received – Reference #${referenceNumber.slice(-8).toUpperCase()}`,
         text: textContent,
         html: htmlContent,
       });
@@ -384,7 +384,7 @@ Necessity India Pvt. Ltd.
 
     const appLoginUrl = ENV.CLIENT_WEB_URL ? `${ENV.CLIENT_WEB_URL}/login` : '';
     const formattedCustomerType =
-      customerType.toLowerCase() === 'old' ? 'Existing Wholesale Partner (Old)' : 'New Wholesale Account (New)';
+      customerType.toLowerCase() === 'old' ? 'Existing Business Partner (Old)' : 'New Business Account (New)';
 
     const htmlContent = `
 <!DOCTYPE html>
@@ -423,7 +423,7 @@ Necessity India Pvt. Ltd.
     <div class="content">
       <div class="badge">✓ Account Approved</div>
       <p class="greeting">Dear ${customerName},</p>
-      <p>We are pleased to inform you that your B2B wholesale ordering account for <strong>${businessName}</strong> has been verified and approved by our commercial accounts team.</p>
+      <p>We are pleased to inform you that your B2B B2B ordering account for <strong>${businessName}</strong> has been verified and approved by our commercial accounts team.</p>
       
       <table class="info-table">
         <tr>
@@ -448,13 +448,13 @@ Necessity India Pvt. Ltd.
         <h3>How to start placing orders:</h3>
         <p>1. Open the <strong>Necessity B2B</strong> mobile app on your smartphone or access the portal.<br>
         2. Sign in using your registered mobile number or email and password.<br>
-        3. Browse towels, napkins, cleaning chemicals, tray covers, and wholesale supplies at your approved tiered pricing.</p>
+        3. Browse towels, napkins, cleaning chemicals, tray covers, and B2B supplies at your approved tiered pricing.</p>
       </div>
 
       ${
         appLoginUrl
           ? `<div class="btn-container">
-        <a href="${appLoginUrl}" class="btn">Sign In to Wholesale Portal</a>
+        <a href="${appLoginUrl}" class="btn">Sign In to B2B Portal</a>
       </div>`
           : ''
       }
@@ -474,7 +474,7 @@ Necessity India Pvt. Ltd.
     const textContent = `
 Dear ${customerName},
 
-We are pleased to inform you that your B2B wholesale ordering account for ${businessName} has been approved by Necessity India Pvt. Ltd.
+We are pleased to inform you that your B2B B2B ordering account for ${businessName} has been approved by Necessity India Pvt. Ltd.
 
 Account Details:
 - Business Name: ${businessName}
@@ -485,7 +485,7 @@ Account Details:
 Instructions:
 1. Open the Necessity B2B mobile application or web portal.
 2. Sign in with your registered phone number or email and your password.
-3. Access institutional wholesale catalogue and place orders with full business credit terms.
+3. Access institutional B2B catalogue and place orders with full business credit terms.
 ${appLoginUrl ? `\nPortal Link: ${appLoginUrl}` : ''}
 
 Support Contact:
@@ -558,8 +558,8 @@ Necessity India Pvt. Ltd.
     </div>
     <div class="content">
       <p>Dear ${customerName},</p>
-      <p>Thank you for your interest in partnering with Necessity India Pvt. Ltd. for wholesale supplies for <strong>${businessName}</strong>.</p>
-      <p>After reviewing your commercial registration details, our verification team was unable to approve your wholesale account at this time.</p>
+      <p>Thank you for your interest in partnering with Necessity India Pvt. Ltd. for B2B supplies for <strong>${businessName}</strong>.</p>
+      <p>After reviewing your commercial registration details, our verification team was unable to approve your business account at this time.</p>
       
       ${
         reason
@@ -582,9 +582,9 @@ Necessity India Pvt. Ltd.
     const textContent = `
 Dear ${customerName},
 
-Thank you for your application for a wholesale B2B account for ${businessName}.
+Thank you for your application for a B2B B2B account for ${businessName}.
 
-Our verification team was unable to approve your wholesale account at this time.
+Our verification team was unable to approve your business account at this time.
 ${reason ? `\nReason: ${reason}\n` : ''}
 If you have updated business documentation or wish to clarify your registration, please reach out to our team at ${ENV.SUPPORT_EMAIL} or ${ENV.SUPPORT_PHONE}.
 
@@ -595,7 +595,7 @@ Necessity India Pvt. Ltd.
       const info = await transporter.sendMail({
         from: ENV.SMTP_FROM,
         to,
-        subject: 'B2B Wholesale Account Application Update',
+        subject: 'B2B Business Account Application Update',
         text: textContent,
         html: htmlContent,
       });
@@ -666,7 +666,7 @@ Necessity India Pvt. Ltd.
     <div class="content">
       <div class="badge">✕ Account Disabled</div>
       <p class="greeting">Dear ${customerName},</p>
-      <p>This is an official notice that your wholesale B2B ordering account for <strong>${businessName}</strong> has been disabled by an administrator.</p>
+      <p>This is an official notice that your B2B B2B ordering account for <strong>${businessName}</strong> has been disabled by an administrator.</p>
       
       <table class="info-table">
         <tr>
@@ -693,7 +693,7 @@ Necessity India Pvt. Ltd.
       }
 
       <p style="font-size: 14px; line-height: 1.6; color: #475569;">
-        While your account is disabled, you will be unable to log in to the wholesale mobile app or web portal, view catalogue pricing, or place purchase orders.
+        While your account is disabled, you will be unable to log in to the B2B mobile app or web portal, view catalogue pricing, or place purchase orders.
       </p>
 
       <p style="font-size: 13px; color: #64748b; margin-top: 24px;">
@@ -713,14 +713,14 @@ Necessity India Pvt. Ltd.
     const textContent = `
 Dear ${customerName},
 
-This is an official notice that your B2B wholesale ordering account for ${businessName} has been disabled by an administrator.
+This is an official notice that your B2B B2B ordering account for ${businessName} has been disabled by an administrator.
 
 Account Details:
 - Business: ${businessName}
 - Contact Person: ${customerName}
 - Status: Disabled / Inactive
 ${reason ? `\nReason: ${reason}\n` : ''}
-While disabled, your account is prevented from placing new wholesale orders or logging into the mobile application.
+While disabled, your account is prevented from placing new B2B orders or logging into the mobile application.
 
 To request reactivation or for questions, contact our support team:
 Email: ${ENV.SUPPORT_EMAIL}
@@ -809,7 +809,7 @@ Necessity India Pvt. Ltd.
     <div class="content">
       <div class="badge">✓ Account Enabled & Active</div>
       <p class="greeting">Dear ${customerName},</p>
-      <p>We are pleased to inform you that your B2B wholesale ordering account for <strong>${businessName}</strong> has been enabled and reactivated.</p>
+      <p>We are pleased to inform you that your B2B B2B ordering account for <strong>${businessName}</strong> has been enabled and reactivated.</p>
       
       <table class="info-table">
         <tr>
@@ -827,14 +827,14 @@ Necessity India Pvt. Ltd.
       </table>
 
       <div class="instructions">
-        <h3>Wholesale access restored:</h3>
-        <p>You can now log in to the <strong>Necessity B2B</strong> mobile app or wholesale portal to view current inventory, tiered institutional pricing, and place wholesale orders.</p>
+        <h3>B2B access restored:</h3>
+        <p>You can now log in to the <strong>Necessity B2B</strong> mobile app or B2B portal to view current inventory, tiered institutional pricing, and place B2B orders.</p>
       </div>
 
       ${
         appLoginUrl
           ? `<div class="btn-container">
-        <a href="${appLoginUrl}" class="btn">Sign In to Wholesale Portal</a>
+        <a href="${appLoginUrl}" class="btn">Sign In to B2B Portal</a>
       </div>`
           : ''
       }
@@ -852,14 +852,14 @@ Necessity India Pvt. Ltd.
     const textContent = `
 Dear ${customerName},
 
-We are pleased to inform you that your B2B wholesale ordering account for ${businessName} has been enabled and reactivated.
+We are pleased to inform you that your B2B B2B ordering account for ${businessName} has been enabled and reactivated.
 
 Account Details:
 - Business: ${businessName}
 - Contact Person: ${customerName}
 - Status: Enabled (Active)
 
-Wholesale access has been restored. You can now log in to the Necessity B2B mobile app or web portal to place orders.
+B2B access has been restored. You can now log in to the Necessity B2B mobile app or web portal to place orders.
 ${appLoginUrl ? `\nPortal Link: ${appLoginUrl}` : ''}
 
 Support Contact:
@@ -945,7 +945,7 @@ Necessity India Pvt. Ltd.
     <div class="content">
       <div class="badge">⚠ Account Suspended</div>
       <p class="greeting">Dear ${customerName},</p>
-      <p>This is an official communication to notify you that your wholesale B2B account for <strong>${businessName}</strong> has been <strong>suspended</strong> by the administrator.</p>
+      <p>This is an official communication to notify you that your B2B B2B account for <strong>${businessName}</strong> has been <strong>suspended</strong> by the administrator.</p>
       
       <table class="info-table">
         <tr>
@@ -972,7 +972,7 @@ Necessity India Pvt. Ltd.
       }
 
       <p style="font-size: 14px; line-height: 1.6; color: #475569;">
-        <strong>Account Impact:</strong> While your account is suspended, all active login sessions have been terminated. You will not be able to log in to the mobile application or web portal, view wholesale catalog pricing, or submit purchase orders.
+        <strong>Account Impact:</strong> While your account is suspended, all active login sessions have been terminated. You will not be able to log in to the mobile application or web portal, view B2B catalog pricing, or submit purchase orders.
       </p>
 
       <p style="font-size: 13px; color: #64748b; margin-top: 24px;">
@@ -992,14 +992,14 @@ Necessity India Pvt. Ltd.
     const textContent = `
 Dear ${customerName},
 
-This is an official notice that your wholesale B2B ordering account for ${businessName} has been suspended by an administrator.
+This is an official notice that your B2B B2B ordering account for ${businessName} has been suspended by an administrator.
 
 Account Details:
 - Business: ${businessName}
 - Contact Person: ${customerName}
 - Status: Suspended
 ${reason ? `\nReason: ${reason}\n` : ''}
-While suspended, all active sessions have been revoked and you are prevented from placing wholesale orders or logging into the mobile application.
+While suspended, all active sessions have been revoked and you are prevented from placing B2B orders or logging into the mobile application.
 
 To request review or reactivation, please contact our support desk:
 Email: ${ENV.SUPPORT_EMAIL}
@@ -1088,7 +1088,7 @@ Necessity India Pvt. Ltd.
     <div class="content">
       <div class="badge">✓ Account Unsuspended & Active</div>
       <p class="greeting">Dear ${customerName},</p>
-      <p>We are pleased to inform you that your wholesale B2B account for <strong>${businessName}</strong> has been <strong>unsuspended and reactivated</strong> by an administrator.</p>
+      <p>We are pleased to inform you that your B2B B2B account for <strong>${businessName}</strong> has been <strong>unsuspended and reactivated</strong> by an administrator.</p>
       
       <table class="info-table">
         <tr>
@@ -1106,14 +1106,14 @@ Necessity India Pvt. Ltd.
       </table>
 
       <div class="instructions">
-        <h3>Wholesale Ordering Access Restored:</h3>
-        <p>You can now log in to the <strong>Necessity B2B</strong> mobile app or wholesale portal with your registered mobile number and password, browse institutional prices, and submit orders.</p>
+        <h3>B2B Ordering Access Restored:</h3>
+        <p>You can now log in to the <strong>Necessity B2B</strong> mobile app or B2B portal with your registered mobile number and password, browse institutional prices, and submit orders.</p>
       </div>
 
       ${
         appLoginUrl
           ? `<div class="btn-container">
-        <a href="${appLoginUrl}" class="btn">Sign In to Wholesale Portal</a>
+        <a href="${appLoginUrl}" class="btn">Sign In to B2B Portal</a>
       </div>`
           : ''
       }
@@ -1131,14 +1131,14 @@ Necessity India Pvt. Ltd.
     const textContent = `
 Dear ${customerName},
 
-We are pleased to inform you that your wholesale B2B account for ${businessName} has been unsuspended and reactivated.
+We are pleased to inform you that your B2B B2B account for ${businessName} has been unsuspended and reactivated.
 
 Account Details:
 - Business: ${businessName}
 - Contact Person: ${customerName}
 - Status: Active / Unsuspended
 
-Your wholesale ordering privileges have been restored. You can now log into the Necessity B2B application or web portal to place purchase orders.
+Your B2B ordering privileges have been restored. You can now log into the Necessity B2B application or web portal to place purchase orders.
 ${appLoginUrl ? `\nPortal Link: ${appLoginUrl}` : ''}
 
 Support Contact:
@@ -1152,7 +1152,7 @@ Necessity India Pvt. Ltd.
       const info = await transporter.sendMail({
         from: ENV.SMTP_FROM,
         to,
-        subject: 'Your Wholesale Account Has Been Unsuspended & Reactivated - Necessity India',
+        subject: 'Your Business Account Has Been Unsuspended & Reactivated - Necessity India',
         text: textContent,
         html: htmlContent,
       });
@@ -1290,7 +1290,7 @@ Necessity India Pvt. Ltd.
     <div class="top-accent"></div>
     <div class="header">
       <h1 class="company-title">NECESSITY INDIA</h1>
-      <p class="company-subtitle">B2B Wholesale & Distribution</p>
+      <p class="company-subtitle">B2B B2B & Distribution</p>
     </div>
 
     <div class="content">
@@ -1568,13 +1568,13 @@ Necessity India Pvt. Ltd.
       badgeBg: '#fff7ed',
       badgeBorder: '#fed7aa',
       badgeColor: '#c2410c',
-      headline: 'Your Wholesale Order Has Been Placed',
-      message: 'Thank you for placing your wholesale order with Necessity India. Your order has been successfully registered in our platform and is currently awaiting administrative approval.',
+      headline: 'Your B2B Order Has Been Placed',
+      message: 'Thank you for placing your B2B order with Necessity India. Your order has been successfully registered in our platform and is currently awaiting administrative approval.',
     });
 
     const textContent = this.buildOrderStatusText(params, {
-      headline: 'Your Wholesale Order Has Been Placed (Pending)',
-      message: 'Thank you for placing your wholesale order with Necessity India. Your order has been successfully registered in our platform and is currently awaiting administrative approval.',
+      headline: 'Your B2B Order Has Been Placed (Pending)',
+      message: 'Thank you for placing your B2B order with Necessity India. Your order has been successfully registered in our platform and is currently awaiting administrative approval.',
     });
 
     try {
@@ -1621,12 +1621,12 @@ Necessity India Pvt. Ltd.
       badgeBorder: '#bbf7d0',
       badgeColor: '#15803d',
       headline: 'Your Order Has Been Approved',
-      message: 'We are pleased to inform you that your wholesale order has been approved by our accounts & sales team. Your order will now proceed to our warehouse fulfillment team for picking, packing, and dispatch preparation.',
+      message: 'We are pleased to inform you that your B2B order has been approved by our accounts & sales team. Your order will now proceed to our warehouse fulfillment team for picking, packing, and dispatch preparation.',
     });
 
     const textContent = this.buildOrderStatusText(params, {
       headline: 'Your Order Has Been Approved',
-      message: 'We are pleased to inform you that your wholesale order has been approved by our accounts & sales team. Your order will now proceed to our warehouse fulfillment team for picking, packing, and dispatch preparation.',
+      message: 'We are pleased to inform you that your B2B order has been approved by our accounts & sales team. Your order will now proceed to our warehouse fulfillment team for picking, packing, and dispatch preparation.',
     });
 
     try {
@@ -1673,13 +1673,13 @@ Necessity India Pvt. Ltd.
       badgeBorder: '#c7d2fe',
       badgeColor: '#4338ca',
       headline: 'Your Order Is On Its Way',
-      message: 'Great news! Your wholesale order has been inspected, packed, and dispatched from our warehouse facility. It is now on its way to your designated destination.',
+      message: 'Great news! Your B2B order has been inspected, packed, and dispatched from our warehouse facility. It is now on its way to your designated destination.',
       showDispatchDetails: true,
     });
 
     const textContent = this.buildOrderStatusText(params, {
       headline: 'Your Order Has Been Dispatched',
-      message: 'Great news! Your wholesale order has been inspected, packed, and dispatched from our warehouse facility. It is now on its way to your designated destination.',
+      message: 'Great news! Your B2B order has been inspected, packed, and dispatched from our warehouse facility. It is now on its way to your designated destination.',
       showDispatchDetails: true,
     });
 
@@ -1727,13 +1727,13 @@ Necessity India Pvt. Ltd.
       badgeBorder: '#a7f3d0',
       badgeColor: '#047857',
       headline: 'Your Order Has Been Picked Up',
-      message: 'This is to confirm that your wholesale order has been successfully picked up and collected. The order fulfillment cycle for this consignment is now complete.',
+      message: 'This is to confirm that your B2B order has been successfully picked up and collected. The order fulfillment cycle for this consignment is now complete.',
       showPickupDetails: true,
     });
 
     const textContent = this.buildOrderStatusText(params, {
       headline: 'Your Order Has Been Picked Up',
-      message: 'This is to confirm that your wholesale order has been successfully picked up and collected. The order fulfillment cycle for this consignment is now complete.',
+      message: 'This is to confirm that your B2B order has been successfully picked up and collected. The order fulfillment cycle for this consignment is now complete.',
       showPickupDetails: true,
     });
 
@@ -1780,12 +1780,12 @@ Necessity India Pvt. Ltd.
       badgeBg: '#eff6ff',
       badgeBorder: '#bfdbfe',
       badgeColor: '#1d4ed8',
-      headline: 'Your Wholesale Order Is Being Prepared',
+      headline: 'Your B2B Order Is Being Prepared',
       message: 'Your order is currently being picked and packed at our warehouse fulfillment facility. You will receive dispatch and tracking details once shipment is initiated.',
     });
 
     const textContent = this.buildOrderStatusText(params, {
-      headline: 'Your Wholesale Order Is Being Prepared',
+      headline: 'Your B2B Order Is Being Prepared',
       message: 'Your order is currently being picked and packed at our warehouse fulfillment facility. You will receive dispatch and tracking details once shipment is initiated.',
     });
 
@@ -1833,12 +1833,12 @@ Necessity India Pvt. Ltd.
       badgeBorder: '#a7f3d0',
       badgeColor: '#047857',
       headline: 'Consignment Delivered Successfully',
-      message: 'We are pleased to inform you that your wholesale consignment has been delivered to your facility address. Thank you for doing business with Necessity India.',
+      message: 'We are pleased to inform you that your B2B consignment has been delivered to your facility address. Thank you for doing business with Necessity India.',
     });
 
     const textContent = this.buildOrderStatusText(params, {
       headline: 'Consignment Delivered Successfully',
-      message: 'We are pleased to inform you that your wholesale consignment has been delivered to your facility address. Thank you for doing business with Necessity India.',
+      message: 'We are pleased to inform you that your B2B consignment has been delivered to your facility address. Thank you for doing business with Necessity India.',
     });
 
     try {
@@ -1885,12 +1885,12 @@ Necessity India Pvt. Ltd.
       badgeBorder: '#fecaca',
       badgeColor: '#b91c1c',
       headline: 'Order Status Update',
-      message: `Your wholesale order could not be approved at this time.${params.reason ? ` Reason: ${params.reason}` : ''} Please contact your sales representative or accounts manager for assistance.`,
+      message: `Your B2B order could not be approved at this time.${params.reason ? ` Reason: ${params.reason}` : ''} Please contact your sales representative or accounts manager for assistance.`,
     });
 
     const textContent = this.buildOrderStatusText(params, {
       headline: 'Order Status Update (Rejected)',
-      message: `Your wholesale order could not be approved at this time.${params.reason ? ` Reason: ${params.reason}` : ''} Please contact your sales representative or accounts manager for assistance.`,
+      message: `Your B2B order could not be approved at this time.${params.reason ? ` Reason: ${params.reason}` : ''} Please contact your sales representative or accounts manager for assistance.`,
     });
 
     try {
@@ -1964,7 +1964,7 @@ Necessity India Pvt. Ltd.
   <div class="container">
     <div class="header">
       <h1>Necessity India</h1>
-      <p>Institutional Wholesale & Facility Supplies</p>
+      <p>Institutional B2B & Facility Supplies</p>
     </div>
     <div class="body-content">
       <div class="badge">${statusTitle}</div>
@@ -2094,7 +2094,7 @@ Necessity India Pvt. Ltd.
   <div class="container">
     <div class="header">
       <h1>Necessity India</h1>
-      <p>Institutional Wholesale & Facility Supplies</p>
+      <p>Institutional B2B & Facility Supplies</p>
     </div>
     <div class="body-content">
       <div class="badge">Payment Unsuccessful</div>
@@ -2219,14 +2219,14 @@ Necessity India Pvt. Ltd.
   <div class="container">
     <div class="header">
       <h1>Necessity India</h1>
-      <p>Institutional Wholesale & Facility Supplies</p>
+      <p>Institutional B2B & Facility Supplies</p>
     </div>
     <div class="body-content">
       <div class="badge">Refund Processed</div>
       <h2 class="headline">Payment Refund Initiated</h2>
       <p class="subtext">
         Dear <strong>${params.customerName}</strong> (${params.businessName}),<br/>
-        A refund has been successfully initiated for your wholesale order <strong>#${params.orderNumber}</strong>. The funds are being reversed directly back to your original payment method.
+        A refund has been successfully initiated for your B2B order <strong>#${params.orderNumber}</strong>. The funds are being reversed directly back to your original payment method.
       </p>
 
       <table style="width: 100%; border-collapse: collapse; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; margin-bottom: 24px;">

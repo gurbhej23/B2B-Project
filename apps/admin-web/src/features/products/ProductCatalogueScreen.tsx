@@ -97,7 +97,7 @@ export const ProductCatalogueScreen: React.FC = () => {
                 <span className="text-xs font-semibold text-amber-900">Catalogue Preview Mode</span>
               </div>
               <p className="text-xs text-amber-700 mt-0.5">
-                Your wholesale account is currently under administrator review. Pricing and ordering are locked until business details and GST are verified.
+                Your business account is currently under administrator review. Pricing and ordering are locked until business details and GST are verified.
               </p>
             </div>
           </div>
@@ -114,7 +114,7 @@ export const ProductCatalogueScreen: React.FC = () => {
           <div className="hidden lg:block">
             <div className="flex items-center space-x-2 mb-1">
               <span className="text-xs bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                Wholesale Catalogue
+                Product Catalogue
               </span>
               <span className="text-xs text-[#737373]">GST-Registered B2B Pricing</span>
             </div>
@@ -302,7 +302,7 @@ export const ProductCatalogueScreen: React.FC = () => {
                           <Lock className="h-3.5 w-3.5 text-amber-600 flex-shrink-0" />
                           <span>Price Locked (Pending Verification)</span>
                         </div>
-                        <p className="text-[10px] text-[#737373] mt-1">Wholesale pricing visible after approval</p>
+                        <p className="text-[10px] text-[#737373] mt-1">B2B pricing visible after approval</p>
                       </div>
                     ) : (
                       <div className="flex items-baseline justify-between mb-3">

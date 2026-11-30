@@ -72,7 +72,7 @@ const envSchema = z.object({
     .transform((val) => val === true || val === 'true'),
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
-  SMTP_FROM: z.string().default('Necessity India Wholesale <orders@necessityindia.com>'),
+  SMTP_FROM: z.string().default('Necessity India B2B <orders@necessityindia.com>'),
   SUPPORT_EMAIL: z.string().default('support@necessityindia.com'),
   SUPPORT_PHONE: z.string().default('+91 22 2830 1122'),
 

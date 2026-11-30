@@ -20,27 +20,27 @@ const TAB_HEADER_CONFIG: Record<
 > = {
   HomeTab: {
     title: 'NECESSITY INDIA',
-    subtitle: 'Wholesale B2B Marketplace',
+    subtitle: 'B2B Marketplace',
     showCart: true,
   },
   CatalogueTab: {
-    title: 'WHOLESALE CATALOGUE',
+    title: 'PRODUCT CATALOGUE',
     subtitle: 'Commercial B2B Inventory',
     showCart: true,
   },
   CartTab: {
-    title: 'WHOLESALE CART',
+    title: 'ORDER CART',
     subtitle: 'Commercial Order Review',
     showCart: false,
   },
   OrdersTab: {
-    title: 'WHOLESALE ORDERS',
+    title: 'B2B ORDERS',
     subtitle: 'Commercial Order History',
     showCart: true,
   },
   AccountTab: {
     title: 'CUSTOMER ACCOUNT',
-    subtitle: 'Verified Wholesale Profile',
+    subtitle: 'Verified Business Profile',
     showCart: false,
   },
 };
@@ -54,7 +54,7 @@ export const MainTabNavigator: React.FC = () => {
         header: () => {
           const config = TAB_HEADER_CONFIG[route.name] || {
             title: 'NECESSITY INDIA',
-            subtitle: 'Wholesale B2B Marketplace',
+            subtitle: 'B2B Marketplace',
             showCart: true,
           };
           return (

@@ -99,7 +99,7 @@ export const HomeScreen: React.FC = () => {
   const customerTypeLabel = isDistributor
     ? 'Distributor'
     : isWholesaler
-      ? 'Wholesaler'
+      ? 'Bulk Buyer'
       : 'Retailer';
   return (
     <View style={[styles.screenContainer, { paddingTop: insets.top }]}>
@@ -115,7 +115,7 @@ export const HomeScreen: React.FC = () => {
           />
           <View style={styles.brandTextGroup}>
             <Text style={styles.brandName}>NECESSITY INDIA</Text>
-            <Text style={styles.brandSub}>Wholesale B2B Marketplace</Text>
+            <Text style={styles.brandSub}>B2B Marketplace</Text>
           </View>
         </View>
 
@@ -197,7 +197,7 @@ export const HomeScreen: React.FC = () => {
         {/* Hero Promotional Banner */}
         <View style={styles.promoBanner}>
           <View style={styles.promoLeft}>
-            <Text style={styles.promoHeading}>Quality Products. Better Wholesale Prices.</Text>
+            <Text style={styles.promoHeading}>Quality Products. Better B2B Prices.</Text>
             <Text style={styles.promoSubtext}>
               Institutional towels, dispensers, and cleaning supplies at certified dealer pricing.
             </Text>
@@ -256,7 +256,7 @@ export const HomeScreen: React.FC = () => {
         <View style={styles.sectionContainer}>
           <View style={styles.sectionHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={styles.sectionTitle}>Featured Wholesale Products</Text>
+              <Text style={styles.sectionTitle}>Featured B2B Products</Text>
               {featuredProducts.length > 0 && (
                 <View style={styles.countBadge}>
                   <Text style={styles.countBadgeText}>{featuredProducts.length}</Text>

@@ -413,8 +413,8 @@ export const CatalogueScreen: React.FC = () => {
             {isDistributor
               ? 'Distributor Account: Direct supply pricing active'
               : isWholesaler
-                ? 'Wholesaler Account: Bulk volume tier rates active'
-                : 'Verified wholesale rates are active for your account'}
+                ? 'Bulk Buyer Account: Bulk volume tier rates active'
+                : 'Verified B2B rates are active for your account'}
           </Text>
         </View>
       )}
@@ -468,7 +468,7 @@ export const CatalogueScreen: React.FC = () => {
           <Text style={styles.emptyTitle}>No Products Found</Text>
           <Text style={styles.emptySubtitle}>
             {searchQuery
-              ? `No wholesale items matched "${searchQuery}".`
+              ? `No B2B items matched "${searchQuery}".`
               : 'No products match the selected filters.'}
           </Text>
           <TouchableOpacity

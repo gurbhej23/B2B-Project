@@ -234,7 +234,7 @@ export const AnalyticsReportsScreen: React.FC = () => {
               {formatPaiseToINR(fin.grossOrderValuePaise || 0)}
             </span>
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">{orders.totalOrdersCount || 0} wholesale orders (excl. cancelled)</p>
+          <p className="text-[11px] text-slate-500 mt-1">{orders.totalOrdersCount || 0} B2B orders (excl. cancelled)</p>
         </div>
 
         {/* Collected Payments */}
@@ -402,7 +402,7 @@ export const AnalyticsReportsScreen: React.FC = () => {
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Top-Selling Products</h2>
-              <p className="text-xs text-slate-500">Highest gross revenue wholesale products</p>
+              <p className="text-xs text-slate-500">Highest gross revenue B2B products</p>
             </div>
             <Package className="h-4 w-4 text-[#F47732]" />
           </div>
@@ -434,7 +434,7 @@ export const AnalyticsReportsScreen: React.FC = () => {
         <div className="bg-white rounded-2xl border border-[#F0E0D5] p-5 shadow-xs">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Top Wholesale Clients</h2>
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Top B2B Clients</h2>
               <p className="text-xs text-slate-500">Highest gross purchasers and order volume</p>
             </div>
             <Users className="h-4 w-4 text-[#F47732]" />

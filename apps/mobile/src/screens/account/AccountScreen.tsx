@@ -68,7 +68,7 @@ export const AccountScreen: React.FC = () => {
   const customerTypeLabel = isDistributor
     ? 'Authorized Distributor'
     : isWholesaler
-      ? 'Verified Wholesaler'
+      ? 'Verified Bulk Buyer'
       : 'Verified Retailer';
 
   const userInitials = (user?.name || retailer?.businessName || 'NI')
@@ -150,7 +150,7 @@ export const AccountScreen: React.FC = () => {
   const handleDeleteAddress = (index: number) => {
     Alert.alert(
       'Delete Delivery Address',
-      'Are you sure you want to remove this delivery address from your wholesale account?',
+      'Are you sure you want to remove this delivery address from your business account?',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -289,7 +289,7 @@ export const AccountScreen: React.FC = () => {
   // --- Logout Action ---
   const handleLogout = () => {
     Alert.alert(
-      'Sign Out of Wholesale Account',
+      'Sign Out of Business Account',
       'Are you sure you want to securely sign out from this device?',
       [
         { text: 'Cancel', style: 'cancel' },
@@ -305,12 +305,12 @@ export const AccountScreen: React.FC = () => {
   // --- External Support Links ---
   const handleCallHelpline = () => {
     Linking.openURL('tel:9876076067').catch(() => {
-      Alert.alert('Contact Helpline', 'Dial +91 9876076067 for wholesale merchant support.');
+      Alert.alert('Contact Helpline', 'Dial +91 9876076067 for trade partner support.');
     });
   };
 
   const handleEmailSupport = () => {
-    Linking.openURL('mailto:accounts@necessityindia.com?subject=Wholesale%20Merchant%20Inquiry').catch(
+    Linking.openURL('mailto:accounts@necessityindia.com?subject=B2B%20Merchant%20Inquiry').catch(
       () => {
         Alert.alert('Email Support', 'Contact us at accounts@necessityindia.com');
       }
@@ -340,7 +340,7 @@ export const AccountScreen: React.FC = () => {
           <View style={styles.headerDetails}>
             <View style={styles.nameVerifiedRow}>
               <Text style={styles.businessTitle} numberOfLines={1}>
-                {retailer?.businessName || user?.name || 'Wholesale Partner'}
+                {retailer?.businessName || user?.name || 'Business Partner'}
               </Text>
               <View style={styles.verifiedBadge}>
                 <Icon name="check" size={11} color="#16834A" strokeWidth={2.5} />
@@ -406,7 +406,7 @@ export const AccountScreen: React.FC = () => {
         </View>
       </View>
 
-      {/* 2. Quick Action: My Wholesale Orders Shortcut */}
+      {/* 2. Quick Action: My B2B Orders Shortcut */}
       <TouchableOpacity
         style={styles.ordersShortcutCard}
         onPress={() => navigation.navigate('OrdersTab')}
@@ -416,7 +416,7 @@ export const AccountScreen: React.FC = () => {
           <Icon name="orders" size={20} color={colors.primary} strokeWidth={2} />
         </View>
         <View style={styles.shortcutTextBox}>
-          <Text style={styles.shortcutTitle}>My Wholesale Orders</Text>
+          <Text style={styles.shortcutTitle}>My B2B Orders</Text>
           <Text style={styles.shortcutSub}>
             Track active shipments, past orders & dispatch receipts
           </Text>
@@ -480,7 +480,7 @@ export const AccountScreen: React.FC = () => {
 
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>Business Name</Text>
-          <Text style={styles.infoValue}>{retailer?.businessName || 'Wholesale Buyer'}</Text>
+          <Text style={styles.infoValue}>{retailer?.businessName || 'B2B Buyer'}</Text>
         </View>
 
         {retailer?.tradeName ? (
@@ -575,7 +575,7 @@ export const AccountScreen: React.FC = () => {
           {deliveryAddresses.length === 0 ? (
             <View style={styles.emptyAddressBox}>
               <Text style={styles.emptyAddressText}>
-                No secondary shipping addresses added. Wholesale shipments default to your registered billing address.
+                No secondary shipping addresses added. B2B shipments default to your registered billing address.
               </Text>
             </View>
           ) : (
@@ -645,7 +645,7 @@ export const AccountScreen: React.FC = () => {
           <View style={styles.interactiveRowTextContainer}>
             <Text style={styles.interactiveRowTitle}>Change Login Password</Text>
             <Text style={styles.interactiveRowSub}>
-              Update your wholesale portal access credentials
+              Update your B2B portal access credentials
             </Text>
           </View>
           <Icon name="chevron-right" size={16} color={colors.slate400} />
@@ -680,7 +680,7 @@ export const AccountScreen: React.FC = () => {
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextContainer}>
             <Text style={styles.toggleTitle}>Order Status & Dispatch Alerts</Text>
-            <Text style={styles.toggleSub}>Receive push updates when wholesale shipments leave</Text>
+            <Text style={styles.toggleSub}>Receive push updates when B2B shipments leave</Text>
           </View>
           <Switch
             value={orderNotifications}
@@ -692,7 +692,7 @@ export const AccountScreen: React.FC = () => {
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextContainer}>
-            <Text style={styles.toggleTitle}>Wholesale Rate Card Alerts</Text>
+            <Text style={styles.toggleTitle}>B2B Rate Card Alerts</Text>
             <Text style={styles.toggleSub}>Notifications about special tier pricing & volume deals</Text>
           </View>
           <Switch
@@ -719,7 +719,7 @@ export const AccountScreen: React.FC = () => {
               <Icon name="file-text" size={14} color={colors.textSecondary} />
             </View>
             <Text style={[styles.interactiveRowTitle, { flex: 1, paddingRight: 6 }]}>
-              Terms & Conditions of Wholesale Supply
+              Terms & Conditions of B2B Supply
             </Text>
           </View>
           <Icon name="chevron-right" size={16} color={colors.slate400} />
@@ -789,7 +789,7 @@ export const AccountScreen: React.FC = () => {
             </View>
 
             <Text style={styles.modalDescription}>
-              Update your authorized buyer name and correspondence email for wholesale dispatch notices.
+              Update your authorized buyer name and correspondence email for B2B dispatch notices.
             </Text>
 
             <View style={styles.inputGroup}>
@@ -880,7 +880,7 @@ export const AccountScreen: React.FC = () => {
             </View>
 
             <Text style={styles.modalDescription}>
-              Enter commercial shipping or warehouse address for wholesale dispatches.
+              Enter commercial shipping or warehouse address for B2B dispatches.
             </Text>
 
             <View style={styles.inputGroup}>
@@ -938,7 +938,7 @@ export const AccountScreen: React.FC = () => {
                 thumbColor={addrIsDefault ? colors.primary : '#999'}
               />
               <Text style={styles.defaultCheckboxLabel}>
-                Set as default delivery address for wholesale checkout
+                Set as default delivery address for B2B checkout
               </Text>
             </View>
 
@@ -1086,10 +1086,10 @@ export const AccountScreen: React.FC = () => {
             <ScrollView showsVerticalScrollIndicator style={styles.legalScrollView}>
               {legalType === 'terms' ? (
                 <>
-                  <Text style={styles.legalSectionHead}>1. Wholesale Supply & Commercial Scope</Text>
+                  <Text style={styles.legalSectionHead}>1. B2B Supply & Commercial Scope</Text>
                   <Text style={styles.legalBodyText}>
                     All goods supplied by Necessity India are for verified commercial distribution,
-                    institutional use, or retail resale. Minimum Order Quantities (MOQ) and tiered wholesale
+                    institutional use, or retail resale. Minimum Order Quantities (MOQ) and tiered B2B
                     rates apply as stipulated on each product category.
                   </Text>
 
@@ -1101,7 +1101,7 @@ export const AccountScreen: React.FC = () => {
 
                   <Text style={styles.legalSectionHead}>3. Inspection & Returns</Text>
                   <Text style={styles.legalBodyText}>
-                    Merchants must inspect wholesale consignments upon delivery. Shortages or damaged cases
+                    Merchants must inspect B2B consignments upon delivery. Shortages or damaged cases
                     must be notified to the Commercial Desk within 48 hours with photographic proof.
                   </Text>
                 </>
@@ -1115,7 +1115,7 @@ export const AccountScreen: React.FC = () => {
 
                   <Text style={styles.legalSectionHead}>2. Data Security & Confidentiality</Text>
                   <Text style={styles.legalBodyText}>
-                    Your trade information and wholesale transaction history are protected under enterprise-grade
+                    Your trade information and B2B transaction history are protected under enterprise-grade
                     encryption and never shared or sold to third-party commercial marketing entities.
                   </Text>
                 </>

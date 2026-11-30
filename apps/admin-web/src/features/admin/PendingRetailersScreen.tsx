@@ -366,7 +366,7 @@ export const PendingRetailersScreen: React.FC = () => {
                       className="mt-0.5 text-[#F47732] focus:ring-[#F47732]"
                     />
                     <div>
-                      <span className="font-bold block">Wholesaler</span>
+                      <span className="font-bold block">Bulk Buyer</span>
                       <span className="text-[10px] text-[#737373] leading-tight">Bulk volume tiers & breaks</span>
                     </div>
                   </label>

@@ -32,7 +32,7 @@ export const HeaderCartButton: React.FC<HeaderCartButtonProps> = ({ tintColor, s
       style={[styles.btn, style]}
       onPress={handlePress}
       activeOpacity={0.75}
-      accessibilityLabel={`View wholesale cart with ${itemCount} products`}
+      accessibilityLabel={`View order cart with ${itemCount} products`}
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
     >
       <Icon name="cart" size={20} color={tintColor || colors.textPrimary} strokeWidth={2} />

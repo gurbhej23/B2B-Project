@@ -95,7 +95,7 @@ export const CommonHeader: React.FC<CommonHeaderProps> = ({
             style={styles.cartHeaderBtn}
             onPress={handleCartPress}
             activeOpacity={0.75}
-            accessibilityLabel={`View wholesale cart with ${itemCount} products`}
+            accessibilityLabel={`View order cart with ${itemCount} products`}
           >
             <Icon name="cart" size={20} color={colors.textPrimary} strokeWidth={2} />
             {itemCount > 0 && (

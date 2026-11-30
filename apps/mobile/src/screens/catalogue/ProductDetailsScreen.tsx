@@ -96,7 +96,7 @@ export const ProductDetailsScreen: React.FC = () => {
     return (
       <View style={styles.centerBox}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.centerText}>Loading wholesale specifications...</Text>
+        <Text style={styles.centerText}>Loading product specifications...</Text>
       </View>
     );
   }
@@ -226,7 +226,7 @@ export const ProductDetailsScreen: React.FC = () => {
     if ((product as any).isPriceLocked || isPendingApproval) {
       Alert.alert(
         'Account Verification Required',
-        'Your wholesale account is pending approval by the administrator. Ordering and cart are disabled until verified.'
+        'Your business account is pending approval by the administrator. Ordering and cart are disabled until verified.'
       );
       return;
     }
@@ -382,7 +382,7 @@ export const ProductDetailsScreen: React.FC = () => {
               ) : (
                 <View style={styles.noImageBox}>
                   <Icon name="box" size={36} color={colors.textSecondary} strokeWidth={1.5} />
-                  <Text style={styles.noImageText}>Wholesale Institutional Packaging</Text>
+                  <Text style={styles.noImageText}>Commercial Institutional Packaging</Text>
                 </View>
               )}
 
@@ -554,10 +554,10 @@ export const ProductDetailsScreen: React.FC = () => {
             <View style={styles.lockedPriceDetailsCard}>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
                 <Icon name="lock" size={14} color={colors.primaryDark} strokeWidth={2} style={{ marginRight: 6 }} />
-                <Text style={styles.lockedPriceDetailsTitle}>Wholesale Pricing Locked</Text>
+                <Text style={styles.lockedPriceDetailsTitle}>B2B Pricing Locked</Text>
               </View>
               <Text style={styles.lockedPriceDetailsText}>
-                Your wholesale buyer account is currently awaiting administrator verification. Tiered commercial rates and tax schedules will unlock once your account is verified.
+                Your B2B buyer account is currently awaiting administrator verification. Tiered commercial rates and tax schedules will unlock once your account is verified.
               </Text>
             </View>
           ) : (
@@ -566,12 +566,12 @@ export const ProductDetailsScreen: React.FC = () => {
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={styles.dealerPriceLabel}>
                     {isWholesaler
-                      ? 'BULK WHOLESALE RATE'
+                      ? 'BULK B2B RATE'
                       : isDistributor
                         ? 'DISTRIBUTOR CONTRACT RATE'
                         : (product as any).buyerCustomerType
                           ? `WHOLESALE (${String((product as any).buyerCustomerType).toUpperCase()})`
-                          : 'WHOLESALE RATE APPLIED'}
+                          : 'B2B RATE APPLIED'}
                   </Text>
                   {product.activeDiscount && (
                     <View style={styles.promoPill}>
@@ -810,7 +810,7 @@ export const ProductDetailsScreen: React.FC = () => {
         {activeTiers.length > 0 && (
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Wholesale Tier Pricing</Text>
+              <Text style={styles.sectionTitle}>B2B Tier Pricing</Text>
               <View style={styles.tierPill}>
                 <Text style={styles.tierPillText}>Volume Discount</Text>
               </View>
@@ -1082,7 +1082,7 @@ export const ProductDetailsScreen: React.FC = () => {
               <View style={styles.inCartPill}>
                 <Icon name="check" size={12} color="#15803D" strokeWidth={2.5} />
                 <Text style={styles.inCartPillText}>
-                  {inCartQty} {inCartQty === 1 ? 'unit' : 'units'} already in your wholesale cart
+                  {inCartQty} {inCartQty === 1 ? 'unit' : 'units'} already in your order cart
                 </Text>
               </View>
             )}

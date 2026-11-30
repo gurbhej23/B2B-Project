@@ -198,7 +198,7 @@ export const CheckoutScreen: React.FC = () => {
           <Text style={styles.successTitle}>Order Confirmed!</Text>
           <Text style={styles.successOrderNumber}>Order #{placedOrder.orderNumber}</Text>
           <Text style={styles.successDesc}>
-            Your wholesale institutional supply order has been received by our central warehouse team.
+            Your B2B institutional supply order has been received by our central warehouse team.
           </Text>
 
           <View style={styles.successSummaryBox}>

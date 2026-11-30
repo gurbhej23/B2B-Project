@@ -151,7 +151,7 @@ export const PricingOffersScreen: React.FC = () => {
       {
         minQuantity: 25,
         discountPercent: 5,
-        label: 'Volume Wholesale Slab (25+ units)',
+        label: 'Volume B2B Slab (25+ units)',
       },
     ]);
   };
@@ -187,11 +187,11 @@ export const PricingOffersScreen: React.FC = () => {
       return;
     }
     if (isNaN(dealer) || dealer <= 0) {
-      setModalError('Valid Wholesale/Dealer price is required');
+      setModalError('Valid B2B/Dealer price is required');
       return;
     }
     if (dealer > mrp) {
-      setModalError('Wholesale dealer price cannot exceed MRP');
+      setModalError('B2B dealer price cannot exceed MRP');
       return;
     }
 
@@ -456,10 +456,10 @@ export const PricingOffersScreen: React.FC = () => {
             <span>Commercial Policy</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#292929] tracking-tight">
-            Wholesale Pricing & Volume Offers
+            B2B Pricing & Volume Offers
           </h1>
           <p className="text-sm text-[#737373] mt-1">
-            Configure dealer wholesale rates, tiered customer discounts (New vs Established retailers), and quantity slab offers.
+            Configure dealer B2B rates, tiered customer discounts (New vs Established retailers), and quantity slab offers.
           </p>
         </div>
 
@@ -509,13 +509,13 @@ export const PricingOffersScreen: React.FC = () => {
 
       {activeView === 'matrix' ? (
         <>
-          {/* Wholesale Commercial Strategy Highlights */}
+          {/* B2B Commercial Strategy Highlights */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 !my-3">
             {/* Tier Card 1 */}
             <div className="bg-white border border-[#F0E0D5] rounded-2xl p-5 shadow-sm space-y-2">
               <div className="flex items-center gap-2 text-[#F47732]">
                 <Tag className="h-5 w-5" />
-                <h3 className="text-sm font-bold text-[#292929] uppercase tracking-wider">Wholesale Base Rate</h3>
+                <h3 className="text-sm font-bold text-[#292929] uppercase tracking-wider">B2B Base Rate</h3>
               </div>
               <p className="text-xs text-[#737373] leading-relaxed">
                 Standard dealer price applied to verified B2B retail partners. Displayed exclusively after retailer account activation.
@@ -532,7 +532,7 @@ export const PricingOffersScreen: React.FC = () => {
                 <h3 className="text-sm font-bold text-[#292929] uppercase tracking-wider">Account Tiers</h3>
               </div>
               <p className="text-xs text-[#737373] leading-relaxed">
-                Automatic tiered pricing incentives for established wholesale clients vs initial probationary orders.
+                Automatic tiered pricing incentives for established B2B clients vs initial probationary orders.
               </p>
               <div className="pt-2 text-xs font-semibold text-[#E95B2A]">
                 <span>Configurable per account category</span>
@@ -598,7 +598,7 @@ export const PricingOffersScreen: React.FC = () => {
                           <th className="py-3 px-4 text-center">SKU / Item</th>
                           <th className="py-3 px-4 text-center">Category & Brand</th>
                           <th className="py-3 px-4 text-center">MRP (₹)</th>
-                          <th className="py-3 px-4 text-center">Wholesale Price (₹)</th>
+                          <th className="py-3 px-4 text-center">B2B Price (₹)</th>
                           <th className="py-3 px-4 text-center">Retailer Price Difference</th>
                           <th className="py-3 px-4 text-center">Volume Slabs</th>
                           <th className="py-3 px-4 text-center">Account Tiers</th>
@@ -700,7 +700,7 @@ export const PricingOffersScreen: React.FC = () => {
                               <span className="font-mono font-medium text-[#737373]">₹{mrp.toFixed(2)}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] text-[#737373] block uppercase font-medium">Wholesale</span>
+                              <span className="text-[10px] text-[#737373] block uppercase font-medium">B2B</span>
                               <span className="font-mono font-bold text-[#292929]">₹{dealer.toFixed(2)}</span>
                             </div>
                             <div>
@@ -819,7 +819,7 @@ export const PricingOffersScreen: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-xs font-bold text-[#292929] mb-1">
-                          Wholesale Dealer Price (₹)
+                          B2B Dealer Price (₹)
                         </label>
                         <input
                           type="number"
@@ -854,7 +854,7 @@ export const PricingOffersScreen: React.FC = () => {
 
                     {offers.length === 0 ? (
                       <p className="text-xs text-[#737373] italic bg-[#FFF8F3]/50 p-3 rounded-xl border border-dashed border-[#F0E0D5]">
-                        No volume slabs active. Retailers will pay standard wholesale price regardless of order size.
+                        No volume slabs active. Retailers will pay standard B2B price regardless of order size.
                       </p>
                     ) : (
                       <div className="space-y-2">
@@ -922,7 +922,7 @@ export const PricingOffersScreen: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Wholesale Customer Account Tiers */}
+                  {/* B2B Customer Account Tiers */}
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929] flex items-center gap-1.5">
@@ -961,7 +961,7 @@ export const PricingOffersScreen: React.FC = () => {
                                 }}
                                 options={[
                                   { value: 'NEW_RETAILER', label: 'New Retailer (Probation)' },
-                                  { value: 'OLD_RETAILER', label: 'Established Wholesale' },
+                                  { value: 'OLD_RETAILER', label: 'Established B2B' },
                                   { value: 'VIP_DISTRIBUTOR', label: 'VIP / Master Distributor' },
                                 ]}
                               />
@@ -1048,11 +1048,11 @@ export const PricingOffersScreen: React.FC = () => {
             <div className="flex items-center gap-2 mb-2">
               <ShieldCheck className="h-5 w-5 text-[#F47732]" />
               <h3 className="text-sm font-bold text-[#292929] uppercase tracking-wider">
-                Wholesale Pricing Engine — 4-Level Resolution Hierarchy
+                B2B Pricing Engine — 4-Level Resolution Hierarchy
               </h3>
             </div>
             <p className="text-xs text-[#737373] mb-3">
-              When a verified customer browses products or calculates a wholesale order, the engine resolves price rules in strict sequential precedence so prices are never miscalculated or double-discounted:
+              When a verified customer browses products or calculates a B2B order, the engine resolves price rules in strict sequential precedence so prices are never miscalculated or double-discounted:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
               <div className="bg-white p-3 rounded-xl border border-[#F0E0D5]">
@@ -1068,7 +1068,7 @@ export const PricingOffersScreen: React.FC = () => {
               <div className="bg-white p-3 rounded-xl border border-[#F0E0D5]">
                 <div className="font-bold text-[#F47732] text-[11px] uppercase">3. Customer Type</div>
                 <div className="font-semibold text-slate-800 mt-0.5">Classification Rule</div>
-                <p className="text-[10px] text-slate-500 mt-1">Default rule configured for Wholesaler, Distributor, or Retailer classification.</p>
+                <p className="text-[10px] text-slate-500 mt-1">Default rule configured for Bulk Buyer, Distributor, or Retailer classification.</p>
               </div>
               <div className="bg-white p-3 rounded-xl border border-[#F0E0D5]">
                 <div className="font-bold text-[#F47732] text-[11px] uppercase">4. Product Default</div>
@@ -1087,7 +1087,7 @@ export const PricingOffersScreen: React.FC = () => {
                   Reusable Pricing Groups ({pricingGroups.length})
                 </h2>
                 <p className="text-xs text-[#737373]">
-                  Assign groups to customer accounts to unlock customized wholesale price lists and quantity breaks.
+                  Assign groups to customer accounts to unlock customized B2B price lists and quantity breaks.
                 </p>
               </div>
               <button
@@ -1130,7 +1130,7 @@ export const PricingOffersScreen: React.FC = () => {
                     <p className="text-xs text-slate-600 line-clamp-2">{group.description || 'No description provided'}</p>
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 capitalize">
-                        {group.customerTypeDefault || 'Wholesaler'}
+                        {group.customerTypeDefault || 'Bulk Buyer'}
                       </span>
                       <div className="flex items-center gap-1">
                         <button
@@ -1204,7 +1204,7 @@ export const PricingOffersScreen: React.FC = () => {
                     options={[
                       { value: 'all', label: 'All Types' },
                       { value: CustomerType.RETAILER, label: 'Retailer' },
-                      { value: CustomerType.WHOLESALER, label: 'Wholesaler' },
+                      { value: CustomerType.WHOLESALER, label: 'Bulk Buyer' },
                       { value: CustomerType.DISTRIBUTOR, label: 'Distributor' },
                     ]}
                   />
@@ -1448,7 +1448,7 @@ export const PricingOffersScreen: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Wholesale Tier A, Distributor National"
+                  placeholder="e.g. B2B Tier A, Distributor National"
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
                   className="w-full px-3 py-2 border border-[#F0E0D5] rounded-lg text-slate-900 focus:ring-1 focus:ring-[#F47732]"
@@ -1459,7 +1459,7 @@ export const PricingOffersScreen: React.FC = () => {
                 <label className="block font-bold text-slate-700 uppercase mb-1">Group Code</label>
                 <input
                   type="text"
-                  placeholder="e.g. wholesale-tier-a (auto-generated if empty)"
+                  placeholder="e.g. B2B-tier-a (auto-generated if empty)"
                   value={groupCode}
                   onChange={(e) => setGroupCode(e.target.value)}
                   className="w-full px-3 py-2 border border-[#F0E0D5] rounded-lg font-mono text-slate-900 focus:ring-1 focus:ring-[#F47732]"
@@ -1485,7 +1485,7 @@ export const PricingOffersScreen: React.FC = () => {
                     onChange={(val) => setGroupCustomerType(val as CustomerType)}
                     options={[
                       { value: CustomerType.RETAILER, label: 'Retailer' },
-                      { value: CustomerType.WHOLESALER, label: 'Wholesaler' },
+                      { value: CustomerType.WHOLESALER, label: 'Bulk Buyer' },
                       { value: CustomerType.DISTRIBUTOR, label: 'Distributor' },
                     ]}
                   />
@@ -1618,7 +1618,7 @@ export const PricingOffersScreen: React.FC = () => {
                       value={ruleCustomerType}
                       onChange={(val) => setRuleCustomerType(val as CustomerType)}
                       options={[
-                        { value: CustomerType.WHOLESALER, label: 'Wholesaler (Default)' },
+                        { value: CustomerType.WHOLESALER, label: 'Bulk Buyer (Default)' },
                         { value: CustomerType.DISTRIBUTOR, label: 'Distributor' },
                         { value: CustomerType.RETAILER, label: 'Retailer' },
                       ]}

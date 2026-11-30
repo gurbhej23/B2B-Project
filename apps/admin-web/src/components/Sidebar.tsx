@@ -365,17 +365,17 @@ export const Sidebar: React.FC = () => {
           {/* Bottom Section: Quick Cart & Sign Out */}
           <div className="pt-3 mt-2 border-t border-[#F0E0D5] flex-shrink-0">
 
-            {/* Wholesale Cart Drawer trigger if Retailer / Salesman or items in cart */}
+            {/* Order Cart Drawer trigger if Retailer / Salesman or items in cart */}
             {user && (user.role === UserRole.RETAILER || user.role === UserRole.SALESMAN || itemCount > 0) && (
               <button
                 type="button"
                 onClick={openCart}
                 className="w-full mb-2 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#292929] hover:text-[#F47732] bg-[#FFF8F3] hover:bg-[#FFF1E8] border border-[#F0E0D5] transition-all group"
-                title="Open Wholesale Cart"
+                title="Open Order Cart"
               >
                 <div className="flex items-center space-x-2.5">
                   <ShoppingCart className="h-4 w-4 text-[#F47732] group-hover:scale-105 transition-transform" />
-                  <span>Wholesale Cart</span>
+                  <span>Order Cart</span>
                 </div>
                 {itemCount > 0 ? (
                   <span className="bg-[#F47732] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center shadow-xs">

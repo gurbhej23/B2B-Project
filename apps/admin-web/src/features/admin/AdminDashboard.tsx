@@ -470,7 +470,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* SECTION 5: Recent Orders & Recent Customers (1 Row, 2 Columns List Grid) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Column 1: Recent Wholesale Orders List */}
+        {/* Column 1: Recent B2B Orders List */}
         <div className="bg-white rounded-2xl shadow-sm border border-[#F0E0D5] flex flex-col overflow-hidden">
           <div className="p-5 border-b border-[#F0E0D5] flex items-center justify-between gap-3">
             <div className="flex items-center space-x-3 min-w-0">
@@ -509,7 +509,7 @@ export const AdminDashboard: React.FC = () => {
             ) : !data?.recentOrders || data.recentOrders.length === 0 ? (
               <div className="p-8 text-center text-xs text-[#737373]">
                 <ShoppingCart className="h-8 w-8 text-[#D1D5DB] mx-auto mb-2" />
-                <p>No recent wholesale orders recorded yet.</p>
+                <p>No recent B2B orders recorded yet.</p>
               </div>
             ) : (
               data.recentOrders.map((order) => (

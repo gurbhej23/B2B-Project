@@ -448,7 +448,7 @@ export const AdminProductsScreen: React.FC = () => {
                   { value: 'createdAt', label: 'Date Created' },
                   { value: 'name', label: 'Product Name' },
                   { value: 'sku', label: 'SKU Code' },
-                  { value: 'dealerPricePaise', label: 'Wholesale Price' },
+                  { value: 'dealerPricePaise', label: 'B2B Price' },
                   { value: 'stockOnHand', label: 'Stock Level' },
                 ]}
                 size="sm"
@@ -860,11 +860,11 @@ export const AdminProductsScreen: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Card Metrics: Wholesale Price & Stock */}
+                  {/* Card Metrics: B2B Price & Stock */}
                   <div className="grid grid-cols-2 gap-2 bg-[#FFF8F3]/60 p-2.5 rounded-xl border border-[#F0E0D5]/70 text-xs">
                     <div>
                       <span className="text-[10px] text-[#737373] uppercase font-bold tracking-wider block">
-                        Wholesale Price
+                        B2B Price
                       </span>
                       <span className="font-black text-[#292929] text-sm tabular-nums">
                         {formatPaiseToINR(product.dealerPricePaise)}
@@ -1025,7 +1025,7 @@ export const AdminProductsScreen: React.FC = () => {
                   <span className="font-bold text-slate-800">{detailProduct.categoryName || 'General'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Wholesale Price</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">B2B Price</span>
                   <span className="font-bold text-emerald-700">
                     {formatPaiseToINR(detailProduct.dealerPricePaise)}
                   </span>

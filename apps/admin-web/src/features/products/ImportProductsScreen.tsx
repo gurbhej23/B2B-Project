@@ -202,10 +202,10 @@ export const ImportProductsScreen: React.FC = () => {
           </Link>
           <div>
             <h1 className="text-sm lg:text-xl font-bold text-[#292929] flex items-center gap-2">
-              Bulk Import Wholesale Products (CSV / Excel)
+              Bulk Import B2B Products (CSV / Excel)
             </h1>
             {/* <p className="text-xs text-[#737373] mt-0.5">
-              Upload multiple product catalogues, wholesale rates, and opening inventory balances using CSV spreadsheets.
+              Upload multiple product catalogues, B2B rates, and opening inventory balances using CSV spreadsheets.
             </p> */}
           </div>
         </div>
@@ -272,7 +272,7 @@ export const ImportProductsScreen: React.FC = () => {
                 className="rounded border-[#F0E0D5] text-[#F47732] focus:ring-[#F47732]"
               />
               <span className="text-[#292929] font-medium">
-                <strong>Update existing products:</strong> If an existing product matches by SKU, update its specifications, wholesale pricing, and tax details.
+                <strong>Update existing products:</strong> If an existing product matches by SKU, update its specifications, B2B pricing, and tax details.
               </span>
             </label>
 
@@ -336,7 +336,7 @@ export const ImportProductsScreen: React.FC = () => {
                   <th className="py-2.5 px-3 text-center">Category</th>
                   <th className="py-2.5 px-3 text-center">Brand</th>
                   <th className="py-2.5 px-3 text-center">MRP (₹)</th>
-                  <th className="py-2.5 px-3 text-center">Wholesale (₹)</th>
+                  <th className="py-2.5 px-3 text-center">B2B (₹)</th>
                   <th className="py-2.5 px-3 text-center">GST %</th>
                   <th className="py-2.5 px-3 text-center">Stock</th>
                 </tr>
@@ -382,7 +382,7 @@ export const ImportProductsScreen: React.FC = () => {
                     <span className="font-mono text-[#737373]">₹{row.mrp || row.MRP || '0'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#737373] block uppercase">Wholesale</span>
+                    <span className="text-[10px] text-[#737373] block uppercase">B2B</span>
                     <span className="font-mono font-bold text-[#E95B2A]">₹{row.dealerPrice || row['Dealer Price'] || '0'}</span>
                   </div>
                   <div>

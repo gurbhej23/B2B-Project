@@ -201,7 +201,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const handleSubmitApplication = async () => {
     setErrorMessage(null);
     if (!termsAccepted) {
-      setErrorMessage('You must accept the Wholesale Trading Terms & Conditions to proceed.');
+      setErrorMessage('You must accept the B2B Trading Terms & Conditions to proceed.');
       return;
     }
 
@@ -295,7 +295,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       if (statusData.isApproved || statusData.accountStatus === 'ACTIVE') {
         Alert.alert(
           'Approved! 🎉',
-          'Your wholesale trade account has been approved by administration. You can sign in right now.',
+          'Your B2B trade account has been approved by administration. You can sign in right now.',
           [{ text: 'Sign In Now', onPress: () => navigation.navigate('Login') }]
         );
       } else if (statusData.accountStatus === 'REJECTED') {
@@ -329,7 +329,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 
             <Text style={styles.successTitle}>Registration Submitted</Text>
             <Text style={styles.successSub}>
-              Your wholesale customer onboarding application has been registered with Necessity India.
+              Your B2B customer onboarding application has been registered with Necessity India.
             </Text>
 
             {/* Reference Details Box */}
@@ -393,7 +393,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               <View style={{ flex: 1 }}>
                 <Text style={styles.noticeTitle}>Institutional Security Verification</Text>
                 <Text style={styles.noticeBody}>
-                  To protect wholesale prices and trade margins, every new customer account is verified by our compliance team before unlocking institutional catalogs and credit lines.
+                  To protect B2B prices and trade margins, every new customer account is verified by our compliance team before unlocking institutional catalogs and credit lines.
                 </Text>
               </View>
             </View>
@@ -516,7 +516,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         {currentStep === 1 && (
           <View style={styles.stepContent}>
             <View style={styles.stepInfoBox}>
-              <Text style={styles.stepHeadline}>Create Wholesale Profile</Text>
+              <Text style={styles.stepHeadline}>Create Business Profile</Text>
               <Text style={styles.stepSubline}>Enter your primary contact info and secure login password.</Text>
             </View>
 
@@ -807,7 +807,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.termsText}>
                   I confirm that all information provided is accurate and agree to the{' '}
                   <Text style={styles.termsLink} onPress={() => setShowTermsModal(true)}>
-                    Wholesale B2B Trading Terms & Privacy Policy
+                    B2B B2B Trading Terms & Privacy Policy
                   </Text>.
                 </Text>
               </TouchableOpacity>
@@ -896,14 +896,14 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.modalOverlay}>
           <View style={styles.stateModalCard}>
             <View style={styles.stateModalHeader}>
-              <Text style={styles.stateModalTitle}>B2B Wholesale Terms</Text>
+              <Text style={styles.stateModalTitle}>B2B B2B Terms</Text>
               <TouchableOpacity onPress={() => setShowTermsModal(false)} style={styles.closeBtn}>
                 <Text style={styles.closeBtnText}>✕</Text>
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.termsScroll}>
               <Text style={styles.termsPara}>
-                1. <Text style={styles.reviewBold}>Wholesale Eligibility:</Text> Accounts on Necessity India are intended exclusively for commercial business entities, licensed retailers, wholesalers, and institutional buyers.
+                1. <Text style={styles.reviewBold}>B2B Eligibility:</Text> Accounts on Necessity India are intended exclusively for commercial business entities, licensed retailers, wholesalers, and institutional buyers.
               </Text>
               <Text style={styles.termsPara}>
                 2. <Text style={styles.reviewBold}>Minimum Order Quantities (MOQ):</Text> All products are supplied in manufacturer-sealed master cartons. Orders must meet individual SKU MOQs.

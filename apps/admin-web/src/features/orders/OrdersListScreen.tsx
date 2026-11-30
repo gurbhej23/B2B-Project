@@ -465,7 +465,7 @@ export const OrdersListScreen: React.FC = () => {
                 order.placedByName ||
                 retailer.businessName ||
                 order.retailerName ||
-                'Wholesale Buyer';
+                'B2B Buyer';
 
               const customerPhone =
                 retailer.phone ||

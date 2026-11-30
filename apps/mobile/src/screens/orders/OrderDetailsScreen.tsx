@@ -179,7 +179,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const handleCancelOrder = () => {
     Alert.alert(
-      'Cancel Wholesale Order',
+      'Cancel B2B Order',
       `Are you sure you want to cancel Order #${order?.orderNumber}? Credit reservations will be automatically restored.`,
       [
         { text: 'Keep Order', style: 'cancel' },
@@ -562,7 +562,7 @@ export const OrderDetailsScreen: React.FC = () => {
           <Text style={styles.sectionTitle}>Commercial Tax & Billing</Text>
 
           <View style={styles.calcRow}>
-            <Text style={styles.calcLabel}>Wholesale Subtotal</Text>
+            <Text style={styles.calcLabel}>B2B Subtotal</Text>
             <Text style={styles.calcValue}>{formatPaiseToINR(order.subtotalPaise)}</Text>
           </View>
 

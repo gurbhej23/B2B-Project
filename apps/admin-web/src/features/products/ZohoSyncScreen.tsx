@@ -100,7 +100,7 @@ export const ZohoSyncScreen: React.FC = () => {
   };
 
   const handleSyncAll = async () => {
-    if (!window.confirm('Do you want to initiate a full sync of all active wholesale products to Zoho Inventory?')) {
+    if (!window.confirm('Do you want to initiate a full sync of all active B2B products to Zoho Inventory?')) {
       return;
     }
 
@@ -306,7 +306,7 @@ export const ZohoSyncScreen: React.FC = () => {
           </div>
           <h3 className="text-base font-bold text-[#292929]">Automatic Zoho Books & Inventory Invoicing Pipeline</h3>
           <p className="text-xs text-[#737373] max-w-3xl leading-relaxed">
-            Wholesale orders placed on the B2B mobile portal automatically trigger sales order and tax invoice generation in Zoho Books. Stock on hand is balanced with Zoho Inventory Item Masters using standardized SKU identifiers.
+            B2B orders placed on the B2B mobile portal automatically trigger sales order and tax invoice generation in Zoho Books. Stock on hand is balanced with Zoho Inventory Item Masters using standardized SKU identifiers.
           </p>
         </div>
         <Link

@@ -33,7 +33,7 @@ export const PendingApprovalScreen: React.FC = () => {
           }
           Alert.alert(
             'Account Approved! 🎉',
-            'Your account has been approved by administration. You can now login to access wholesale pricing.',
+            'Your account has been approved by administration. You can now login to access B2B pricing.',
             [
               { text: 'Go to Login', onPress: logout },
             ]
@@ -50,7 +50,7 @@ export const PendingApprovalScreen: React.FC = () => {
 
       Alert.alert(
         'Verification Check ⏳',
-        'Your account application is still under review by administration. Once approved, wholesale access will unlock automatically.'
+        'Your account application is still under review by administration. Once approved, B2B access will unlock automatically.'
       );
     } catch (err: any) {
       Alert.alert('Verification Check', extractErrorMessage(err) || 'Could not verify status. Please try again.');
@@ -93,7 +93,7 @@ export const PendingApprovalScreen: React.FC = () => {
 
         <View style={styles.infoBanner}>
           <Text style={styles.infoText}>
-            Our commercial accounts team will verify your GSTIN and business credentials. Once approved, you will have instant access to wholesale dealer pricing, tiered discounts, and institutional credit terms.
+            Our commercial accounts team will verify your GSTIN and business credentials. Once approved, you will have instant access to B2B dealer pricing, tiered discounts, and institutional credit terms.
           </Text>
         </View>
 

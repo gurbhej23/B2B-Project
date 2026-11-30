@@ -1090,7 +1090,7 @@ export const CustomerManagementScreen: React.FC = () => {
                           let label = 'Regular';
                           let badgeClasses = 'bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]';
                           if (rawType === 'wholesaler' || rawType === 'old') {
-                            label = 'Wholesaler';
+                            label = 'Bulk Buyer';
                             badgeClasses = 'bg-blue-50 text-blue-700 border border-blue-200';
                           } else if (rawType === 'distributor') {
                             label = 'Distributor';
@@ -1254,7 +1254,7 @@ export const CustomerManagementScreen: React.FC = () => {
               let typeLabel = 'Regular';
               let typeBadgeClasses = 'bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]';
               if (rawType === 'wholesaler' || rawType === 'old') {
-                typeLabel = 'Wholesaler';
+                typeLabel = 'Bulk Buyer';
                 typeBadgeClasses = 'bg-blue-50 text-blue-700 border border-blue-200';
               } else if (rawType === 'distributor') {
                 typeLabel = 'Distributor';
@@ -1492,7 +1492,7 @@ export const CustomerManagementScreen: React.FC = () => {
                         type="text"
                         value={editBusinessName}
                         onChange={(e) => setEditBusinessName(e.target.value)}
-                        placeholder="e.g. Acme Wholesale"
+                        placeholder="e.g. Acme B2B"
                         required
                         className="w-full px-3 py-1.5 text-xs border border-[#F0E0D5] rounded-lg focus:ring-2 focus:ring-[#F47732] focus:border-[#F47732]"
                       />
@@ -1864,7 +1864,7 @@ export const CustomerManagementScreen: React.FC = () => {
                   <div className="py-8 text-center text-slate-500 border border-dashed border-slate-200 rounded-lg p-6">
                     <ShoppingBag className="h-8 w-8 text-slate-300 mx-auto mb-2" />
                     <p className="font-semibold text-slate-700">No orders placed yet</p>
-                    <p className="text-[11px] text-slate-400 mt-1">This customer has not recorded any wholesale orders.</p>
+                    <p className="text-[11px] text-slate-400 mt-1">This customer has not recorded any B2B orders.</p>
                   </div>
                 ) : (
                   <div className="border border-[#F0E0D5] rounded-lg overflow-hidden">
@@ -1971,10 +1971,10 @@ export const CustomerManagementScreen: React.FC = () => {
           <div className="bg-[#FFF8F3] border border-[#F0E0D5] p-3 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div>
               <p className="text-slate-800 font-semibold text-xs">
-                Wholesale Customer Onboarding Application Review
+                B2B Customer Onboarding Application Review
               </p>
               <p className="text-slate-500 text-[11px] mt-0.5">
-                Review all submitted registration credentials before activating wholesale catalog access and trade pricing.
+                Review all submitted registration credentials before activating B2B catalog access and trade pricing.
               </p>
             </div>
             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -2142,7 +2142,7 @@ export const CustomerManagementScreen: React.FC = () => {
                   </span>
                 </div>
                 <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                  <span className="text-slate-400 block text-[11px] font-medium">Terms & Wholesale Policy</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Terms & B2B Policy</span>
                   <span className="font-bold text-emerald-700 text-xs mt-0.5 flex items-center gap-1">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Accepted on Submission
@@ -2165,7 +2165,7 @@ export const CustomerManagementScreen: React.FC = () => {
             <div className="flex items-center gap-1.5 border-b border-[#F0E0D5] pb-2">
               <Sliders className="h-4 w-4 text-[#F47732]" />
               <h4 className="text-xs font-bold text-[#292929] uppercase tracking-wider">
-                Wholesale Account Configuration & Tier Assignment
+                Business Account Configuration & Tier Assignment
               </h4>
             </div>
 
@@ -2180,7 +2180,7 @@ export const CustomerManagementScreen: React.FC = () => {
                   onChange={(val) => setApprovalCustomerType(val as CustomerType)}
                   options={[
                     { value: CustomerType.RETAILER, label: 'Retailer (Store / Shop)' },
-                    { value: CustomerType.WHOLESALER, label: 'Wholesaler (Bulk Buyer)' },
+                    { value: CustomerType.WHOLESALER, label: 'Bulk Buyer (Bulk Buyer)' },
                     { value: CustomerType.DISTRIBUTOR, label: 'Distributor (Regional)' },
                   ]}
                 />
@@ -2303,7 +2303,7 @@ export const CustomerManagementScreen: React.FC = () => {
           ) : null}
 
           <p className="text-slate-600">
-            Rejecting this application will prevent the customer from accessing wholesale pricing and ordering. An
+            Rejecting this application will prevent the customer from accessing B2B pricing and ordering. An
             informative notification will be emailed to them if configured.
           </p>
 
@@ -2372,7 +2372,7 @@ export const CustomerManagementScreen: React.FC = () => {
                 Are you sure you want to disable "{selectedCustomer?.businessName}"?
               </span>
               <p className="text-xs leading-relaxed text-amber-700">
-                Disabling will immediately revoke all active mobile & web sessions. The customer will be blocked from logging in, viewing wholesale prices, or placing orders.
+                Disabling will immediately revoke all active mobile & web sessions. The customer will be blocked from logging in, viewing B2B prices, or placing orders.
               </p>
             </div>
           </div>
@@ -2534,7 +2534,7 @@ export const CustomerManagementScreen: React.FC = () => {
                 Unsuspend "{customerToUnsuspend?.businessName}"?
               </span>
               <p className="text-xs leading-relaxed text-emerald-800">
-                Reactivating this account will restore access to the wholesale marketplace, re-enable account login permissions, and retain all previous orders, invoices, registration details, and credit history.
+                Reactivating this account will restore access to the B2B marketplace, re-enable account login permissions, and retain all previous orders, invoices, registration details, and credit history.
               </p>
             </div>
           </div>
@@ -2624,7 +2624,7 @@ export const CustomerManagementScreen: React.FC = () => {
                 Suspend "{customerToSuspend?.businessName}"?
               </span>
               <p className="text-xs leading-relaxed text-rose-800">
-                Suspending this customer will terminate all active login sessions, immediately block access to the wholesale catalogue and order placement, and deliver a formal suspension notification email to the customer. All historical order and payment records are safely retained.
+                Suspending this customer will terminate all active login sessions, immediately block access to the B2B catalogue and order placement, and deliver a formal suspension notification email to the customer. All historical order and payment records are safely retained.
               </p>
             </div>
           </div>

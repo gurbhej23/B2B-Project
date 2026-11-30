@@ -168,7 +168,7 @@ export const OrdersListScreen: React.FC = () => {
           <Icon name="orders" size={44} color={colors.textSecondary} strokeWidth={1.5} />
           <Text style={styles.emptyTitle}>No Orders Placed Yet</Text>
           <Text style={styles.emptySubtitle}>
-            When you place wholesale orders for facility supplies, they will appear here with real-time tracking.
+            When you place B2B orders for facility supplies, they will appear here with real-time tracking.
           </Text>
           <TouchableOpacity
             style={styles.browseBtn}

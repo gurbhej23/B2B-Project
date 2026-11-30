@@ -479,3 +479,19 @@ div[class*="absolute"][class*="inset-0"][class*="bg-slate-900"] {
 .toast-exit {
   animation: toastFadeOut 0.28s ease-out forwards;
 }
+
+/* Clean slim scrollbar inside modal cards */
+.modal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 10px;
+}
+.modal-scroll::-webkit-scrollbar-thumb {
+  background: #e5d5c8;
+  border-radius: 9999px;
+}
+.modal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #f47732;
+}

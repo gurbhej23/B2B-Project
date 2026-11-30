@@ -25,22 +25,22 @@ export interface ResolvedPriceResult {
 
 export class PricingService {
   /**
-   * Ensure default system pricing groups exist (Retail, Wholesale, Distributor)
+   * Ensure default system pricing groups exist (Retail, B2B, Distributor)
    */
   async ensureDefaultPricingGroups(): Promise<void> {
     const defaultGroups = [
       {
         name: 'Retail Pricing Group',
         code: 'retail',
-        description: 'Standard wholesale tier for independent retail shops and dealers',
+        description: 'Standard B2B tier for independent retail shops and dealers',
         applicableCustomerTypes: [CustomerType.RETAILER, 'new', 'retailer'],
         isDefault: true,
         isActive: true,
       },
       {
-        name: 'Wholesale Tier Pricing Group',
+        name: 'B2B Tier Pricing Group',
         code: 'wholesale',
-        description: 'Bulk wholesale pricing with quantity-based slab discounts',
+        description: 'Bulk B2B pricing with quantity-based slab discounts',
         applicableCustomerTypes: [CustomerType.WHOLESALER, 'old', 'wholesaler'],
         isDefault: true,
         isActive: true,

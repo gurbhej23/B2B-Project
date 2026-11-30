@@ -929,7 +929,7 @@ export const InvoicesZohoScreen: React.FC = () => {
                 </div>
                 {selectedInvoice.orderNumber && (
                   <p className="text-xs text-[#737373] mt-1 font-mono">
-                    Linked Wholesale Order: <span className="font-semibold text-[#292929]">#{selectedInvoice.orderNumber}</span>
+                    Linked B2B Order: <span className="font-semibold text-[#292929]">#{selectedInvoice.orderNumber}</span>
                   </p>
                 )}
               </div>

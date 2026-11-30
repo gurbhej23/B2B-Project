@@ -342,7 +342,7 @@ export const CategoriesBrandsScreen: React.FC = () => {
             Categories & Brands
           </h1>
           <p className="text-sm text-[#737373] mt-1">
-            Organize products into logical wholesale categories and manage manufacturer brand catalogs.
+            Organize products into logical B2B categories and manage manufacturer brand catalogs.
           </p>
         </div>
 

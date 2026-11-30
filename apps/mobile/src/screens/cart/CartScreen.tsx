@@ -34,7 +34,7 @@ export const CartScreen: React.FC = () => {
   const handleConfirmRemove = (prodId: string, varId?: string, productName?: string) => {
     Alert.alert(
       'Remove Item',
-      `Remove "${productName || 'this item'}" from your wholesale cart?`,
+      `Remove "${productName || 'this item'}" from your order cart?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -49,7 +49,7 @@ export const CartScreen: React.FC = () => {
   const handleConfirmClear = () => {
     Alert.alert(
       'Clear Cart',
-      'Are you sure you want to remove all items from your wholesale cart?',
+      'Are you sure you want to remove all items from your order cart?',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Clear All', style: 'destructive', onPress: clearCart },
@@ -63,17 +63,17 @@ export const CartScreen: React.FC = () => {
         <View style={styles.emptyIconCircle}>
           <Icon name="cart" size={36} color={colors.primary} strokeWidth={1.5} />
         </View>
-        <Text style={styles.emptyTitle}>Your Wholesale Cart is Empty</Text>
+        <Text style={styles.emptyTitle}>Your Order Cart is Empty</Text>
         <Text style={styles.emptySubtitle}>
           Add institutional towels, napkins, dispenser rolls, or cleaning supplies to calculate
-          wholesale volume pricing.
+          B2B volume pricing.
         </Text>
         <TouchableOpacity
           style={styles.browseBtn}
           onPress={() => navigation.navigate('CatalogueTab')}
           activeOpacity={0.85}
         >
-          <Text style={styles.browseBtnText}>Browse Wholesale Catalogue</Text>
+          <Text style={styles.browseBtnText}>Browse Product Catalogue</Text>
           <Icon name="arrow-right" size={12} color={colors.white} strokeWidth={2} />
         </TouchableOpacity>
       </View>
@@ -102,7 +102,7 @@ export const CartScreen: React.FC = () => {
       >
         {/* Header Row */}
         <View style={styles.headerRow}>
-          <Text style={styles.cartTitle}>Wholesale Order ({items.length} Lines)</Text>
+          <Text style={styles.cartTitle}>B2B Order ({items.length} Lines)</Text>
           <TouchableOpacity onPress={handleConfirmClear}>
             <Text style={styles.clearText}>Clear All</Text>
           </TouchableOpacity>
@@ -252,7 +252,7 @@ export const CartScreen: React.FC = () => {
           </View>
 
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Subtotal (Dealer Wholesale Rate)</Text>
+            <Text style={styles.summaryLabel}>Subtotal (Dealer B2B Rate)</Text>
             <Text style={styles.summaryValue}>{formatPaiseToINR(subtotalPaise)}</Text>
           </View>
 

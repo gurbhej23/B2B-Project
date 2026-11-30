@@ -65,7 +65,7 @@ export const ExportProductsScreen: React.FC = () => {
     { id: 'category', label: 'Category', default: true },
     { id: 'brand', label: 'Brand', default: true },
     { id: 'mrp', label: 'MRP (INR)', default: true },
-    { id: 'dealerPrice', label: 'Wholesale Dealer Price (INR)', default: true },
+    { id: 'dealerPrice', label: 'B2B Dealer Price (INR)', default: true },
     { id: 'gst', label: 'GST Rate (%)', default: true },
     { id: 'uom', label: 'Unit of Measure (UOM)', default: true },
     { id: 'packSize', label: 'Pack Size', default: true },
@@ -357,7 +357,7 @@ export const ExportProductsScreen: React.FC = () => {
                         <th className="py-2.5 px-3 text-center">Product Name</th>
                         <th className="py-2.5 px-3 text-center">Category</th>
                         <th className="py-2.5 px-3 text-center">Brand</th>
-                        <th className="py-2.5 px-3 text-center">Wholesale (₹)</th>
+                        <th className="py-2.5 px-3 text-center">B2B (₹)</th>
                         <th className="py-2.5 px-3 text-center">Stock</th>
                         <th className="py-2.5 px-3 text-center">Status</th>
                       </tr>

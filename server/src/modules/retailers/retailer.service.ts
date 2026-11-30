@@ -111,8 +111,8 @@ export class RetailerService {
           if (!hasProfile) {
             const newRetailer = await Retailer.create({
               userId: u._id,
-              businessName: u.name || 'Wholesale Customer',
-              contactPerson: u.name || 'Wholesale Customer',
+              businessName: u.name || 'B2B Customer',
+              contactPerson: u.name || 'B2B Customer',
               phone: u.phone,
               email: u.email,
               customerType: CustomerType.NEW,

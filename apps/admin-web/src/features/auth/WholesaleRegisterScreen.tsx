@@ -103,7 +103,7 @@ export const WholesaleRegisterScreen: React.FC = () => {
               Application Submitted!
             </h2>
             <p className="text-xs text-[#737373] mt-2 leading-relaxed">
-              Your wholesale business registration for{' '}
+              Your B2B business registration for{' '}
               <strong className="text-[#292929]">{businessName}</strong> has been received and marked as{' '}
               <span className="font-bold text-[#E95B2A]">Pending Approval</span>.
             </p>
@@ -114,7 +114,7 @@ export const WholesaleRegisterScreen: React.FC = () => {
                 <span>Next Steps in Onboarding:</span>
               </div>
               <p>1. Our commercial accounts team will review your business credentials & GST status.</p>
-              <p>2. You will be assigned your buyer tier, wholesale pricing, and account parameters.</p>
+              <p>2. You will be assigned your buyer tier, B2B pricing, and account parameters.</p>
               <p>3. You can log in immediately to preview our institutional catalog while awaiting full pricing activation.</p>
             </div>
 
@@ -138,10 +138,10 @@ export const WholesaleRegisterScreen: React.FC = () => {
           <img src="/logo-transparent.png" alt="Necessity India" className="h-20 w-auto object-contain p-1" />
         </div>
         <h1 className="text-2xl font-black tracking-tight text-[#292929]">
-          Wholesale Buyer Registration
+          B2B Buyer Registration
         </h1>
         <p className="text-xs text-[#737373] mt-1 max-w-md mx-auto">
-          Register your business to access institutional wholesale pricing, bulk carton volume tiers, and direct ordering.
+          Register your business to access institutional B2B pricing, bulk carton volume tiers, and direct ordering.
         </p>
       </div>
 
@@ -368,7 +368,7 @@ export const WholesaleRegisterScreen: React.FC = () => {
                   </div>
                 ) : (
                   <div className="flex items-center justify-center">
-                    <span>Submit Wholesale Application</span>
+                    <span>Submit B2B Application</span>
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </div>
                 )}
@@ -377,7 +377,7 @@ export const WholesaleRegisterScreen: React.FC = () => {
 
             <div className="text-center pt-2">
               <span className="text-xs text-[#737373]">
-                Already have an approved wholesale account?{' '}
+                Already have an approved business account?{' '}
                 <Link to="/login" className="font-bold text-[#F47732] hover:underline">
                   Sign In
                 </Link>
