@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiClient, getMediaUrl } from '../../lib/api';
 import { IProduct, formatPaiseToINR } from '@necessity/shared';
-import { CustomSelect } from '../../components/ui';
+import { CustomSelect, toast } from '../../components/ui';
 import {
   Search,
   Filter,
@@ -52,7 +52,10 @@ export const AdminProductsScreen: React.FC = () => {
 
   // Selection states for bulk actions
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [actionNotice, setActionNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const setActionNotice = (val: { type: 'success' | 'error'; message: string } | null) => {
+    if (!val) return;
+    toast[val.type](val.message);
+  };
 
   // Modals
   const [detailProduct, setDetailProduct] = useState<IProduct | null>(null);
@@ -313,32 +316,6 @@ export const AdminProductsScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Global Action Notification Banner */}
-      {actionNotice && (
-        <div
-          className={`p-3.5 rounded-lg text-xs font-medium flex items-center justify-between shadow-sm transition-all ${actionNotice.type === 'success'
-            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-            : 'bg-rose-50 text-rose-800 border border-rose-200'
-            }`}
-        >
-          <div className="flex items-center gap-2">
-            {actionNotice.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-            ) : (
-              <XCircle className="h-4 w-4 text-rose-600 flex-shrink-0" />
-            )}
-            <span>{actionNotice.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActionNotice(null)}
-            className="p-1 rounded text-slate-400 hover:text-slate-600"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-
       {/* Search Bar, Filter & Refresh */}
       <div className="grid grid-cols-2 sm:grid-cols-2 gap-4 lg:flex lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1">
@@ -597,11 +574,6 @@ export const AdminProductsScreen: React.FC = () => {
                   const available = Math.max(0, onHand - reserved);
                   const isOutOfStock = available <= 0;
                   const isLow = available > 0 && available <= (product.lowStockThreshold || 10);
-                  const marginPercent =
-                    product.mrpPaise > 0
-                      ? Math.round(((product.mrpPaise - product.dealerPricePaise) / product.mrpPaise) * 100)
-                      : 0;
-
                   const isChecked = selectedIds.includes(product.id);
                   const primaryImg = product.images?.find((img) => img.isPrimary)?.url || product.images?.[0]?.url;
 
@@ -663,9 +635,13 @@ export const AdminProductsScreen: React.FC = () => {
                                   <span>{(product as any).videos.length} {(product as any).videos.length === 1 ? 'video' : 'videos'}</span>
                                 </span>
                               )}
-                              {product.hasVariants && product.variants && product.variants.length > 0 && (
+                              {product.hasVariants && product.variants && product.variants.length > 0 ? (
                                 <span className="text-[10px] bg-[#FFF1E8] text-[#E95B2A] px-1.5 py-0.5 rounded font-bold border border-[#F0E0D5]">
-                                  {product.variants.length} Variants
+                                  Variant ({product.variants.length})
+                                </span>
+                              ) : (
+                                <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-semibold border border-slate-200">
+                                  Simple
                                 </span>
                               )}
                               {product.isTierPricingEnabled && product.tierPricing && product.tierPricing.length > 0 && (
@@ -693,17 +669,27 @@ export const AdminProductsScreen: React.FC = () => {
 
                       {/* Price & MRP */}
                       <td className="py-3 px-4 text-center">
-                        <div className="font-bold text-slate-900">
-                          {formatPaiseToINR(product.dealerPricePaise)}
-                        </div>
-                        <div className="text-[11px] text-slate-400 line-through">
-                          MRP: {formatPaiseToINR(product.mrpPaise)}
-                        </div>
-                        {marginPercent > 0 && (
-                          <div className="text-[10px] font-semibold text-emerald-600">
-                            {marginPercent}% Price Difference
-                          </div>
-                        )}
+                        {(() => {
+                          if (product.hasVariants && product.variants && product.variants.length > 0) {
+                            const prices = product.variants.map((v: any) =>
+                              typeof v.dealerPricePaise === 'number' ? v.dealerPricePaise : product.dealerPricePaise
+                            );
+                            const minP = Math.min(...prices);
+                            const maxP = Math.max(...prices);
+                            return (
+                              <div className="font-bold text-slate-900">
+                                {minP === maxP
+                                  ? formatPaiseToINR(minP)
+                                  : `${formatPaiseToINR(minP)} – ${formatPaiseToINR(maxP)}`}
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="font-bold text-slate-900">
+                              {formatPaiseToINR(product.dealerPricePaise)}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* Available Stock */}
@@ -719,7 +705,7 @@ export const AdminProductsScreen: React.FC = () => {
                           {available} {product.uom}
                         </span>
                         <div className="text-[10px] text-slate-400 mt-0.5">
-                          {onHand} {reserved > 0 ? `(${reserved} reserved)` : ''}
+                          {reserved > 0 ? `(${reserved} reserved)` : ''}
                         </div>
                       </td>
 
@@ -736,7 +722,7 @@ export const AdminProductsScreen: React.FC = () => {
                               isActive: !product.isActive,
                             })
                           }
-                          className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 ${product.isActive ? 'bg-emerald-600 focus:ring-emerald-500' : 'bg-slate-300 focus:ring-slate-400'
+                          className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${product.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
                             }`}
                           title={product.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
                         >
@@ -1167,6 +1153,59 @@ export const AdminProductsScreen: React.FC = () => {
                 ) : (
                   <div className="text-[11px] text-slate-400 italic bg-slate-50 p-2.5 rounded-lg border border-dashed border-slate-200">
                     No product demonstration videos added yet.
+                  </div>
+                )}
+
+                {/* Product Variants Breakdown */}
+                {detailProduct.hasVariants && detailProduct.variants && detailProduct.variants.length > 0 && (
+                  <div className="pt-2">
+                    <span className="text-[10px] uppercase font-bold text-[#F47732] block mb-2">
+                      Product Variants ({detailProduct.variants.length})
+                    </span>
+                    <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
+                      <table className="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr className="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                            <th className="py-2 px-2.5">Variant / Attributes</th>
+                            <th className="py-2 px-2.5">SKU</th>
+                            <th className="py-2 px-2.5 text-right">Price</th>
+                            <th className="py-2 px-2.5 text-center">Stock</th>
+                            <th className="py-2 px-2.5 text-center">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {detailProduct.variants.map((v: any, vIdx: number) => {
+                            const vAvail = Math.max(0, (v.stockOnHand || 0) - (v.stockReserved || 0));
+                            const vPrice = typeof v.dealerPricePaise === 'number' ? v.dealerPricePaise : detailProduct.dealerPricePaise;
+                            const attrEntries = v.attributes ? Object.entries(v.attributes) : [];
+                            return (
+                              <tr key={v._id || v.id || vIdx} className={!v.isActive ? 'opacity-60 bg-slate-50' : ''}>
+                                <td className="py-2 px-2.5">
+                                  <div className="font-semibold text-slate-800">{v.name || v.sku}</div>
+                                  {attrEntries.length > 0 && (
+                                    <div className="text-[10px] text-slate-500">
+                                      {attrEntries.map(([k, val]) => `${k}: ${String(val)}`).join(' • ')}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-2 px-2.5 font-mono text-[11px] text-slate-700">{v.sku}</td>
+                                <td className="py-2 px-2.5 text-right font-bold text-[#E95B2A]">
+                                  {formatPaiseToINR(vPrice)}
+                                </td>
+                                <td className="py-2 px-2.5 text-center font-semibold text-slate-800">
+                                  {vAvail} / {v.stockOnHand || 0}
+                                </td>
+                                <td className="py-2 px-2.5 text-center">
+                                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${v.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>
+                                    {v.isActive ? 'Active' : 'Inactive'}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>

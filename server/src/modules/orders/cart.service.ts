@@ -101,18 +101,6 @@ export class CartService {
         throw ApiError.badRequest(`Product '${product.name}' is no longer active for ordering`);
       }
 
-      if (item.quantity < product.minOrderQuantity) {
-        throw ApiError.badRequest(
-          `Minimum order quantity for '${product.name}' is ${product.minOrderQuantity} ${product.uom}`
-        );
-      }
-
-      if (item.quantity % product.orderQuantityMultiple !== 0) {
-        throw ApiError.badRequest(
-          `Order quantity for '${product.name}' must be in multiples of ${product.orderQuantityMultiple}`
-        );
-      }
-
       // 1. Resolve Variant
       let selectedVariant: any = null;
       const hasVariants = product.hasVariants || (Array.isArray(product.variants) && product.variants.length > 0);
@@ -147,6 +135,23 @@ export class CartService {
           (v: any) =>
             v._id?.toString() === item.variantId ||
             v.id === item.variantId
+        );
+      }
+
+      const effectiveBaseMoq =
+        selectedVariant && typeof selectedVariant.minOrderQuantity === 'number' && selectedVariant.minOrderQuantity > 0
+          ? selectedVariant.minOrderQuantity
+          : product.minOrderQuantity || 1;
+
+      if (item.quantity < effectiveBaseMoq) {
+        throw ApiError.badRequest(
+          `Minimum order quantity for '${selectedVariant ? `${product.name} (${selectedVariant.name || selectedVariant.sku})` : product.name}' is ${effectiveBaseMoq} ${product.uom}`
+        );
+      }
+
+      if (item.quantity % product.orderQuantityMultiple !== 0) {
+        throw ApiError.badRequest(
+          `Order quantity for '${product.name}' must be in multiples of ${product.orderQuantityMultiple}`
         );
       }
 
@@ -214,7 +219,12 @@ export class CartService {
       const formattedVariantName = selectedVariant?.name ||
         (variantAttrs ? Object.entries(variantAttrs).map(([k, v]) => `${k}: ${v}`).join(' • ') : undefined);
 
-      const effectiveGstRate = typeof product.gstRatePercent === 'number' ? product.gstRatePercent : 18;
+      const effectiveGstRate =
+        typeof selectedVariant?.gstRatePercent === 'number'
+          ? selectedVariant.gstRatePercent
+          : typeof product.gstRatePercent === 'number'
+            ? product.gstRatePercent
+            : 18;
 
       intermediateItems.push({
         product,
@@ -324,7 +334,7 @@ export class CartService {
             }
           : undefined,
         tierMinQuantitySnapshot: it.appliedTier?.minQuantity,
-        hsnCodeSnapshot: it.product.hsnCode,
+        hsnCodeSnapshot: it.selectedVariant?.hsnCode || it.product.hsnCode,
         quantity: it.quantity,
         unitPricePaiseSnapshot: it.appliedUnitPrice,
         appliedDiscountPaise: it.itemProductDiscountPaise,

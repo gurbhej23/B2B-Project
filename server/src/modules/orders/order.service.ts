@@ -175,6 +175,31 @@ export class OrderService {
               _id: item.productId,
               isActive: true,
               'variants._id': item.variantId,
+              $expr: {
+                $gt: [
+                  {
+                    $size: {
+                      $filter: {
+                        input: '$variants',
+                        as: 'v',
+                        cond: {
+                          $and: [
+                            { $eq: ['$$v._id', item.variantId] },
+                            { $eq: ['$$v.isActive', true] },
+                            {
+                              $gte: [
+                                { $subtract: ['$$v.stockOnHand', { $ifNull: ['$$v.stockReserved', 0] }] },
+                                item.quantity,
+                              ],
+                            },
+                          ],
+                        },
+                      },
+                    },
+                  },
+                  0,
+                ],
+              },
             },
             {
               $inc: {

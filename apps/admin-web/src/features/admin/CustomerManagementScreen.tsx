@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import { Modal } from '../../components/Modal';
-import { CustomSelect } from '../../components/ui';
+import { CustomSelect, toast } from '../../components/ui';
 import {
   Users,
   Search,
@@ -97,9 +97,16 @@ export const CustomerManagementScreen: React.FC = () => {
   const [deleteReason, setDeleteReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
-  const [actionNotice, setActionNotice] = useState<{ type: 'success' | 'warning' | 'error'; message: string } | null>(
-    null
-  );
+  const actionNotice = null as { type: 'success' | 'warning' | 'error'; message: string } | null;
+  const setActionNotice = (
+    val:
+      | { type: 'success' | 'warning' | 'error'; message: string }
+      | null
+      | ((prev: { type: 'success' | 'warning' | 'error'; message: string } | null) => any)
+  ) => {
+    if (!val || typeof val === 'function') return;
+    toast[val.type](val.message);
+  };
 
   // Edit modal form states (Customer details only)
   const [editBusinessName, setEditBusinessName] = useState('');
@@ -282,16 +289,9 @@ export const CustomerManagementScreen: React.FC = () => {
         enableMsg += ` (Notice: ${emailInfo.error})`;
       }
 
-      setActionNotice({
-        type: 'success',
-        message: enableMsg,
-      });
-
-      setTimeout(() => {
-        setActionNotice((curr) => (curr?.message === enableMsg ? null : curr));
-      }, 5000);
+      toast.success(enableMsg);
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'Failed to update customer status');
+      toast.error(err.response?.data?.error?.message || 'Failed to update customer status');
     } finally {
       setTogglingId(null);
     }

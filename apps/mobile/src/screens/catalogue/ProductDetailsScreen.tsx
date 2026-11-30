@@ -112,7 +112,10 @@ export const ProductDetailsScreen: React.FC = () => {
     );
   }
 
-  const moq = product.minOrderQuantity || 1;
+  const moq =
+    selectedVariant?.minOrderQuantity && selectedVariant.minOrderQuantity > 0
+      ? selectedVariant.minOrderQuantity
+      : product.minOrderQuantity || 1;
   const step = product.orderQuantityMultiple || 1;
 
   // Determine stock on hand & availability
@@ -210,6 +213,13 @@ export const ProductDetailsScreen: React.FC = () => {
     setSelectedMediaIndex(0);
     setIsVideoPaused(true);
     setVideoError(null);
+    const vMoq =
+      variant.minOrderQuantity && variant.minOrderQuantity > 0
+        ? variant.minOrderQuantity
+        : product?.minOrderQuantity || 1;
+    if (quantity < vMoq) {
+      setQuantity(vMoq);
+    }
   };
 
   const handleAddToCart = () => {
@@ -608,86 +618,193 @@ export const ProductDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* PRODUCT VARIANTS SELECTION SECTION */}
-        {product.hasVariants && product.variants && product.variants.length > 0 && (
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Select Variant / Specification *</Text>
-              <Text style={styles.variantCountBadge}>
-                {product.variants.length} Options Available
-              </Text>
+        {/* PRODUCT VARIANTS SELECTION SECTION (Amazon-style Attribute Selectors) */}
+        {product.hasVariants && product.variants && product.variants.length > 0 && (() => {
+          const activeVariants = product.variants.filter((v) => v.isActive !== false);
+          // Collect all attribute keys across variants
+          const attrKeys: string[] = [];
+          product.variants.forEach((v) => {
+            if (v.attributes) {
+              Object.keys(v.attributes).forEach((k) => {
+                if (!attrKeys.includes(k)) attrKeys.push(k);
+              });
+            }
+          });
+
+          const selectedAttrs = selectedVariant?.attributes || {};
+          const handleSelectAttribute = (attrKey: string, attrVal: string) => {
+            // Find best matching active variant that has attrKey === attrVal
+            const candidates = product.variants!.filter(
+              (v) => v.isActive !== false && v.attributes?.[attrKey] === attrVal
+            );
+            if (candidates.length === 0) return;
+
+            // Score by how many other currently selected attributes match
+            let best = candidates[0];
+            let bestScore = -1;
+            for (const cand of candidates) {
+              let score = 0;
+              for (const k of attrKeys) {
+                if (k !== attrKey && cand.attributes?.[k] === selectedAttrs[k]) {
+                  score++;
+                }
+              }
+              const candStock = Math.max(0, (cand.stockOnHand || 0) - (cand.stockReserved || 0));
+              if (candStock > 0) score += 0.5;
+              if (score > bestScore) {
+                bestScore = score;
+                best = cand;
+              }
+            }
+            handleSelectVariant(best);
+          };
+
+          return (
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionHeaderRow}>
+                <Text style={styles.sectionTitle}>Select Variant / Specification *</Text>
+                <Text style={styles.variantCountBadge}>
+                  {activeVariants.length} Options
+                </Text>
+              </View>
+
+              {selectedVariant && (
+                <View style={styles.selectedVariantBanner}>
+                  <Text style={styles.selectedVariantBannerText}>
+                    Selected:{' '}
+                    <Text style={{ fontWeight: '800', color: colors.primary }}>
+                      {selectedVariant.name ||
+                        (selectedVariant.attributes
+                          ? Object.values(selectedVariant.attributes).join(' / ')
+                          : selectedVariant.sku)}
+                    </Text>
+                    {' • '}SKU: {selectedVariant.sku}
+                  </Text>
+                </View>
+              )}
+
+              {attrKeys.length > 0 ? (
+                <View style={{ gap: 12, marginTop: 6 }}>
+                  {attrKeys.map((attrKey) => {
+                    const values: string[] = [];
+                    product.variants!.forEach((v) => {
+                      const val = v.attributes?.[attrKey];
+                      if (val && !values.includes(val)) values.push(val);
+                    });
+
+                    return (
+                      <View key={attrKey}>
+                        <Text style={styles.attrGroupLabel}>
+                          {attrKey}:{' '}
+                          <Text style={{ color: colors.slate800, fontWeight: '800' }}>
+                            {selectedAttrs[attrKey] || 'Select'}
+                          </Text>
+                        </Text>
+                        <View style={styles.attrValuesRow}>
+                          {values.map((val) => {
+                            const isSelectedVal = selectedAttrs[attrKey] === val;
+                            // Check if any active variant has this attribute value
+                            const matchingVariants = product.variants!.filter(
+                              (v) => v.isActive !== false && v.attributes?.[attrKey] === val
+                            );
+                            const isAvailable = matchingVariants.length > 0;
+                            const hasStock = matchingVariants.some(
+                              (v) => Math.max(0, (v.stockOnHand || 0) - (v.stockReserved || 0)) > 0
+                            );
+
+                            return (
+                              <TouchableOpacity
+                                key={val}
+                                disabled={!isAvailable}
+                                onPress={() => handleSelectAttribute(attrKey, val)}
+                                style={[
+                                  styles.attrOptionBtn,
+                                  isSelectedVal && styles.attrOptionBtnSelected,
+                                  (!isAvailable || !hasStock) && styles.attrOptionBtnDisabled,
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.attrOptionText,
+                                    isSelectedVal && styles.attrOptionTextSelected,
+                                    !isAvailable && styles.disabledText,
+                                  ]}
+                                >
+                                  {val}
+                                </Text>
+                                {isAvailable && !hasStock && (
+                                  <Text style={styles.attrOutTag}>Out</Text>
+                                )}
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : (
+                <View style={styles.variantChipsContainer}>
+                  {product.variants.map((v, idx) => {
+                    const isSelected =
+                      selectedVariant &&
+                      (selectedVariant.sku === v.sku ||
+                        (selectedVariant.id && selectedVariant.id === v.id) ||
+                        (selectedVariant._id && selectedVariant._id === v._id));
+
+                    const vStock = Math.max(0, (v.stockOnHand || 0) - (v.stockReserved || 0));
+                    const vOutOfStock = vStock <= 0;
+                    const vDealerPrice = v.dealerPricePaise !== undefined ? v.dealerPricePaise : product.dealerPricePaise;
+
+                    return (
+                      <TouchableOpacity
+                        key={v.sku || idx}
+                        onPress={() => v.isActive && handleSelectVariant(v)}
+                        disabled={!v.isActive}
+                        style={[
+                          styles.variantChip,
+                          isSelected && styles.selectedVariantChip,
+                          (!v.isActive || vOutOfStock) && styles.disabledVariantChip,
+                        ]}
+                      >
+                        <View style={styles.variantChipHeader}>
+                          <Text
+                            style={[
+                              styles.variantChipName,
+                              isSelected && styles.selectedVariantChipName,
+                              !v.isActive && styles.disabledText,
+                            ]}
+                          >
+                            {v.name || v.sku}
+                          </Text>
+                          {isSelected && <Text style={styles.variantSelectedCheck}>✓</Text>}
+                        </View>
+                        <View style={styles.variantChipFooter}>
+                          <Text
+                            style={[
+                              styles.variantChipPrice,
+                              isSelected && styles.selectedVariantChipPrice,
+                            ]}
+                          >
+                            {formatPaiseToINR(vDealerPrice)}
+                          </Text>
+                          <Text
+                            style={[
+                              styles.variantChipStock,
+                              vOutOfStock && styles.variantOutOfStockText,
+                            ]}
+                          >
+                            {!v.isActive ? 'Inactive' : vOutOfStock ? 'Sold Out' : `${vStock} in stock`}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
             </View>
-            <Text style={styles.variantSubtitle}>
-              Choose size, pack count, or volume configuration:
-            </Text>
-
-            <View style={styles.variantChipsContainer}>
-              {product.variants.map((v, idx) => {
-                const isSelected =
-                  selectedVariant &&
-                  (selectedVariant.sku === v.sku ||
-                    (selectedVariant.id && selectedVariant.id === v.id) ||
-                    (selectedVariant._id && selectedVariant._id === v._id));
-
-                const vStock = Math.max(0, (v.stockOnHand || 0) - (v.stockReserved || 0));
-                const vOutOfStock = vStock <= 0;
-                const vDealerPrice = v.dealerPricePaise !== undefined ? v.dealerPricePaise : product.dealerPricePaise;
-
-                // Format attribute summary
-                const attrText = v.attributes
-                  ? Object.entries(v.attributes)
-                    .map(([_, val]) => String(val))
-                    .join(' • ')
-                  : '';
-
-                return (
-                  <TouchableOpacity
-                    key={v.sku || idx}
-                    onPress={() => v.isActive && handleSelectVariant(v)}
-                    disabled={!v.isActive}
-                    style={[
-                      styles.variantChip,
-                      isSelected && styles.selectedVariantChip,
-                      (!v.isActive || vOutOfStock) && styles.disabledVariantChip,
-                    ]}
-                  >
-                    <View style={styles.variantChipHeader}>
-                      <Text
-                        style={[
-                          styles.variantChipName,
-                          isSelected && styles.selectedVariantChipName,
-                          !v.isActive && styles.disabledText,
-                        ]}
-                      >
-                        {v.name || attrText || v.sku}
-                      </Text>
-                      {isSelected && <Text style={styles.variantSelectedCheck}>✓</Text>}
-                    </View>
-
-                    <View style={styles.variantChipFooter}>
-                      <Text
-                        style={[
-                          styles.variantChipPrice,
-                          isSelected && styles.selectedVariantChipPrice,
-                        ]}
-                      >
-                        {formatPaiseToINR(vDealerPrice)}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.variantChipStock,
-                          vOutOfStock && styles.variantOutOfStockText,
-                        ]}
-                      >
-                        {!v.isActive ? 'Inactive' : vOutOfStock ? 'Sold Out' : `${vStock} in stock`}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        )}
+          );
+        })()}
 
         {/* QUANTITY-BASED TIER PRICING TABLE & LIVE SAVINGS */}
         {activeTiers.length > 0 && (
@@ -2043,5 +2160,67 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: colors.white,
     marginLeft: 2,
+  },
+  selectedVariantBanner: {
+    backgroundColor: '#FFF8F3',
+    borderWidth: 1,
+    borderColor: '#F0E0D5',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    marginBottom: 8,
+  },
+  selectedVariantBannerText: {
+    fontSize: 12,
+    color: colors.slate700,
+  },
+  attrGroupLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.slate500,
+    marginBottom: 6,
+  },
+  attrValuesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  attrOptionBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.slate200,
+    backgroundColor: colors.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  attrOptionBtnSelected: {
+    borderColor: colors.primary,
+    borderWidth: 1.5,
+    backgroundColor: '#FFF5EB',
+  },
+  attrOptionBtnDisabled: {
+    opacity: 0.5,
+    backgroundColor: '#F8FAFC',
+  },
+  attrOptionText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.slate800,
+  },
+  attrOptionTextSelected: {
+    color: colors.primary,
+    fontWeight: '800',
+  },
+  attrOutTag: {
+    fontSize: 9,
+    color: '#DC2626',
+    fontWeight: '700',
+    backgroundColor: '#FEE2E2',
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 4,
   },
 });

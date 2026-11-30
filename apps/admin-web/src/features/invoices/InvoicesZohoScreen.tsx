@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 import { Modal } from '../../components/Modal';
-import { CustomSelect, DatePicker } from '../../components/ui';
+import { CustomSelect, DatePicker, toast } from '../../components/ui';
 import {
   FileText,
   Search,
@@ -66,7 +66,10 @@ export const InvoicesZohoScreen: React.FC = () => {
   const [paymentNotes, setPaymentNotes] = useState('');
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [actionSuccessNotice, setActionSuccessNotice] = useState<string | null>(null);
+  const actionSuccessNotice = null as string | null;
+  const setActionSuccessNotice = (msg: string | null) => {
+    if (msg) toast.success(msg);
+  };
 
   // Issuing Draft Invoice
   const [isIssuingTaxInvoice, setIsIssuingTaxInvoice] = useState(false);
@@ -75,7 +78,12 @@ export const InvoicesZohoScreen: React.FC = () => {
   const [zohoStatus, setZohoStatus] = useState<any | null>(null);
   const [isZohoLoading, setIsZohoLoading] = useState(false);
   const [syncingInvoiceId, setSyncingInvoiceId] = useState<string | null>(null);
-  const [syncFeedback, setSyncFeedback] = useState<{ id: string; success: boolean; message: string } | null>(null);
+  const syncFeedback = null as { id: string; success: boolean; message: string } | null;
+  const setSyncFeedback = (val: { id: string; success: boolean; message: string } | null) => {
+    if (!val) return;
+    if (val.success) toast.success(val.message);
+    else toast.error(val.message);
+  };
 
   // Fetch Invoices
   const fetchInvoices = async () => {

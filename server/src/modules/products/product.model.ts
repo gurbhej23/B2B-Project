@@ -14,10 +14,16 @@ export interface IProductVariantDocument {
   attributes: Record<string, string> | Map<string, string>;
   mrpPaise?: number;
   dealerPricePaise?: number;
+  gstRatePercent?: number;
+  hsnCode?: string;
+  minOrderQuantity?: number;
   stockOnHand: number;
   stockReserved: number;
   availableStock?: number;
   barcode?: string;
+  zohoItemId?: string;
+  zohoSyncStatus?: 'synced' | 'pending' | 'failed' | 'not_synced';
+  zohoLastSyncedAt?: Date;
   images?: Array<{
     url: string;
     isPrimary?: boolean;
@@ -286,6 +292,18 @@ const ProductSchema = new Schema<IProductDocument>(
           type: Number,
           min: 0,
         },
+        gstRatePercent: {
+          type: Number,
+          enum: [0, 5, 12, 18, 28],
+        },
+        hsnCode: {
+          type: String,
+          trim: true,
+        },
+        minOrderQuantity: {
+          type: Number,
+          min: 1,
+        },
         stockOnHand: {
           type: Number,
           default: 0,
@@ -299,6 +317,18 @@ const ProductSchema = new Schema<IProductDocument>(
         barcode: {
           type: String,
           trim: true,
+        },
+        zohoItemId: {
+          type: String,
+          trim: true,
+        },
+        zohoSyncStatus: {
+          type: String,
+          enum: ['synced', 'pending', 'failed', 'not_synced'],
+          default: 'not_synced',
+        },
+        zohoLastSyncedAt: {
+          type: Date,
         },
         images: [
           {

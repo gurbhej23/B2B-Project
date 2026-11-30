@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Check } from 'lucide-react';
 
 export interface SelectOption {
@@ -82,13 +83,55 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   const currentValue = controlledValue !== undefined ? controlledValue : internalValue;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const listboxRef = useRef<HTMLDivElement>(null);
 
-  // Close when clicking outside
+  const updateMenuPosition = useCallback(() => {
+    if (!buttonRef.current) return;
+    const rect = buttonRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    const openUpwards = spaceBelow < 220 && spaceAbove > spaceBelow;
+    const maxHeight = Math.min(256, (openUpwards ? spaceAbove : spaceBelow) - 12);
+
+    setMenuStyle({
+      position: 'fixed',
+      left: rect.left,
+      width: rect.width,
+      minWidth: rect.width,
+      ...(openUpwards
+        ? { bottom: window.innerHeight - rect.top + 6 }
+        : { top: rect.bottom + 6 }),
+      maxHeight: Math.max(120, maxHeight),
+      zIndex: 9999,
+      backgroundColor: '#FFFFFF',
+      background: '#FFFFFF',
+      opacity: 1,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    updateMenuPosition();
+    window.addEventListener('scroll', updateMenuPosition, true);
+    window.addEventListener('resize', updateMenuPosition);
+    return () => {
+      window.removeEventListener('scroll', updateMenuPosition, true);
+      window.removeEventListener('resize', updateMenuPosition);
+    };
+  }, [isOpen, updateMenuPosition]);
+
+  // Close when clicking outside both trigger and portaled menu
   useEffect(() => {
     const handlePointerDownOutside = (event: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        (!listboxRef.current || !listboxRef.current.contains(target))
+      ) {
         setIsOpen(false);
       }
     };
@@ -167,6 +210,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
 
       {/* Trigger Button */}
       <button
+        ref={buttonRef}
         id={selectId}
         type="button"
         role="combobox"
@@ -204,63 +248,60 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         />
       </button>
 
-      {/* Dropdown Menu Container */}
-      {isOpen && (
-        <div
-          id={`${selectId}-listbox`}
-          role="listbox"
-          ref={listboxRef}
-          aria-labelledby={selectId}
-          className={`animate-dropdown-in dropdown-menu absolute left-0 right-0 z-[100] mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white !bg-white p-1.5 shadow-2xl shadow-black/15 focus:outline-none ${menuClassName}`}
-          style={{
-            minWidth: '100%',
-            backgroundColor: '#FFFFFF',
-            background: '#FFFFFF',
-            opacity: 1,
-          }}
-        >
-          {parsedOptions.length === 0 ? (
-            <div className="py-2.5 px-3 text-center text-xs text-[#737373] italic">
-              No options available
-            </div>
-          ) : (
-            parsedOptions.map((option) => {
-              const isSelected = String(option.value) === String(currentValue);
+      {/* Dropdown Menu Container rendered via Portal to prevent parent clipping */}
+      {isOpen &&
+        createPortal(
+          <div
+            id={`${selectId}-listbox`}
+            role="listbox"
+            ref={listboxRef}
+            aria-labelledby={selectId}
+            className={`animate-dropdown-in dropdown-menu overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white !bg-white p-1.5 shadow-2xl shadow-black/15 focus:outline-none ${menuClassName}`}
+            style={menuStyle}
+          >
+            {parsedOptions.length === 0 ? (
+              <div className="py-2.5 px-3 text-center text-xs text-[#737373] italic">
+                No options available
+              </div>
+            ) : (
+              parsedOptions.map((option) => {
+                const isSelected = String(option.value) === String(currentValue);
 
-              return (
-                <button
-                  key={String(option.value)}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  disabled={option.disabled}
-                  onClick={() => handleSelect(String(option.value))}
-                  className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-left text-xs sm:text-sm font-medium transition-colors duration-150 ${
-                    option.disabled
-                      ? 'cursor-not-allowed opacity-40 text-slate-400'
-                      : isSelected
-                        ? 'bg-[#FFF7ED] font-semibold text-[#E95B2A]'
-                        : 'text-[#374151] hover:bg-[#FFF7ED] hover:text-[#E95B2A]'
-                  } ${itemClassName}`}
-                >
-                  <span className="flex min-w-0 items-center gap-2 truncate">
-                    {option.icon && <span className="shrink-0">{option.icon}</span>}
-                    <span className="truncate">{option.label}</span>
-                  </span>
+                return (
+                  <button
+                    key={String(option.value)}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    disabled={option.disabled}
+                    onClick={() => handleSelect(String(option.value))}
+                    className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-left text-xs sm:text-sm font-medium transition-colors duration-150 ${
+                      option.disabled
+                        ? 'cursor-not-allowed opacity-40 text-slate-400'
+                        : isSelected
+                          ? 'bg-[#FFF7ED] font-semibold text-[#E95B2A]'
+                          : 'text-[#374151] hover:bg-[#FFF7ED] hover:text-[#E95B2A]'
+                    } ${itemClassName}`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2 truncate">
+                      {option.icon && <span className="shrink-0">{option.icon}</span>}
+                      <span className="truncate">{option.label}</span>
+                    </span>
 
-                  {isSelected && (
-                    <Check
-                      size={15}
-                      className="shrink-0 text-[#F47732] stroke-[2.5]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              );
-            })
-          )}
-        </div>
-      )}
+                    {isSelected && (
+                      <Check
+                        size={15}
+                        className="shrink-0 text-[#F47732] stroke-[2.5]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

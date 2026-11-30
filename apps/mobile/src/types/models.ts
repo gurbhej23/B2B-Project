@@ -84,6 +84,9 @@ export interface ProductVariant {
   stockReserved?: number;
   dealerPricePaise?: number;
   mrpPaise?: number;
+  gstRatePercent?: number;
+  hsnCode?: string;
+  minOrderQuantity?: number;
   barcode?: string;
   images?: ProductImage[];
   videos?: ProductVideo[];

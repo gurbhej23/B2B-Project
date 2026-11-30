@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../lib/api';
+import { toast } from '../../components/ui';
 import {
   OrderStatus,
   formatPaiseToINR,
@@ -69,7 +70,6 @@ export const OrderDetailScreen: React.FC<OrderDetailScreenProps> = ({
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const [paymentStatusSelect, setPaymentStatusSelect] = useState<'PAID' | 'UNPAID' | 'REFUNDED'>('UNPAID');
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Portal dropdown position & refs
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -181,8 +181,7 @@ export const OrderDetailScreen: React.FC<OrderDetailScreenProps> = ({
   }, [statusMenuOpen]);
 
   const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
+    toast.success(msg);
   };
 
   // Status mutation with optional reason
@@ -481,14 +480,6 @@ export const OrderDetailScreen: React.FC<OrderDetailScreenProps> = ({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-slate-700 animate-in fade-in slide-in-from-top-2 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Confirmation Modal */}
       {pendingStatusModal && (
         <div

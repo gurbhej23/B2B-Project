@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient, getMediaUrl } from '../../lib/api';
-import { CustomSelect } from '../../components/ui';
+import { CustomSelect, toast } from '../../components/ui';
+import { DatePicker } from '../../components/ui/DatePicker';
 import {
   Package,
   ArrowLeft,
@@ -61,8 +62,12 @@ export const AddProductScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState<StepKey>('basic');
   const [completedSteps, setCompletedSteps] = useState<Set<StepKey>>(new Set());
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const setErrorMsg = (msg: string | null) => {
+    if (msg) toast.error(msg);
+  };
+  const setSuccessMsg = (msg: string | null) => {
+    if (msg) toast.success(msg);
+  };
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   // Form states - Step 1: Basic Information & Images
@@ -119,8 +124,22 @@ export const AddProductScreen: React.FC = () => {
   const [varStock, setVarStock] = useState('0');
   const [varDealerPrice, setVarDealerPrice] = useState('');
   const [varMrp, setVarMrp] = useState('');
+  const [varGstRate, setVarGstRate] = useState('');
+  const [varHsnCode, setVarHsnCode] = useState('');
+  const [varMoq, setVarMoq] = useState('');
+  const [varImages, setVarImages] = useState<Array<{ url: string; isPrimary: boolean; altText?: string }>>([]);
+  const [isUploadingVarImage, setIsUploadingVarImage] = useState(false);
+  const [varIsTierPricingEnabled, setVarIsTierPricingEnabled] = useState(false);
+  const [varTierPricing, setVarTierPricing] = useState<Array<{ minQuantity: number; maxQuantity?: number; unitPriceRupees: string }>>([]);
   const [varBarcode, setVarBarcode] = useState('');
   const [varIsActive, setVarIsActive] = useState(true);
+
+  // Attribute Combination Generator state
+  const [isGeneratorOpen, setIsGeneratorOpen] = useState(false);
+  const [generatorAttributes, setGeneratorAttributes] = useState<Array<{ name: string; valuesInput: string }>>([
+    { name: 'Colour', valuesInput: '' },
+    { name: 'Size', valuesInput: '' },
+  ]);
 
   // Form states - Step 4: Availability & Visibility
   const [isActive, setIsActive] = useState(true);
@@ -512,6 +531,12 @@ export const AddProductScreen: React.FC = () => {
     setVarStock(stockOnHand || '20');
     setVarDealerPrice(dealerPriceRupees || '189');
     setVarMrp(mrpRupees || '299');
+    setVarGstRate('');
+    setVarHsnCode('');
+    setVarMoq('');
+    setVarImages([]);
+    setVarIsTierPricingEnabled(false);
+    setVarTierPricing([]);
     setVarBarcode('');
     setVarIsActive(true);
     setIsVariantModalOpen(true);
@@ -528,9 +553,141 @@ export const AddProductScreen: React.FC = () => {
     setVarStock(String(v.stockOnHand ?? 0));
     setVarDealerPrice(v.dealerPricePaise !== undefined ? String(v.dealerPricePaise / 100) : dealerPriceRupees);
     setVarMrp(v.mrpPaise !== undefined ? String(v.mrpPaise / 100) : mrpRupees);
+    setVarGstRate(v.gstRatePercent !== undefined ? String(v.gstRatePercent) : '');
+    setVarHsnCode(v.hsnCode || '');
+    setVarMoq(v.minOrderQuantity !== undefined ? String(v.minOrderQuantity) : '');
+    setVarImages(Array.isArray(v.images) ? v.images : []);
+    setVarIsTierPricingEnabled(Boolean(v.isTierPricingEnabled));
+    setVarTierPricing(
+      Array.isArray(v.tierPricing)
+        ? v.tierPricing.map((t: any) => ({
+          minQuantity: t.minQuantity,
+          maxQuantity: t.maxQuantity,
+          unitPriceRupees: t.unitPricePaise !== undefined ? String(t.unitPricePaise / 100) : '',
+        }))
+        : []
+    );
     setVarBarcode(v.barcode || '');
     setVarIsActive(v.isActive ?? true);
     setIsVariantModalOpen(true);
+  };
+
+  const handleVarImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingVarImage(true);
+    try {
+      const base64Data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const res = await apiClient.post('/products/upload-image', {
+        fileBase64: base64Data,
+        fileName: file.name,
+      });
+      const serverUrl = res.data?.data?.url || base64Data;
+      setVarImages((prev) => [
+        ...prev,
+        { url: serverUrl, isPrimary: prev.length === 0, altText: varName || file.name },
+      ]);
+    } catch {
+      alert('Failed to upload variant image.');
+    } finally {
+      setIsUploadingVarImage(false);
+    }
+  };
+
+  const handleGenerateVariantCombinations = () => {
+    const validAttrs = generatorAttributes
+      .map((a) => ({
+        name: a.name.trim(),
+        values: a.valuesInput
+          .split(',')
+          .map((v) => v.trim())
+          .filter(Boolean),
+      }))
+      .filter((a) => a.name && a.values.length > 0);
+
+    if (validAttrs.length === 0) {
+      alert('Enter at least one attribute name and comma-separated values (e.g. Colour: White, Blue).');
+      return;
+    }
+
+    // Cartesian product of attribute values
+    const combinations: Array<Record<string, string>> = validAttrs.reduce<Array<Record<string, string>>>(
+      (acc, attr) => {
+        const next: Array<Record<string, string>> = [];
+        for (const existing of acc) {
+          for (const val of attr.values) {
+            next.push({ ...existing, [attr.name]: val });
+          }
+        }
+        return next;
+      },
+      [{}]
+    );
+
+    const baseSku = (sku || 'PRD').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    const defaultPricePaise = inrToPaise(parseFloat(dealerPriceRupees) || 0);
+    const defaultMrpPaise = inrToPaise(parseFloat(mrpRupees) || parseFloat(dealerPriceRupees) || 0);
+    const defaultStock = Math.max(0, parseInt(stockOnHand, 10) || 20);
+
+    let addedCount = 0;
+    setVariants((prev) => {
+      const existingSkus = new Set(prev.map((v) => (v.sku || '').toUpperCase()));
+      const newVariants = [...prev];
+
+      for (const combo of combinations) {
+        const comboKey = Object.entries(combo)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([k, v]) => `${k.toLowerCase()}=${v.toLowerCase()}`)
+          .join('|');
+
+        const alreadyExists = prev.some((v) => {
+          const vKey = Object.entries(v.attributes || {})
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, val]) => `${k.toLowerCase()}=${String(val).toLowerCase()}`)
+            .join('|');
+          return vKey === comboKey;
+        });
+
+        if (alreadyExists) continue;
+
+        const label = Object.values(combo).join(' / ');
+        const skuSuffix = Object.values(combo)
+          .map((val) => val.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
+          .filter(Boolean)
+          .join('-');
+        let candidateSku = `${baseSku}-${skuSuffix || `V${newVariants.length + 1}`}`;
+        let counter = 2;
+        while (existingSkus.has(candidateSku) || candidateSku === baseSku) {
+          candidateSku = `${baseSku}-${skuSuffix || 'V'}-${counter++}`;
+        }
+        existingSkus.add(candidateSku);
+
+        newVariants.push({
+          sku: candidateSku,
+          name: label,
+          attributes: combo,
+          stockOnHand: defaultStock,
+          stockReserved: 0,
+          dealerPricePaise: defaultPricePaise,
+          mrpPaise: defaultMrpPaise,
+          isActive: true,
+        });
+        addedCount++;
+      }
+
+      return newVariants;
+    });
+
+    setHasVariants(true);
+    setIsGeneratorOpen(false);
+    if (addedCount === 0) {
+      alert('All generated attribute combinations already exist in the variants table.');
+    }
   };
 
   const handleSaveVariant = () => {
@@ -563,9 +720,20 @@ export const AddProductScreen: React.FC = () => {
       return;
     }
 
-    const autoName = varName.trim() || Object.entries(attrsRecord).map(([_, v]) => `${v}`).join(' - ');
+    const autoName = varName.trim() || Object.entries(attrsRecord).map(([_, v]) => `${v}`).join(' / ');
     const stock = Math.max(0, parseInt(varStock, 10) || 0);
     const dealerP = varDealerPrice ? inrToPaise(parseFloat(varDealerPrice) || 0) : inrToPaise(parseFloat(dealerPriceRupees) || 0);
+    const mrpP = varMrp ? inrToPaise(parseFloat(varMrp) || 0) : (mrpRupees ? inrToPaise(parseFloat(mrpRupees) || 0) : dealerP);
+
+    const parsedVarTiers = varIsTierPricingEnabled
+      ? varTierPricing
+        .filter((t) => Number(t.minQuantity) > 0 && parseFloat(t.unitPriceRupees) >= 0)
+        .map((t) => ({
+          minQuantity: Number(t.minQuantity),
+          maxQuantity: t.maxQuantity ? Number(t.maxQuantity) : undefined,
+          unitPricePaise: inrToPaise(parseFloat(t.unitPriceRupees) || 0),
+        }))
+      : [];
 
     const newVar = {
       sku: cleanSku,
@@ -574,7 +742,13 @@ export const AddProductScreen: React.FC = () => {
       stockOnHand: stock,
       stockReserved: editingVariantIndex !== null ? (variants[editingVariantIndex].stockReserved || 0) : 0,
       dealerPricePaise: dealerP,
-      mrpPaise: dealerP,
+      mrpPaise: mrpP,
+      gstRatePercent: varGstRate !== '' ? Number(varGstRate) : undefined,
+      hsnCode: varHsnCode.trim() || undefined,
+      minOrderQuantity: varMoq !== '' ? Math.max(1, parseInt(varMoq, 10) || 1) : undefined,
+      images: varImages.length > 0 ? varImages : undefined,
+      isTierPricingEnabled: varIsTierPricingEnabled && parsedVarTiers.length > 0,
+      tierPricing: parsedVarTiers,
       barcode: varBarcode.trim() || undefined,
       isActive: varIsActive,
       _id: editingVariantIndex !== null ? variants[editingVariantIndex]._id : undefined,
@@ -595,6 +769,9 @@ export const AddProductScreen: React.FC = () => {
 
   const handleDeleteVariant = async (index: number) => {
     const v = variants[index];
+    if (!window.confirm(`Are you sure you want to remove variant '${v.name || v.sku}'?`)) {
+      return;
+    }
     const variantId = v.id || v._id;
 
     if (isEditMode && variantId) {
@@ -1099,21 +1276,6 @@ export const AddProductScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Notifications */}
-      {errorMsg && (
-        <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-xs flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-rose-600 flex-shrink-0" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {successMsg && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-          <span>{successMsg}</span>
-        </div>
-      )}
-
       {/* Wizard Step Progress Bar */}
       <div className="!my-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1200,6 +1362,70 @@ export const AddProductScreen: React.FC = () => {
         {/* SECTION 1: BASIC INFORMATION */}
         {activeTab === 'basic' && (
           <div className="space-y-4">
+            {/* Product Type Selection */}
+            <div className="bg-white p-5 rounded-xl border border-[#F0E0D5] shadow-xs !my-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F0E0D5] mb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#292929] flex items-center gap-2">
+                    <Layers className="h-4 w-4 text-[#F47732]" />
+                    Product Type Selection
+                  </h3>
+                  <p className="text-[11px] text-[#737373]">
+                    Choose whether this product is sold as a single SKU or has multiple selectable variations.
+                  </p>
+                </div>
+                {hasVariants && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('inventory')}
+                    className="text-xs font-bold text-[#E95B2A] hover:underline self-start sm:self-center"
+                  >
+                    Go to Variant Manager →
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setHasVariants(false)}
+                  className={`p-3.5 rounded-xl border text-left transition-all ${!hasVariants
+                      ? 'border-[#F47732] bg-[#FFF8F3] ring-2 ring-[#F47732]/20'
+                      : 'border-[#F0E0D5] bg-white hover:bg-slate-50'
+                    }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#292929]">Simple Product</span>
+                    <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${!hasVariants ? 'border-[#F47732]' : 'border-slate-300'}`}>
+                      {!hasVariants && <span className="w-1.5 h-1.5 rounded-full bg-[#F47732]" />}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#737373] mt-1">
+                    Single product with one SKU, one wholesale price, and one stock balance.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setHasVariants(true)}
+                  className={`p-3.5 rounded-xl border text-left transition-all ${hasVariants
+                      ? 'border-[#F47732] bg-[#FFF8F3] ring-2 ring-[#F47732]/20'
+                      : 'border-[#F0E0D5] bg-white hover:bg-slate-50'
+                    }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#292929]">Variant Product</span>
+                    <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${hasVariants ? 'border-[#F47732]' : 'border-slate-300'}`}>
+                      {hasVariants && <span className="w-1.5 h-1.5 rounded-full bg-[#F47732]" />}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#737373] mt-1">
+                    Multiple variations (Colour, Size, Weight, Pack) with separate SKUs, prices, images &amp; stock.
+                  </p>
+                </button>
+              </div>
+            </div>
+
             <div className="bg-white p-6 rounded-xl border border-[#F0E0D5] shadow-xs space-y-4 !my-3">
               <h3 className="text-sm font-bold text-[#292929] pb-2 border-b border-[#F0E0D5] flex items-center gap-2">
                 <Tag className="h-4 w-4 text-[#F47732]" />
@@ -2252,11 +2478,11 @@ export const AddProductScreen: React.FC = () => {
                   <label className="block text-[11px] font-bold text-[#292929] uppercase mb-1">
                     Expiry Date (Only for Consumables)
                   </label>
-                  <input
-                    type="date"
+                  <DatePicker
                     value={expiryDate}
-                    onChange={(e) => setExpiryDate(e.target.value)}
-                    className="w-full sm:w-1/2 text-xs p-2.5 border border-[#F0E0D5] rounded-lg focus:ring-2 focus:ring-[#F47732] focus:border-[#F47732] bg-white text-[#292929]"
+                    onChange={setExpiryDate}
+                    placeholder="Select expiry date"
+                    className="w-full sm:w-1/2"
                   />
                 </div>
               </div>
@@ -2302,29 +2528,125 @@ export const AddProductScreen: React.FC = () => {
 
               {hasVariants ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <p className="text-xs text-[#737373]">
-                      Manage variant SKUs, individual stock levels, and optional price overrides. Each variant has dedicated inventory tracking.
+                      Manage variant SKUs, individual stock levels, GST/HSN, MOQ, images, and price overrides.
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleOpenAddVariant}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-white bg-[#F47732] hover:bg-[#E95B2A] font-bold rounded-lg shadow-xs transition-colors"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Add Variant</span>
-                    </button>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => setIsGeneratorOpen((prev) => !prev)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-[#E95B2A] bg-[#FFF1E8] hover:bg-[#FFE3D0] border border-[#F0E0D5] font-bold rounded-lg transition-colors"
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                        <span>Generate Variants</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleOpenAddVariant}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-white bg-[#F47732] hover:bg-[#E95B2A] font-bold rounded-lg shadow-xs transition-colors"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add Variant</span>
+                      </button>
+                    </div>
                   </div>
 
+                  {/* Attribute Combination Generator Panel */}
+                  {isGeneratorOpen && (
+                    <div className="p-4 bg-[#FFF8F3] border border-[#F0E0D5] rounded-xl space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="text-xs font-bold text-[#292929]">
+                            Auto-Generate Variant Combinations
+                          </h4>
+                          <p className="text-[11px] text-[#737373]">
+                            Define attributes and comma-separated values (e.g. Colour: White, Blue, Pink × Size: Small, Medium, Large).
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setGeneratorAttributes((prev) => [...prev, { name: '', valuesInput: '' }])}
+                          className="text-[11px] font-bold text-[#E95B2A] hover:underline flex items-center gap-1"
+                        >
+                          <Plus className="h-3 w-3" />
+                          Add Attribute
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {generatorAttributes.map((attr, gIdx) => (
+                          <div key={gIdx} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <input
+                              type="text"
+                              value={attr.name}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setGeneratorAttributes((prev) => {
+                                  const copy = [...prev];
+                                  copy[gIdx] = { ...copy[gIdx], name: val };
+                                  return copy;
+                                });
+                              }}
+                              placeholder="Attribute (e.g. Colour, Size, Weight)"
+                              className="sm:w-1/3 text-xs p-2 border border-[#F0E0D5] rounded-lg bg-white text-[#292929]"
+                            />
+                            <input
+                              type="text"
+                              value={attr.valuesInput}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setGeneratorAttributes((prev) => {
+                                  const copy = [...prev];
+                                  copy[gIdx] = { ...copy[gIdx], valuesInput: val };
+                                  return copy;
+                                });
+                              }}
+                              placeholder="Values separated by commas (e.g. White, Blue, Pink)"
+                              className="flex-1 text-xs p-2 border border-[#F0E0D5] rounded-lg bg-white text-[#292929]"
+                            />
+                            {generatorAttributes.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => setGeneratorAttributes((prev) => prev.filter((_, i) => i !== gIdx))}
+                                className="p-1.5 text-rose-500 hover:bg-rose-50 rounded self-end sm:self-center"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F0E0D5]">
+                        <button
+                          type="button"
+                          onClick={() => setIsGeneratorOpen(false)}
+                          className="px-3 py-1.5 text-xs font-semibold text-[#737373] hover:text-[#292929]"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleGenerateVariantCombinations}
+                          className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] rounded-lg"
+                        >
+                          Generate Combinations
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {variants.length > 0 ? (
-                    <div className="border border-[#F0E0D5] rounded-xl overflow-hidden bg-white">
-                      <table className="w-full text-center border-collapse text-xs">
+                    <div className="border border-[#F0E0D5] rounded-xl overflow-x-auto bg-white">
+                      <table className="w-full text-center border-collapse text-xs min-w-[680px]">
                         <thead>
                           <tr className="bg-[#FFF8F3] text-[#292929] border-b border-[#F0E0D5] font-bold text-[10px] uppercase">
-                            <th className="py-2.5 px-3 text-center">Variant Attributes</th>
+                            <th className="py-2.5 px-3 text-left">Variant &amp; Attributes</th>
                             <th className="py-2.5 px-3 text-center">SKU</th>
                             <th className="py-2.5 px-3 text-center">Stock</th>
-                            <th className="py-2.5 px-3 text-center">Dealer Price (₹)</th>
+                            <th className="py-2.5 px-3 text-center">Price / MRP (₹)</th>
+                            <th className="py-2.5 px-3 text-center">GST / MOQ</th>
                             <th className="py-2.5 px-3 text-center">Status</th>
                             <th className="py-2.5 px-3 text-center">Actions</th>
                           </tr>
@@ -2332,23 +2654,40 @@ export const AddProductScreen: React.FC = () => {
                         <tbody className="divide-y divide-[#F0E0D5]/60">
                           {variants.map((v, idx) => {
                             const attrList = v.attributes ? Object.entries(v.attributes) : [];
-                            const dealerRs = v.dealerPricePaise !== undefined ? (v.dealerPricePaise / 100).toFixed(2) : parseFloat(dealerPriceRupees).toFixed(2);
+                            const dealerRs = v.dealerPricePaise !== undefined ? (v.dealerPricePaise / 100).toFixed(2) : parseFloat(dealerPriceRupees || '0').toFixed(2);
+                            const mrpRs = v.mrpPaise !== undefined ? (v.mrpPaise / 100).toFixed(2) : parseFloat(mrpRupees || dealerRs).toFixed(2);
+                            const vThumb = v.images?.[0]?.url;
 
                             return (
                               <tr key={idx} className={`hover:bg-[#FFF8F3]/40 ${!v.isActive ? 'opacity-60 bg-slate-50' : ''}`}>
-                                <td className="py-2.5 px-3 text-center">
-                                  <div className="font-bold text-[#292929]">
-                                    {v.name || 'Custom Variant'}
-                                  </div>
-                                  <div className="flex flex-wrap items-center justify-center gap-1 mt-0.5">
-                                    {attrList.map(([k, val], aIdx) => (
-                                      <span
-                                        key={aIdx}
-                                        className="text-[10px] bg-[#FFF1E8] text-[#E95B2A] px-1.5 py-0.5 rounded font-medium border border-[#F0E0D5]"
-                                      >
-                                        {k}: {String(val)}
-                                      </span>
-                                    ))}
+                                <td className="py-2.5 px-3 text-left">
+                                  <div className="flex items-center gap-2.5">
+                                    {vThumb ? (
+                                      <img
+                                        src={vThumb}
+                                        alt={v.name || v.sku}
+                                        className="w-9 h-9 rounded-lg object-cover border border-[#F0E0D5] flex-shrink-0"
+                                      />
+                                    ) : (
+                                      <div className="w-9 h-9 rounded-lg bg-[#FFF8F3] border border-[#F0E0D5] flex items-center justify-center text-[10px] font-bold text-[#E95B2A] flex-shrink-0">
+                                        VAR
+                                      </div>
+                                    )}
+                                    <div>
+                                      <div className="font-bold text-[#292929]">
+                                        {v.name || 'Custom Variant'}
+                                      </div>
+                                      <div className="flex flex-wrap items-center gap-1 mt-0.5">
+                                        {attrList.map(([k, val], aIdx) => (
+                                          <span
+                                            key={aIdx}
+                                            className="text-[10px] bg-[#FFF1E8] text-[#E95B2A] px-1.5 py-0.5 rounded font-medium border border-[#F0E0D5]"
+                                          >
+                                            {k}: {String(val)}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
                                   </div>
                                 </td>
                                 <td className="py-2.5 px-3 font-mono text-[11px] font-semibold text-[#292929] text-center">
@@ -2357,8 +2696,13 @@ export const AddProductScreen: React.FC = () => {
                                 <td className="py-2.5 px-3 text-center font-bold text-[#292929]">
                                   {v.stockOnHand ?? 0}
                                 </td>
-                                <td className="py-2.5 px-3 text-center font-bold text-[#E95B2A]">
-                                  ₹{dealerRs}
+                                <td className="py-2.5 px-3 text-center">
+                                  <div className="font-bold text-[#E95B2A]">₹{dealerRs}</div>
+                                  <div className="text-[10px] text-[#737373] line-through">MRP ₹{mrpRs}</div>
+                                </td>
+                                <td className="py-2.5 px-3 text-center text-[11px] text-[#292929]">
+                                  <div>GST: {v.gstRatePercent !== undefined ? `${v.gstRatePercent}%` : `${gstRatePercent}%`}</div>
+                                  <div className="text-[10px] text-[#737373]">MOQ: {v.minOrderQuantity || minOrderQuantity || 1}</div>
                                 </td>
                                 <td className="py-2.5 px-3 text-center">
                                   <button
@@ -2691,7 +3035,10 @@ export const AddProductScreen: React.FC = () => {
       {/* PRODUCT VARIANT CREATION & EDIT MODAL */}
       {isVariantModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 !m-0">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-[#F0E0D5] space-y-4 max-h-[90vh] overflow-y-auto touch-scroll">
+          <div
+            className="modal-card bg-white !bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-[#F0E0D5] space-y-4 max-h-[90vh] overflow-y-auto touch-scroll"
+            style={{ backgroundColor: '#FFFFFF' }}
+          >
             <div className="flex items-center justify-between pb-3 border-b border-[#F0E0D5]">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-[#FFF1E8] rounded-lg text-[#F47732]">
@@ -2822,7 +3169,7 @@ export const AddProductScreen: React.FC = () => {
               </div>
 
               {/* Stock and Pricing */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
                     Stock On Hand *
@@ -2838,7 +3185,7 @@ export const AddProductScreen: React.FC = () => {
 
                 <div>
                   <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
-                    Dealer Price (₹)
+                    Wholesale Price (₹)
                   </label>
                   <input
                     type="number"
@@ -2849,8 +3196,206 @@ export const AddProductScreen: React.FC = () => {
                     placeholder={dealerPriceRupees || 'Base Price'}
                     className="w-full text-xs p-2.5 border border-[#F0E0D5] rounded-lg font-bold text-[#E95B2A] bg-white focus:ring-2 focus:ring-[#F47732]"
                   />
-                  <p className="text-[9px] text-[#737373] mt-0.5">Leave blank to use ₹{dealerPriceRupees || '0'}</p>
+                  <p className="text-[9px] text-[#737373] mt-0.5">Default: ₹{dealerPriceRupees || '0'}</p>
                 </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
+                    MRP (₹)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={varMrp}
+                    onChange={(e) => setVarMrp(e.target.value)}
+                    placeholder={mrpRupees || 'Base MRP'}
+                    className="w-full text-xs p-2.5 border border-[#F0E0D5] rounded-lg font-bold bg-white text-[#292929] focus:ring-2 focus:ring-[#F47732]"
+                  />
+                  <p className="text-[9px] text-[#737373] mt-0.5">Default: ₹{mrpRupees || '0'}</p>
+                </div>
+              </div>
+
+              {/* GST, HSN & MOQ Overrides */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
+                    GST Rate Override
+                  </label>
+                  <CustomSelect
+                    size="sm"
+                    value={varGstRate}
+                    onChange={(val) => setVarGstRate(val)}
+                    options={[
+                      { value: '', label: `Use Parent (${gstRatePercent}%)` },
+                      { value: '0', label: '0% GST' },
+                      { value: '5', label: '5% GST' },
+                      { value: '12', label: '12% GST' },
+                      { value: '18', label: '18% GST' },
+                      { value: '28', label: '28% GST' },
+                    ]}
+                    buttonClassName="border-[#F0E0D5] rounded-lg py-2"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
+                    HSN Code (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={varHsnCode}
+                    onChange={(e) => setVarHsnCode(e.target.value)}
+                    placeholder={hsnCode || 'Parent HSN'}
+                    className="w-full font-mono text-xs p-2.5 border border-[#F0E0D5] rounded-lg bg-white text-[#292929] focus:ring-2 focus:ring-[#F47732]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-[#292929] uppercase mb-1">
+                    Variant MOQ
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={varMoq}
+                    onChange={(e) => setVarMoq(e.target.value)}
+                    placeholder={minOrderQuantity || '1'}
+                    className="w-full text-xs p-2.5 border border-[#F0E0D5] rounded-lg bg-white text-[#292929] focus:ring-2 focus:ring-[#F47732]"
+                  />
+                </div>
+              </div>
+
+              {/* Variant-Specific Image Upload */}
+              <div className="bg-[#FFF8F3]/60 p-3.5 rounded-xl border border-[#F0E0D5] space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[10px] font-bold text-[#292929] uppercase">
+                    Variant Image (Optional)
+                  </label>
+                  <label className="cursor-pointer text-[11px] font-bold text-[#E95B2A] hover:underline">
+                    {isUploadingVarImage ? 'Uploading...' : '+ Upload Image'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleVarImageUpload}
+                      disabled={isUploadingVarImage}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {varImages.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {varImages.map((img, iIdx) => (
+                      <div key={iIdx} className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#F0E0D5] bg-white">
+                        <img src={img.url} alt="" className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setVarImages((prev) => prev.filter((_, idx) => idx !== iIdx))}
+                          className="absolute top-0.5 right-0.5 bg-rose-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]"
+                          title="Remove image"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[10px] text-[#737373]">
+                    No variant-specific image uploaded. Parent product gallery will be used as fallback.
+                  </p>
+                )}
+              </div>
+
+              {/* Variant Quantity-Based Tier Pricing */}
+              <div className="bg-[#FFF8F3]/60 p-3.5 rounded-xl border border-[#F0E0D5] space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold text-[#292929] uppercase block">
+                      Variant Quantity Pricing Tiers
+                    </span>
+                    <span className="text-[10px] text-[#737373]">
+                      Override bulk slab pricing specifically for this variant.
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={varIsTierPricingEnabled}
+                    onChange={(e) => {
+                      setVarIsTierPricingEnabled(e.target.checked);
+                      if (e.target.checked && varTierPricing.length === 0) {
+                        setVarTierPricing([
+                          { minQuantity: 10, maxQuantity: 49, unitPriceRupees: varDealerPrice || dealerPriceRupees || '0' },
+                        ]);
+                      }
+                    }}
+                    className="h-4 w-4 accent-[#F47732]"
+                  />
+                </div>
+                {varIsTierPricingEnabled && (
+                  <div className="space-y-2 pt-1">
+                    {varTierPricing.map((tier, tIdx) => (
+                      <div key={tIdx} className="flex items-center gap-2 text-xs">
+                        <input
+                          type="number"
+                          min="1"
+                          value={tier.minQuantity}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value, 10) || 1;
+                            setVarTierPricing((prev) => prev.map((t, i) => (i === tIdx ? { ...t, minQuantity: val } : t)));
+                          }}
+                          placeholder="Min Qty"
+                          className="w-20 p-1.5 border border-[#F0E0D5] rounded bg-white"
+                        />
+                        <span className="text-[#737373]">to</span>
+                        <input
+                          type="number"
+                          min="1"
+                          value={tier.maxQuantity ?? ''}
+                          onChange={(e) => {
+                            const val = e.target.value ? parseInt(e.target.value, 10) : undefined;
+                            setVarTierPricing((prev) => prev.map((t, i) => (i === tIdx ? { ...t, maxQuantity: val } : t)));
+                          }}
+                          placeholder="Max (∞)"
+                          className="w-20 p-1.5 border border-[#F0E0D5] rounded bg-white"
+                        />
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={tier.unitPriceRupees}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setVarTierPricing((prev) => prev.map((t, i) => (i === tIdx ? { ...t, unitPriceRupees: val } : t)));
+                          }}
+                          placeholder="₹ Unit Price"
+                          className="flex-1 p-1.5 border border-[#F0E0D5] rounded bg-white font-bold text-[#E95B2A]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setVarTierPricing((prev) => prev.filter((_, i) => i !== tIdx))}
+                          className="p-1 text-rose-500 hover:bg-rose-50 rounded"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVarTierPricing((prev) => [
+                          ...prev,
+                          {
+                            minQuantity: prev.length > 0 ? (prev[prev.length - 1].maxQuantity || prev[prev.length - 1].minQuantity) + 1 : 1,
+                            unitPriceRupees: varDealerPrice || dealerPriceRupees || '0',
+                          },
+                        ])
+                      }
+                      className="text-[11px] font-bold text-[#E95B2A] hover:underline"
+                    >
+                      + Add Tier Slab
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Active Toggle */}

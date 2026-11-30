@@ -324,7 +324,10 @@ export class PricingService {
     let resolvedUnitPrice = baselineDealerPrice;
     let appliedRuleSource: ResolvedPriceResult['appliedRuleSource'] = 'product_default';
     let appliedTier: ResolvedPriceResult['appliedTier'] = undefined;
-    let effectiveMoq = product.minOrderQuantity || 1;
+    let effectiveMoq =
+      selectedVariant && typeof selectedVariant.minOrderQuantity === 'number' && selectedVariant.minOrderQuantity > 0
+        ? selectedVariant.minOrderQuantity
+        : product.minOrderQuantity || 1;
     let eligibleTiers: ResolvedPriceResult['eligibleTiers'] = [];
 
     // Precedence 1: Customer-Specific Override

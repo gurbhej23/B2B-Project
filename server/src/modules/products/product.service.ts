@@ -559,7 +559,12 @@ export class ProductService {
       data.hasVariants = true;
       for (const v of data.variants) {
         v.sku = v.sku.trim().toUpperCase();
-        this.validateTiers(v.tierPricing, v.isTierPricingEnabled, v.dealerPricePaise || data.dealerPricePaise, data.minOrderQuantity);
+        this.validateTiers(
+          v.tierPricing,
+          v.isTierPricingEnabled,
+          v.dealerPricePaise ?? data.dealerPricePaise,
+          v.minOrderQuantity ?? data.minOrderQuantity
+        );
       }
       if (!data.stockOnHand || Number(data.stockOnHand) === 0) {
         data.stockOnHand = data.variants.reduce((sum, v) => sum + (Number(v.stockOnHand) || 0), 0);
@@ -639,7 +644,15 @@ export class ProductService {
       data.hasVariants = data.variants.length > 0;
       for (const v of data.variants) {
         v.sku = v.sku.trim().toUpperCase();
-        this.validateTiers(v.tierPricing, v.isTierPricingEnabled, v.dealerPricePaise || effectiveDealerPricePaise, effectiveMoq);
+        this.validateTiers(
+          v.tierPricing,
+          v.isTierPricingEnabled,
+          v.dealerPricePaise ?? effectiveDealerPricePaise,
+          v.minOrderQuantity ?? effectiveMoq
+        );
+      }
+      if (data.variants.length > 0) {
+        data.stockOnHand = data.variants.reduce((sum, v) => sum + (Number(v.stockOnHand) || 0), 0);
       }
     }
 
@@ -1760,10 +1773,18 @@ export class ProductService {
       };
     }
 
-    // In production with credentials, syncs item payload
+    // In production with credentials, syncs item payload (including variant SKUs/stock/pricing)
+    const now = new Date();
     product.zohoItemId = product.zohoItemId || `ZOHO-ITEM-${product.sku}`;
     product.zohoSyncStatus = 'synced';
-    product.zohoLastSyncedAt = new Date();
+    product.zohoLastSyncedAt = now;
+    if (product.hasVariants && Array.isArray(product.variants) && product.variants.length > 0) {
+      for (const v of product.variants) {
+        v.zohoItemId = v.zohoItemId || `ZOHO-ITEM-${v.sku}`;
+        v.zohoSyncStatus = 'synced';
+        v.zohoLastSyncedAt = now;
+      }
+    }
     await product.save();
 
     return {

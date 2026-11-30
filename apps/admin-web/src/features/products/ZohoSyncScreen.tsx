@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../lib/api';
-import { CustomSelect } from '../../components/ui';
+import { CustomSelect, toast } from '../../components/ui';
 import {
   Cloud,
   CheckCircle2,
@@ -54,7 +54,11 @@ export const ZohoSyncScreen: React.FC = () => {
   // Actions state
   const [syncingId, setSyncingId] = useState<string | null>(null);
   const [isBulkSyncing, setIsBulkSyncing] = useState(false);
-  const [actionMessage, setActionMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const actionMessage = null as { type: 'success' | 'error'; text: string } | null;
+  const setActionMessage = (val: { type: 'success' | 'error'; text: string } | null) => {
+    if (!val) return;
+    toast[val.type](val.text);
+  };
 
   const fetchOverview = async () => {
     setIsLoading(true);

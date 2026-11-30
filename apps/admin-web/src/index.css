@@ -343,12 +343,12 @@ select option:checked {
    ========================================================================== */
 .card,
 .glass-card,
-[class*="rounded-xl"][class*="bg-white"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
-[class*="rounded-2xl"][class*="bg-white"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
-[class*="rounded-3xl"][class*="bg-white"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
-[class*="rounded-lg"][class*="bg-white"][class*="border"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
-[class*="rounded-xl"][class*="border"][class*="shadow"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
-[class*="rounded-2xl"][class*="border"][class*="shadow"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]) {
+[class*="rounded-xl"][class*="bg-white"]:not(button, input, select, span, [role="listbox"], [role="menu"], [role="combobox"], .animate-dropdown-in, [class*="dropdown"], [id*="listbox"], [aria-labelledby*="listbox"], .modal-card, .modal-dialog),
+[class*="rounded-2xl"][class*="bg-white"]:not(button, input, select, span, [role="listbox"], [role="menu"], [role="combobox"], .animate-dropdown-in, [class*="dropdown"], [id*="listbox"], [aria-labelledby*="listbox"], .modal-card, .modal-dialog),
+[class*="rounded-3xl"][class*="bg-white"]:not(button, input, select, span, [role="listbox"], [role="menu"], [role="combobox"], .animate-dropdown-in, [class*="dropdown"], [id*="listbox"], [aria-labelledby*="listbox"], .modal-card, .modal-dialog),
+[class*="rounded-lg"][class*="bg-white"][class*="border"]:not(button, input, select, span, [role="listbox"], [role="menu"], [role="combobox"], .animate-dropdown-in, [class*="dropdown"], [id*="listbox"], [aria-labelledby*="listbox"], .modal-card, .modal-dialog),
+[class*="rounded-xl"][class*="border"][class*="shadow"]:not(button, input, select, span, [role="listbox"], [role="menu"], [role="combobox"], .animate-dropdown-in, [class*="dropdown"], [id*="listbox"], [aria-labelledby*="listbox"], .modal-card, .modal-dialog),
+[class*="rounded-2xl"][class*="border"][class*="shadow"]:not(button, input, select, span, [role="listbox"], [role="menu"], [role="combobox"], .animate-dropdown-in, [class*="dropdown"], [id*="listbox"], [aria-labelledby*="listbox"], .modal-card, .modal-dialog) {
   background-color: rgba(255, 255, 255, 0.82) !important;
   backdrop-filter: blur(16px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
@@ -448,3 +448,34 @@ div[class*="absolute"][class*="inset-0"][class*="bg-slate-900"] {
 
 
 
+
+/* Global Top-Right Toast Animations */
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastFadeOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.toast-enter {
+  animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.toast-exit {
+  animation: toastFadeOut 0.28s ease-out forwards;
+}

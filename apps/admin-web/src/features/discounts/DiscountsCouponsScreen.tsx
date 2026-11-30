@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../../lib/api';
-import { CustomSelect } from '../../components/ui';
+import { CustomSelect, toast } from '../../components/ui';
 import {
   Tag,
   Percent,
@@ -141,7 +141,9 @@ export const DiscountsCouponsScreen: React.FC = () => {
   // Form error/saving states
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const setActionSuccess = (msg: string | null) => {
+    if (msg) toast.success(msg);
+  };
 
   // Fetch reference categories and products
   useEffect(() => {
@@ -617,14 +619,6 @@ export const DiscountsCouponsScreen: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* Action Notification */}
-        {actionSuccess && (
-          <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs sm:text-sm flex items-center space-x-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-            <span>{actionSuccess}</span>
-          </div>
-        )}
 
         {/* Navigation Tabs (Discounts & Coupons) */}
         <div className="flex items-center space-x-8 border-b border-slate-200">

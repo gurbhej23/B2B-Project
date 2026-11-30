@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 import { Modal } from '../../components/Modal';
-import { CustomSelect } from '../../components/ui';
+import { CustomSelect, toast } from '../../components/ui';
 import {
   CheckCircle2,
   Clock,
@@ -25,7 +25,9 @@ export const PendingRetailersScreen: React.FC = () => {
   const [pricingGroupId, setPricingGroupId] = useState('');
   const [discountGroupId, setDiscountGroupId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const setActionSuccess = (msg: string | null) => {
+    if (msg) toast.success(msg);
+  };
 
   const fetchPending = async () => {
     setIsLoading(true);
@@ -124,13 +126,6 @@ export const PendingRetailersScreen: React.FC = () => {
           Refresh List
         </button>
       </div>
-
-      {actionSuccess && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center space-x-3 text-sm">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 flex-shrink-0" />
-          <span>{actionSuccess}</span>
-        </div>
-      )}
 
       {error && (
         <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 flex items-center space-x-3 text-sm">

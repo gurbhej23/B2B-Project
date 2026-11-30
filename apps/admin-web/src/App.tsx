@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './lib/auth-context';
 import { SidebarProvider } from './lib/sidebar-context';
 import { CartProvider } from './lib/cart-context';
+import { ToastProvider } from './components/ui';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { CartDrawer } from './features/cart/CartDrawer';
@@ -129,6 +130,7 @@ const RootRedirect: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <QueryClientProvider client={queryClient}>
+      <ToastProvider>
       <AuthProvider>
         <SidebarProvider>
           <CartProvider>
@@ -177,6 +179,7 @@ export const App: React.FC = () => {
           </CartProvider>
         </SidebarProvider>
       </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>
   );
 };
