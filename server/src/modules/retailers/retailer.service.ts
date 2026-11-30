@@ -6,6 +6,7 @@ import { AuditService } from '../audit/audit.service';
 import { EmailService, EmailSendResult } from '../email/email.service';
 import { AppError } from '../../utils/errors';
 import { escapeRegex } from '../../utils/security';
+import { logger } from '../../config/logger';
 import { AccountStatus, CreditStatus, CustomerType, UserRole } from '@necessity/shared';
 
 export interface RetailerApprovalInput {
@@ -75,7 +76,7 @@ export class RetailerService {
   static async listRetailers(
     query: {
       search?: string;
-      status?: AccountStatus;
+      status?: AccountStatus | 'all' | 'active' | 'inactive' | 'suspended' | string;
       customerType?: CustomerType;
       isActive?: boolean | string;
       creditStatus?: CreditStatus;
@@ -88,6 +89,44 @@ export class RetailerService {
     const page = Number(query.page) || 1;
     const limit = Number(query.limit) || 20;
     const skip = (page - 1) * limit;
+
+    // Reconcile/auto-heal orphaned Retailer User records so no customer ever disappears from admin view
+    if (!currentUser || currentUser.role === UserRole.ADMIN || currentUser.role === UserRole.SUPER_ADMIN) {
+      try {
+        const retailerUsers = await User.find({ role: UserRole.RETAILER }).select('_id name phone email retailerProfileId accountStatus');
+        for (const u of retailerUsers) {
+          let hasProfile = false;
+          if (u.retailerProfileId) {
+            const count = await Retailer.countDocuments({ _id: u.retailerProfileId });
+            if (count > 0) hasProfile = true;
+          }
+          if (!hasProfile) {
+            const existingByUserId = await Retailer.findOne({ userId: u._id });
+            if (existingByUserId) {
+              u.retailerProfileId = existingByUserId._id;
+              await u.save();
+              hasProfile = true;
+            }
+          }
+          if (!hasProfile) {
+            const newRetailer = await Retailer.create({
+              userId: u._id,
+              businessName: u.name || 'Wholesale Customer',
+              contactPerson: u.name || 'Wholesale Customer',
+              phone: u.phone,
+              email: u.email,
+              customerType: CustomerType.NEW,
+              isActive: u.accountStatus === AccountStatus.ACTIVE,
+              isArchived: u.accountStatus === AccountStatus.SUSPENDED,
+            });
+            u.retailerProfileId = newRetailer._id;
+            await u.save();
+          }
+        }
+      } catch (err: any) {
+        logger.warn(`[RetailerService.listRetailers] Auto-healing check warning: ${err.message}`);
+      }
+    }
 
     const andConditions: any[] = [];
 
@@ -107,25 +146,63 @@ export class RetailerService {
       andConditions.push({ customerType: query.customerType });
     }
 
-    if (query.isActive !== undefined && query.isActive !== '') {
-      const activeBool = query.isActive === true || query.isActive === 'true';
-      andConditions.push({ isActive: activeBool });
-    }
-
     if (query.creditStatus) {
       andConditions.push({ creditStatus: query.creditStatus });
     }
 
-    // Exclude safely archived customers unless explicitly requested
-    if (query.includeArchived !== true && query.includeArchived !== 'true') {
-      andConditions.push({ isArchived: { $ne: true } });
-    }
-
-    // Filter by Account Status (which lives on the User model)
-    if (query.status) {
+    // Filter by Account Status (which lives on the User model) & Active state
+    if (query.status === 'suspended' || query.status === AccountStatus.SUSPENDED) {
+      // Suspended Customers: User accountStatus is SUSPENDED or retailer isArchived is true
+      const suspendedUsers = await User.find({ accountStatus: AccountStatus.SUSPENDED }).select('_id');
+      const suspendedUserIds = suspendedUsers.map((u) => u._id);
+      andConditions.push({
+        $or: [
+          { userId: { $in: suspendedUserIds } },
+          { isArchived: true },
+        ],
+      });
+      // Do NOT filter out isArchived for suspended users!
+    } else if (query.status === 'active' || query.status === AccountStatus.ACTIVE) {
+      // Active Customers: User is ACTIVE and retailer isActive is true and not archived
+      const activeUsers = await User.find({ accountStatus: AccountStatus.ACTIVE }).select('_id');
+      const activeUserIds = activeUsers.map((u) => u._id);
+      andConditions.push({
+        userId: { $in: activeUserIds },
+        isActive: true,
+        isArchived: { $ne: true },
+      });
+    } else if (query.status === 'inactive') {
+      // Inactive Customers: Retailer isActive is false and not archived, user is NOT suspended
+      const nonSuspendedUsers = await User.find({ accountStatus: { $ne: AccountStatus.SUSPENDED } }).select('_id');
+      const nonSuspendedUserIds = nonSuspendedUsers.map((u) => u._id);
+      andConditions.push({
+        userId: { $in: nonSuspendedUserIds },
+        isActive: false,
+        isArchived: { $ne: true },
+      });
+    } else if (query.status && query.status !== 'all') {
+      // Other specific status (e.g., pending or rejected)
       const matchingUsers = await User.find({ accountStatus: query.status }).select('_id');
       const userIds = matchingUsers.map((u) => u._id);
       andConditions.push({ userId: { $in: userIds } });
+      if (query.isActive !== undefined && query.isActive !== '') {
+        const activeBool = query.isActive === true || query.isActive === 'true';
+        andConditions.push({ isActive: activeBool });
+      }
+      if (query.includeArchived !== true && query.includeArchived !== 'true') {
+        andConditions.push({ isArchived: { $ne: true } });
+      }
+    } else {
+      // All Users (status === 'all' or undefined)
+      if (query.isActive !== undefined && query.isActive !== '') {
+        const activeBool = query.isActive === true || query.isActive === 'true';
+        andConditions.push({ isActive: activeBool });
+      }
+      // In Customer Management "All Users" view, display EVERY customer including Active, Inactive, and Suspended
+      // Only exclude archived if caller explicitly specifies includeArchived === false
+      if (query.includeArchived === false || query.includeArchived === 'false') {
+        andConditions.push({ isArchived: { $ne: true } });
+      }
     }
 
     if (query.search && query.search.trim()) {
@@ -155,50 +232,59 @@ export class RetailerService {
       Retailer.countDocuments(filter),
     ]);
 
-    const formatted = retailers.map((r: any) => ({
-      id: r._id,
-      userId: r.userId?._id,
-      businessName: r.businessName,
-      businessType: r.businessType || 'Retailer',
-      tradeName: r.tradeName,
-      contactPerson: r.contactPerson,
-      phone: r.phone,
-      email: r.email || r.userId?.email,
-      gstin: r.gstin,
-      pan: r.pan,
-      billingAddress: r.billingAddress,
-      deliveryAddresses: r.deliveryAddresses || [],
-      businessDocuments: r.businessDocuments || [],
-      requestedCustomerType: r.requestedCustomerType || r.customerType || 'retailer',
-      creditLimitPaise: r.creditLimitPaise,
-      paymentTermsDays: r.paymentTermsDays,
-      creditStatus: r.creditStatus,
-      creditHoldReason: r.creditHoldReason,
-      customerType: r.customerType || CustomerType.RETAILER,
-      pricingGroupId: r.pricingGroupId?._id || r.pricingGroupId || null,
-      pricingGroupName: r.pricingGroupId?.name || null,
-      pricingGroupCode: r.pricingGroupId?.code || null,
-      discountGroupId: r.discountGroupId?._id || r.discountGroupId || null,
-      discountGroupName: r.discountGroupId?.name || null,
-      discountGroupCode: r.discountGroupId?.code || null,
-      isActive: r.isActive ?? true,
-      rejectionReason: r.rejectionReason,
-      approvalEmailSentAt: r.approvalEmailSentAt,
-      approvalNotificationStatus: r.approvalNotificationStatus,
-      outstandingReceivablesPaise: r.outstandingReceivablesPaise,
-      activeReservationsPaise: r.activeReservationsPaise,
-      availableCreditPaise: r.calculateAvailableCreditPaise(),
-      accountStatus: r.userId?.accountStatus,
-      assignedSalesman: (() => {
-        const salesman = r.assignedSalesmanId as any;
-        return salesman && typeof salesman === 'object' && ('_id' in salesman || 'name' in salesman)
-          ? { id: (salesman._id || salesman.id)?.toString(), name: salesman.name || '' }
-          : null;
-      })(),
-      approvedAt: r.approvedAt,
-      approvedBy: r.approvedBy,
-      createdAt: r.createdAt,
-    }));
+    const formatted = retailers.map((r: any) => {
+      const userAccountStatus = r.userId?.accountStatus;
+      const isSuspended = userAccountStatus === AccountStatus.SUSPENDED || r.isArchived === true;
+      const computedAccountStatus = isSuspended
+        ? AccountStatus.SUSPENDED
+        : userAccountStatus || (r.approvedAt ? AccountStatus.ACTIVE : AccountStatus.PENDING);
+
+      return {
+        id: r._id,
+        userId: r.userId?._id,
+        businessName: r.businessName,
+        businessType: r.businessType || 'Retailer',
+        tradeName: r.tradeName,
+        contactPerson: r.contactPerson,
+        phone: r.phone,
+        email: r.email || r.userId?.email,
+        gstin: r.gstin,
+        pan: r.pan,
+        billingAddress: r.billingAddress,
+        deliveryAddresses: r.deliveryAddresses || [],
+        businessDocuments: r.businessDocuments || [],
+        requestedCustomerType: r.requestedCustomerType || r.customerType || 'retailer',
+        creditLimitPaise: r.creditLimitPaise,
+        paymentTermsDays: r.paymentTermsDays,
+        creditStatus: r.creditStatus,
+        creditHoldReason: r.creditHoldReason,
+        customerType: r.customerType || CustomerType.RETAILER,
+        pricingGroupId: r.pricingGroupId?._id || r.pricingGroupId || null,
+        pricingGroupName: r.pricingGroupId?.name || null,
+        pricingGroupCode: r.pricingGroupId?.code || null,
+        discountGroupId: r.discountGroupId?._id || r.discountGroupId || null,
+        discountGroupName: r.discountGroupId?.name || null,
+        discountGroupCode: r.discountGroupId?.code || null,
+        isActive: isSuspended ? false : (r.isActive ?? true),
+        isArchived: Boolean(r.isArchived),
+        rejectionReason: r.rejectionReason,
+        approvalEmailSentAt: r.approvalEmailSentAt,
+        approvalNotificationStatus: r.approvalNotificationStatus,
+        outstandingReceivablesPaise: r.outstandingReceivablesPaise,
+        activeReservationsPaise: r.activeReservationsPaise,
+        availableCreditPaise: r.calculateAvailableCreditPaise(),
+        accountStatus: computedAccountStatus,
+        assignedSalesman: (() => {
+          const salesman = r.assignedSalesmanId as any;
+          return salesman && typeof salesman === 'object' && ('_id' in salesman || 'name' in salesman)
+            ? { id: (salesman._id || salesman.id)?.toString(), name: salesman.name || '' }
+            : null;
+        })(),
+        approvedAt: r.approvedAt,
+        approvedBy: r.approvedBy,
+        createdAt: r.createdAt,
+      };
+    });
 
     return { data: formatted, total, page, limit };
   }
@@ -208,12 +294,21 @@ export class RetailerService {
       throw AppError.badRequest('Invalid retailer ID format');
     }
 
-    const retailer = await Retailer.findById(retailerId)
+    let retailer = await Retailer.findById(retailerId)
       .populate('userId', 'email phone name accountStatus failedLoginAttempts')
       .populate('assignedSalesmanId', 'name phone email')
       .populate('pricingGroupId', 'name code')
       .populate('discountGroupId', 'name code')
       .populate('approvedBy', 'name email');
+
+    if (!retailer) {
+      retailer = await Retailer.findOne({ userId: retailerId })
+        .populate('userId', 'email phone name accountStatus failedLoginAttempts')
+        .populate('assignedSalesmanId', 'name phone email')
+        .populate('pricingGroupId', 'name code')
+        .populate('discountGroupId', 'name code')
+        .populate('approvedBy', 'name email');
+    }
 
     if (!retailer) {
       throw AppError.notFound('Retailer profile not found');
@@ -240,11 +335,15 @@ export class RetailerService {
     }
 
     const userObj = retailer.userId as any;
+    const isSuspended = userObj?.accountStatus === AccountStatus.SUSPENDED || retailer.isArchived === true;
     return {
       ...retailer.toObject(),
-      accountStatus: userObj?.accountStatus || AccountStatus.PENDING,
+      accountStatus: isSuspended
+        ? AccountStatus.SUSPENDED
+        : (userObj?.accountStatus || (retailer.approvedAt ? AccountStatus.ACTIVE : AccountStatus.PENDING)),
       customerType: retailer.customerType || CustomerType.NEW,
-      isActive: retailer.isActive ?? true,
+      isActive: isSuspended ? false : (retailer.isActive ?? true),
+      isArchived: Boolean(retailer.isArchived),
       availableCreditPaise: retailer.calculateAvailableCreditPaise(),
     };
   }
@@ -351,13 +450,24 @@ export class RetailerService {
       retailer.isActive = false;
       retailer.rejectionReason = input.rejectionReason || 'Application criteria not met';
 
-      const recipientEmail = retailer.email || user.email;
+      const recipientEmail = (retailer.email || user.email || '').trim();
       if (recipientEmail) {
         emailResult = await EmailService.sendRejectionEmail({
           to: recipientEmail,
           customerName: user.name || retailer.contactPerson,
           businessName: retailer.businessName,
           reason: retailer.rejectionReason,
+        });
+      }
+    } else if (input.status === AccountStatus.SUSPENDED) {
+      retailer.isActive = false;
+      const recipientEmail = (retailer.email || user.email || '').trim();
+      if (recipientEmail) {
+        emailResult = await EmailService.sendAccountSuspendedEmail({
+          to: recipientEmail,
+          customerName: user.name || retailer.contactPerson,
+          businessName: retailer.businessName,
+          reason: input.rejectionReason || 'Account suspended by administrator',
         });
       }
     }
@@ -734,12 +844,24 @@ export class RetailerService {
       retailer.isActive = false;
       await retailer.save();
 
+      let emailResult: any = null;
       if (retailer.userId) {
         const user = await User.findById(retailer.userId);
         if (user) {
           user.accountStatus = AccountStatus.SUSPENDED;
           user.currentRefreshSessionId = undefined;
           await user.save();
+
+          const recipientEmail = (retailer.email || user.email || '').trim();
+          const recipientName = (user.name || retailer.contactPerson || retailer.businessName || 'Customer').trim();
+          if (recipientEmail) {
+            emailResult = await EmailService.sendAccountSuspendedEmail({
+              to: recipientEmail,
+              customerName: recipientName,
+              businessName: retailer.businessName,
+              reason: reason || 'Customer account archived',
+            });
+          }
         }
       }
 
@@ -752,6 +874,7 @@ export class RetailerService {
           businessName: retailer.businessName,
           orderCount,
           reason: reason || 'Customer account archived to preserve historical audit records',
+          emailResult: emailResult ? { success: emailResult.success, error: emailResult.error } : null,
         },
         ipAddress: ip,
         userAgent,
@@ -789,6 +912,155 @@ export class RetailerService {
         customerId: retailerId,
       };
     }
+  }
+
+  /**
+   * Unsuspend / Reactivate customer account
+   */
+  static async unsuspendCustomer(
+    retailerId: string,
+    actorId: string,
+    ip?: string,
+    userAgent?: string
+  ) {
+    if (!mongoose.Types.ObjectId.isValid(retailerId)) {
+      throw AppError.badRequest('Invalid customer ID format');
+    }
+
+    const retailer = await Retailer.findById(retailerId);
+    if (!retailer) {
+      throw AppError.notFound('Customer profile not found');
+    }
+
+    // Reactivate: enable ordering access and un-archive if archived
+    retailer.isActive = true;
+    retailer.isArchived = false;
+    retailer.archivedAt = undefined;
+    retailer.archivedBy = undefined;
+    await retailer.save();
+
+    let user: any = null;
+    if (retailer.userId) {
+      user = await User.findById(retailer.userId);
+      if (user) {
+        user.accountStatus = AccountStatus.ACTIVE;
+        user.failedLoginAttempts = 0;
+        user.lockoutUntil = null;
+        await user.save();
+      }
+    }
+
+    // Send email notification to customer
+    let emailResult: any = null;
+    const recipientEmail = (retailer.email || user?.email || '').trim();
+    const recipientName = (user?.name || retailer.contactPerson || retailer.businessName || 'Customer').trim();
+    if (recipientEmail) {
+      emailResult = await EmailService.sendAccountUnsuspendedEmail({
+        to: recipientEmail,
+        customerName: recipientName,
+        businessName: retailer.businessName,
+      });
+    }
+
+    await AuditService.log({
+      actorId,
+      action: 'CUSTOMER_UNSUSPENDED',
+      targetResource: 'retailers',
+      targetId: retailerId,
+      details: {
+        businessName: retailer.businessName,
+        customerName: retailer.contactPerson,
+        previousStatus: AccountStatus.SUSPENDED,
+        newStatus: AccountStatus.ACTIVE,
+        emailResult: emailResult ? { success: emailResult.success, error: emailResult.error } : null,
+      },
+      ipAddress: ip,
+      userAgent,
+    });
+
+    return {
+      id: retailer._id.toString(),
+      retailerId: retailer._id.toString(),
+      userId: retailer.userId?.toString(),
+      isActive: true,
+      isArchived: false,
+      accountStatus: AccountStatus.ACTIVE,
+      businessName: retailer.businessName,
+      emailNotification: emailResult,
+    };
+  }
+
+  /**
+   * Suspend customer account
+   */
+  static async suspendCustomer(
+    retailerId: string,
+    actorId: string,
+    reason?: string,
+    ip?: string,
+    userAgent?: string
+  ) {
+    if (!mongoose.Types.ObjectId.isValid(retailerId)) {
+      throw AppError.badRequest('Invalid customer ID format');
+    }
+
+    const retailer = await Retailer.findById(retailerId);
+    if (!retailer) {
+      throw AppError.notFound('Customer profile not found');
+    }
+
+    retailer.isActive = false;
+    await retailer.save();
+
+    let user: any = null;
+    if (retailer.userId) {
+      user = await User.findById(retailer.userId);
+      if (user) {
+        user.accountStatus = AccountStatus.SUSPENDED;
+        user.currentRefreshSessionId = undefined; // Invalidate active session tokens
+        await user.save();
+      }
+    }
+
+    // Send email notification to customer
+    let emailResult: any = null;
+    const recipientEmail = (retailer.email || user?.email || '').trim();
+    const recipientName = (user?.name || retailer.contactPerson || retailer.businessName || 'Customer').trim();
+    if (recipientEmail) {
+      emailResult = await EmailService.sendAccountSuspendedEmail({
+        to: recipientEmail,
+        customerName: recipientName,
+        businessName: retailer.businessName,
+        reason,
+      });
+    }
+
+    await AuditService.log({
+      actorId,
+      action: 'CUSTOMER_SUSPENDED',
+      targetResource: 'retailers',
+      targetId: retailerId,
+      details: {
+        businessName: retailer.businessName,
+        customerName: retailer.contactPerson,
+        reason,
+        previousStatus: user?.accountStatus,
+        newStatus: AccountStatus.SUSPENDED,
+        emailResult: emailResult ? { success: emailResult.success, error: emailResult.error } : null,
+      },
+      ipAddress: ip,
+      userAgent,
+    });
+
+    return {
+      id: retailer._id.toString(),
+      retailerId: retailer._id.toString(),
+      userId: retailer.userId?.toString(),
+      isActive: false,
+      accountStatus: AccountStatus.SUSPENDED,
+      businessName: retailer.businessName,
+      emailNotification: emailResult,
+    };
   }
 
   static async updateMyAddresses(

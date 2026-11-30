@@ -343,29 +343,27 @@ select option:checked {
    ========================================================================== */
 .card,
 .glass-card,
-[class*="rounded-xl"][class*="bg-white"]:not(button):not(input):not(select):not(span),
-[class*="rounded-2xl"][class*="bg-white"]:not(button):not(input):not(select):not(span),
-[class*="rounded-3xl"][class*="bg-white"]:not(button):not(input):not(select):not(span),
-[class*="rounded-lg"][class*="bg-white"][class*="border"]:not(button):not(input):not(select):not(span),
-[class*="rounded-xl"][class*="border"][class*="shadow"]:not(button):not(input):not(select):not(span),
-[class*="rounded-2xl"][class*="border"][class*="shadow"]:not(button):not(input):not(select):not(span) {
+[class*="rounded-xl"][class*="bg-white"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
+[class*="rounded-2xl"][class*="bg-white"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
+[class*="rounded-3xl"][class*="bg-white"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
+[class*="rounded-lg"][class*="bg-white"][class*="border"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
+[class*="rounded-xl"][class*="border"][class*="shadow"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]),
+[class*="rounded-2xl"][class*="border"][class*="shadow"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]):not([role="combobox"]):not(.animate-dropdown-in):not([class*="dropdown"]):not([id*="listbox"]):not([aria-labelledby*="listbox"]) {
   background-color: rgba(255, 255, 255, 0.82) !important;
   backdrop-filter: blur(16px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
 }
 
-/* Modals, Floating Dropdowns, Dialogs */
+/* Modals & Dialog Windows (Exclude Floating Dropdowns) */
 .modal-content,
 [role="dialog"] > div,
-[role="dialog"] [class*="bg-white"]:not(button):not(input):not(select):not(span),
-[class*="shadow-xl"][class*="bg-white"]:not(div[class*="fixed"] *):not(button):not(input):not(select):not(span),
-[class*="shadow-2xl"][class*="bg-white"]:not(div[class*="fixed"] *):not(button):not(input):not(select):not(span) {
+[role="dialog"] [class*="bg-white"]:not(button):not(input):not(select):not(span):not([role="listbox"]):not([role="menu"]) {
   background-color: rgba(255, 255, 255, 0.90) !important;
   backdrop-filter: blur(24px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
 }
 
-/* Modals & Dialog Windows: STRICTLY Solid Pure White (#FFFFFF) to avoid gray overlay bleed-through */
+/* Modals, Floating Dropdowns, Dialog Windows: STRICTLY Solid Pure White (#FFFFFF) */
 #admin-sidebar,
 aside#admin-sidebar,
 header,
@@ -375,11 +373,29 @@ header.sticky,
 div[class*="fixed"][class*="inset-0"] .modal-card,
 div[class*="fixed"][class*="inset-0"] > div > [class*="bg-white"],
 div[class*="fixed"][class*="inset-0"] [class*="rounded-2xl"][class*="bg-white"],
-div[class*="fixed"][class*="inset-0"] [class*="rounded-xl"][class*="bg-white"] {
+div[class*="fixed"][class*="inset-0"] [class*="rounded-xl"][class*="bg-white"],
+[role="listbox"],
+[role="menu"],
+.dropdown-menu,
+.animate-dropdown-in,
+[class*="animate-dropdown-in"],
+div[role="listbox"],
+div[role="menu"],
+ul[role="listbox"],
+ul[role="menu"],
+[aria-labelledby*="-listbox"],
+[id$="-listbox"],
+div[id*="-listbox"],
+select,
+select option,
+div[class*="absolute"][class*="z-[100]"],
+div[class*="absolute"][class*="z-50"][class*="shadow"],
+div[class*="absolute"][class*="rounded"][class*="shadow"] {
   background-color: #FFFFFF !important;
   background: #FFFFFF !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
 }
 
 /* Subtle tinted sub-cards & banners */

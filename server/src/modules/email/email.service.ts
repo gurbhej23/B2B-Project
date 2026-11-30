@@ -128,6 +128,19 @@ export interface SendAccountEnabledEmailParams {
   businessName: string;
 }
 
+export interface SendAccountSuspendedEmailParams {
+  to: string;
+  customerName: string;
+  businessName: string;
+  reason?: string;
+}
+
+export interface SendAccountUnsuspendedEmailParams {
+  to: string;
+  customerName: string;
+  businessName: string;
+}
+
 export class EmailService {
   private static transporter: Transporter | null = null;
 
@@ -872,6 +885,285 @@ Necessity India Pvt. Ltd.
       };
     } catch (error: any) {
       logger.error(`[EmailService] Failed to send account enabled email to ${to}: ${error.message}`);
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+  }
+
+  /**
+   * Send B2B customer account suspended notification email
+   */
+  static async sendAccountSuspendedEmail(params: SendAccountSuspendedEmailParams): Promise<EmailSendResult> {
+    const { to, customerName, businessName, reason } = params;
+
+    const transporter = this.getTransporter();
+    if (!transporter) {
+      logger.info(
+        `[EmailService] SMTP not configured. Skipped sending account suspended email to ${to} (${businessName}).`
+      );
+      return {
+        success: false,
+        skipped: true,
+        error: 'SMTP provider is not configured. Email notification skipped.',
+      };
+    }
+
+    const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Important Notice: Your B2B Account Has Been Suspended</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0f172a; margin: 0; padding: 20px; color: #334155; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    .header { background: #b91c1c; padding: 32px 24px; text-align: center; color: #ffffff; }
+    .header h1 { margin: 0 0 8px 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .header p { margin: 0; font-size: 14px; opacity: 0.9; }
+    .content { padding: 32px 24px; }
+    .greeting { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
+    .badge { display: inline-block; background: #fef2f2; color: #b91c1c; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 9999px; border: 1px solid #fecaca; margin-bottom: 20px; }
+    .notice-box { background: #fff1f2; border-left: 4px solid #be123c; padding: 16px; border-radius: 4px; margin: 20px 0; }
+    .notice-box h3 { margin: 0 0 8px 0; font-size: 15px; color: #881337; }
+    .notice-box p { margin: 0; font-size: 14px; line-height: 1.5; color: #9f1239; }
+    .info-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .info-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #e2e8f0; }
+    .info-table td.label { font-weight: 600; color: #64748b; width: 40%; }
+    .info-table td.value { font-weight: 700; color: #0f172a; }
+    .footer { background: #f8fafc; padding: 20px 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }
+    .footer a { color: #b91c1c; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>NECESSITY INDIA PVT. LTD.</h1>
+      <p>Institutional Supplies & B2B Distribution Management</p>
+    </div>
+    <div class="content">
+      <div class="badge">⚠ Account Suspended</div>
+      <p class="greeting">Dear ${customerName},</p>
+      <p>This is an official communication to notify you that your wholesale B2B account for <strong>${businessName}</strong> has been <strong>suspended</strong> by the administrator.</p>
+      
+      <table class="info-table">
+        <tr>
+          <td class="label">Business / Firm:</td>
+          <td class="value">${businessName}</td>
+        </tr>
+        <tr>
+          <td class="label">Authorized Contact:</td>
+          <td class="value">${customerName}</td>
+        </tr>
+        <tr>
+          <td class="label">Account Status:</td>
+          <td class="value" style="color: #b91c1c;">Suspended</td>
+        </tr>
+      </table>
+
+      ${
+        reason
+          ? `<div class="notice-box">
+        <h3>Reason for Suspension:</h3>
+        <p>${reason}</p>
+      </div>`
+          : ''
+      }
+
+      <p style="font-size: 14px; line-height: 1.6; color: #475569;">
+        <strong>Account Impact:</strong> While your account is suspended, all active login sessions have been terminated. You will not be able to log in to the mobile application or web portal, view wholesale catalog pricing, or submit purchase orders.
+      </p>
+
+      <p style="font-size: 13px; color: #64748b; margin-top: 24px;">
+        To discuss this notice, provide clarification, or request account review and reactivation, please contact our support desk:
+      </p>
+    </div>
+    <div class="footer">
+      <p><strong>Necessity India Pvt. Ltd.</strong></p>
+      <p>Commercial Facilities, Hospitality & Healthcare Supplies</p>
+      <p>Support: <a href="mailto:${ENV.SUPPORT_EMAIL}">${ENV.SUPPORT_EMAIL}</a> | Phone: ${ENV.SUPPORT_PHONE}</p>
+    </div>
+  </div>
+</body>
+</html>
+    `;
+
+    const textContent = `
+Dear ${customerName},
+
+This is an official notice that your wholesale B2B ordering account for ${businessName} has been suspended by an administrator.
+
+Account Details:
+- Business: ${businessName}
+- Contact Person: ${customerName}
+- Status: Suspended
+${reason ? `\nReason: ${reason}\n` : ''}
+While suspended, all active sessions have been revoked and you are prevented from placing wholesale orders or logging into the mobile application.
+
+To request review or reactivation, please contact our support desk:
+Email: ${ENV.SUPPORT_EMAIL}
+Phone: ${ENV.SUPPORT_PHONE}
+
+Necessity India Pvt. Ltd.
+    `.trim();
+
+    try {
+      const info = await transporter.sendMail({
+        from: ENV.SMTP_FROM,
+        to,
+        subject: 'Important Notice: Your B2B Account Has Been Suspended - Necessity India',
+        text: textContent,
+        html: htmlContent,
+      });
+
+      logger.info(`[EmailService] Account suspended email successfully sent to ${to} (MessageId: ${info.messageId})`);
+      return {
+        success: true,
+        messageId: info.messageId,
+      };
+    } catch (error: any) {
+      logger.error(`[EmailService] Failed to send account suspended email to ${to}: ${error.message}`);
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+  }
+
+  /**
+   * Send B2B customer account unsuspended notification email
+   */
+  static async sendAccountUnsuspendedEmail(params: SendAccountUnsuspendedEmailParams): Promise<EmailSendResult> {
+    const { to, customerName, businessName } = params;
+
+    const transporter = this.getTransporter();
+    if (!transporter) {
+      logger.info(
+        `[EmailService] SMTP not configured. Skipped sending account unsuspended email to ${to} (${businessName}).`
+      );
+      return {
+        success: false,
+        skipped: true,
+        error: 'SMTP provider is not configured. Email notification skipped.',
+      };
+    }
+
+    const appLoginUrl = ENV.CLIENT_WEB_URL ? `${ENV.CLIENT_WEB_URL}/login` : '';
+
+    const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Your B2B Account Has Been Unsuspended & Reactivated</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0f172a; margin: 0; padding: 20px; color: #334155; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    .header { background: #047857; padding: 32px 24px; text-align: center; color: #ffffff; }
+    .header h1 { margin: 0 0 8px 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .header p { margin: 0; font-size: 14px; opacity: 0.9; }
+    .content { padding: 32px 24px; }
+    .greeting { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
+    .badge { display: inline-block; background: #ecfdf5; color: #047857; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 9999px; border: 1px solid #a7f3d0; margin-bottom: 20px; }
+    .info-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .info-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #e2e8f0; }
+    .info-table td.label { font-weight: 600; color: #64748b; width: 40%; }
+    .info-table td.value { font-weight: 700; color: #0f172a; }
+    .instructions { background: #f0fdf4; border-left: 4px solid #10b981; padding: 16px; border-radius: 4px; margin: 24px 0; }
+    .instructions h3 { margin: 0 0 8px 0; font-size: 15px; color: #065f46; }
+    .instructions p { margin: 0; font-size: 14px; line-height: 1.5; color: #047857; }
+    .btn-container { text-align: center; margin: 28px 0; }
+    .btn { display: inline-block; background: #059669; color: #ffffff !important; text-decoration: none; font-weight: 700; font-size: 15px; padding: 14px 28px; border-radius: 8px; }
+    .footer { background: #f8fafc; padding: 20px 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }
+    .footer a { color: #059669; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>NECESSITY INDIA PVT. LTD.</h1>
+      <p>Institutional Supplies & B2B Distribution Management</p>
+    </div>
+    <div class="content">
+      <div class="badge">✓ Account Unsuspended & Active</div>
+      <p class="greeting">Dear ${customerName},</p>
+      <p>We are pleased to inform you that your wholesale B2B account for <strong>${businessName}</strong> has been <strong>unsuspended and reactivated</strong> by an administrator.</p>
+      
+      <table class="info-table">
+        <tr>
+          <td class="label">Business / Firm:</td>
+          <td class="value">${businessName}</td>
+        </tr>
+        <tr>
+          <td class="label">Authorized Contact:</td>
+          <td class="value">${customerName}</td>
+        </tr>
+        <tr>
+          <td class="label">Account Status:</td>
+          <td class="value" style="color: #059669;">Active / Unsuspended</td>
+        </tr>
+      </table>
+
+      <div class="instructions">
+        <h3>Wholesale Ordering Access Restored:</h3>
+        <p>You can now log in to the <strong>Necessity B2B</strong> mobile app or wholesale portal with your registered mobile number and password, browse institutional prices, and submit orders.</p>
+      </div>
+
+      ${
+        appLoginUrl
+          ? `<div class="btn-container">
+        <a href="${appLoginUrl}" class="btn">Sign In to Wholesale Portal</a>
+      </div>`
+          : ''
+      }
+    </div>
+    <div class="footer">
+      <p><strong>Necessity India Pvt. Ltd.</strong></p>
+      <p>Commercial Facilities, Hospitality & Healthcare Supplies</p>
+      <p>Support: <a href="mailto:${ENV.SUPPORT_EMAIL}">${ENV.SUPPORT_EMAIL}</a> | Phone: ${ENV.SUPPORT_PHONE}</p>
+    </div>
+  </div>
+</body>
+</html>
+    `;
+
+    const textContent = `
+Dear ${customerName},
+
+We are pleased to inform you that your wholesale B2B account for ${businessName} has been unsuspended and reactivated.
+
+Account Details:
+- Business: ${businessName}
+- Contact Person: ${customerName}
+- Status: Active / Unsuspended
+
+Your wholesale ordering privileges have been restored. You can now log into the Necessity B2B application or web portal to place purchase orders.
+${appLoginUrl ? `\nPortal Link: ${appLoginUrl}` : ''}
+
+Support Contact:
+Email: ${ENV.SUPPORT_EMAIL}
+Phone: ${ENV.SUPPORT_PHONE}
+
+Necessity India Pvt. Ltd.
+    `.trim();
+
+    try {
+      const info = await transporter.sendMail({
+        from: ENV.SMTP_FROM,
+        to,
+        subject: 'Your Wholesale Account Has Been Unsuspended & Reactivated - Necessity India',
+        text: textContent,
+        html: htmlContent,
+      });
+
+      logger.info(`[EmailService] Account unsuspended email successfully sent to ${to} (MessageId: ${info.messageId})`);
+      return {
+        success: true,
+        messageId: info.messageId,
+      };
+    } catch (error: any) {
+      logger.error(`[EmailService] Failed to send account unsuspended email to ${to}: ${error.message}`);
       return {
         success: false,
         error: error.message,

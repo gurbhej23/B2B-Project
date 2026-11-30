@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
+  Loader2,
 } from 'lucide-react';
 
 export const WholesaleRegisterScreen: React.FC = () => {
@@ -358,10 +359,19 @@ export const WholesaleRegisterScreen: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl shadow-xs text-sm font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F47732] disabled:opacity-50 transition-colors"
+                className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl shadow-xs text-sm font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F47732] disabled:opacity-85 disabled:cursor-wait transition-all min-h-[42px]"
               >
-                {isSubmitting ? 'Submitting Application...' : 'Submit Wholesale Application'}
-                {!isSubmitting && <ArrowRight className="ml-2 h-4 w-4" />}
+                {isSubmitting ? (
+                  <div className="flex items-center justify-center space-x-2">
+                    <Loader2 className="animate-spin h-4 w-4 text-white" />
+                    <span>Submitting Application...</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center">
+                    <span>Submit Wholesale Application</span>
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </div>
+                )}
               </button>
             </div>
 

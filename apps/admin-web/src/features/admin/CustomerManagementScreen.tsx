@@ -30,6 +30,8 @@ import {
   CreditCard,
   Calendar,
   Sliders,
+  RotateCcw,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   AccountStatus,
@@ -63,7 +65,7 @@ export const CustomerManagementScreen: React.FC = () => {
   // Search and status filter
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'suspended'>('all');
 
   // Modals & Active Selections
   const [selectedCustomer, setSelectedCustomer] = useState<any | null>(null);
@@ -73,6 +75,11 @@ export const CustomerManagementScreen: React.FC = () => {
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [isStatusConfirmOpen, setIsStatusConfirmOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isUnsuspendOpen, setIsUnsuspendOpen] = useState(false);
+  const [customerToUnsuspend, setCustomerToUnsuspend] = useState<any | null>(null);
+  const [isSuspendOpen, setIsSuspendOpen] = useState(false);
+  const [customerToSuspend, setCustomerToSuspend] = useState<any | null>(null);
+  const [suspendReason, setSuspendReason] = useState('');
 
   // Customer Details Modal tab & orders
   const [detailsTab, setDetailsTab] = useState<'info' | 'orders'>('info');
@@ -110,7 +117,7 @@ export const CustomerManagementScreen: React.FC = () => {
 
   const fetchCustomers = async (
     overrideSearch?: string,
-    overrideStatus?: 'all' | 'active' | 'inactive',
+    overrideStatus?: 'all' | 'active' | 'inactive' | 'suspended',
     overridePage?: number
   ) => {
     setIsLoading(true);
@@ -123,6 +130,7 @@ export const CustomerManagementScreen: React.FC = () => {
       const params: Record<string, any> = {
         page: activePage,
         limit,
+        includeArchived: 'true', // Ensure safely archived/suspended customers remain visible
       };
 
       if (activeSearch && activeSearch.trim()) {
@@ -130,9 +138,13 @@ export const CustomerManagementScreen: React.FC = () => {
       }
 
       if (activeStatus === 'active') {
-        params.isActive = 'true';
+        params.status = 'active';
       } else if (activeStatus === 'inactive') {
-        params.isActive = 'false';
+        params.status = 'inactive';
+      } else if (activeStatus === 'suspended') {
+        params.status = 'suspended';
+      } else {
+        params.status = 'all';
       }
 
       const res = await api.get('/customers', { params });
@@ -372,6 +384,178 @@ export const CustomerManagementScreen: React.FC = () => {
       setActionNotice({
         type: 'error',
         message: extractErrorMessage(err),
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Open Unsuspend / Reactivate Confirmation
+  const openUnsuspendConfirm = (cust: any) => {
+    setCustomerToUnsuspend(cust);
+    setActionNotice(null);
+    setIsUnsuspendOpen(true);
+  };
+
+  // Submit Unsuspend / Reactivate
+  const handleConfirmUnsuspend = async () => {
+    if (!customerToUnsuspend) return;
+    setIsSubmitting(true);
+    setActionNotice(null);
+
+    const targetId = String(customerToUnsuspend.id || customerToUnsuspend._id || customerToUnsuspend.retailerId);
+    if (!targetId || targetId === 'undefined') {
+      setActionNotice({ type: 'error', message: 'Invalid customer identifier' });
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const res = await api.patch(`/customers/${targetId}/unsuspend`);
+      const updatedData = res.data?.data;
+
+      // Update in local state
+      setCustomers((prev) =>
+        prev.map((c) => {
+          const cId = String(c.id || c._id);
+          if (cId === targetId) {
+            return {
+              ...c,
+              accountStatus: AccountStatus.ACTIVE,
+              isActive: true,
+              isArchived: false,
+              ...updatedData,
+            };
+          }
+          return c;
+        })
+      );
+
+      // If selectedCustomer modal is open, update it too
+      setSelectedCustomer((prev: any) => {
+        if (!prev) return prev;
+        const prevId = String(prev.id || prev._id);
+        if (prevId === targetId) {
+          return {
+            ...prev,
+            accountStatus: AccountStatus.ACTIVE,
+            isActive: true,
+            isArchived: false,
+            ...updatedData,
+          };
+        }
+        return prev;
+      });
+
+      const successMsg = `Customer account "${customerToUnsuspend.businessName}" unsuspended and reactivated successfully.`;
+      setActionNotice({
+        type: 'success',
+        message: successMsg,
+      });
+
+      setIsUnsuspendOpen(false);
+      setCustomerToUnsuspend(null);
+
+      // Refresh customer list to ensure full synchronization with DB
+      fetchCustomers(debouncedSearch, statusFilter, page);
+
+      setTimeout(() => {
+        setActionNotice((curr) => (curr?.message === successMsg ? null : curr));
+      }, 5000);
+    } catch (err: any) {
+      setActionNotice({
+        type: 'error',
+        message: extractErrorMessage(err) || 'Failed to unsuspend customer account',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Open Suspend Confirmation
+  const openSuspendConfirm = (cust: any) => {
+    setCustomerToSuspend(cust);
+    setSuspendReason('');
+    setActionNotice(null);
+    setIsSuspendOpen(true);
+  };
+
+  // Submit Suspend
+  const handleConfirmSuspend = async () => {
+    if (!customerToSuspend) return;
+    setIsSubmitting(true);
+    setActionNotice(null);
+
+    const targetId = String(customerToSuspend.id || customerToSuspend._id || customerToSuspend.retailerId);
+    if (!targetId || targetId === 'undefined') {
+      setActionNotice({ type: 'error', message: 'Invalid customer identifier' });
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const res = await api.patch(`/customers/${targetId}/suspend`, {
+        reason: suspendReason.trim() || 'Suspended by administrator',
+      });
+      const updatedData = res.data?.data;
+
+      // Update in local state
+      setCustomers((prev) =>
+        prev.map((c) => {
+          const cId = String(c.id || c._id);
+          if (cId === targetId) {
+            return {
+              ...c,
+              accountStatus: AccountStatus.SUSPENDED,
+              isActive: false,
+              ...updatedData,
+            };
+          }
+          return c;
+        })
+      );
+
+      // If selectedCustomer modal is open, update it too
+      setSelectedCustomer((prev: any) => {
+        if (!prev) return prev;
+        const prevId = String(prev.id || prev._id);
+        if (prevId === targetId) {
+          return {
+            ...prev,
+            accountStatus: AccountStatus.SUSPENDED,
+            isActive: false,
+            ...updatedData,
+          };
+        }
+        return prev;
+      });
+
+      const emailInfo = updatedData?.emailNotification;
+      let successMsg = `Customer account "${customerToSuspend.businessName}" suspended successfully.`;
+      if (emailInfo?.success) {
+        successMsg += ' Suspension notification email sent to customer.';
+      } else if (emailInfo?.skipped) {
+        successMsg += ' (Note: SMTP email delivery skipped).';
+      }
+
+      setIsSuspendOpen(false);
+      setCustomerToSuspend(null);
+      setSuspendReason('');
+      setActionNotice({
+        type: 'success',
+        message: successMsg,
+      });
+
+      // Refetch to ensure sync with server
+      fetchCustomers(debouncedSearch, statusFilter, page);
+
+      setTimeout(() => {
+        setActionNotice((curr) => (curr?.message === successMsg ? null : curr));
+      }, 5000);
+    } catch (err: any) {
+      setActionNotice({
+        type: 'error',
+        message: extractErrorMessage(err) || 'Failed to suspend customer account',
       });
     } finally {
       setIsSubmitting(false);
@@ -680,9 +864,9 @@ export const CustomerManagementScreen: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Page Title (Desktop only, mobile shows in Navbar) */}
-      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
+      <div className="lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
         <div>
-          <h1 className="text-2xl font-bold text-[#292929] tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-bold text-[#292929] tracking-tight flex items-center gap-2">
             <Users className="h-6 w-6 text-[#F47732]" />
             Customer Management
           </h1>
@@ -703,7 +887,7 @@ export const CustomerManagementScreen: React.FC = () => {
       </div>
 
       {/* Search Bar, Filter & Refresh */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full ">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#737373]" />
           <input
@@ -730,13 +914,13 @@ export const CustomerManagementScreen: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          {/* Active/Inactive Status Filter */}
-          <div className="w-40 flex-1 sm:flex-none">
+          {/* Active/Inactive/Suspended Status Filter */}
+          <div className="w-44 flex-1 sm:flex-none">
             <CustomSelect
               id="customer-status-filter"
               value={statusFilter}
               onChange={(val) => {
-                setStatusFilter(val as 'all' | 'active' | 'inactive');
+                setStatusFilter(val as 'all' | 'active' | 'inactive' | 'suspended');
                 setPage(1);
               }}
               icon={<Filter className="h-3.5 w-3.5" />}
@@ -744,8 +928,9 @@ export const CustomerManagementScreen: React.FC = () => {
                 { value: 'all', label: 'All Users' },
                 { value: 'active', label: 'Active Users' },
                 { value: 'inactive', label: 'Inactive Users' },
+                { value: 'suspended', label: 'Suspended Users' },
               ]}
-              title="Filter customers by active/inactive status"
+              title="Filter customers by user account status"
             />
           </div>
 
@@ -803,7 +988,8 @@ export const CustomerManagementScreen: React.FC = () => {
 
       {/* Customers Table */}
       <div className="bg-white rounded-xl shadow-xs border border-[#F0E0D5] overflow-hidden">
-        <div className="overflow-x-auto touch-scroll">
+        {/* Desktop Table View */}
+        <div className="hidden lg:block overflow-x-auto touch-scroll">
           <table className="w-full text-left border-collapse min-w-[850px]">
             <thead>
               <tr className="bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] font-bold uppercase tracking-wider text-[10px]">
@@ -930,25 +1116,36 @@ export const CustomerManagementScreen: React.FC = () => {
                         })}
                       </td>
 
-                      {/* STATUS (Orange switch when active) */}
+                      {/* STATUS */}
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={isActive}
-                          disabled={togglingId === (cust.id || cust._id)}
-                          onClick={() => handleToggleCustomerSwitch(cust)}
-                          className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                            } ${togglingId === (cust.id || cust._id) ? 'opacity-50 cursor-wait' : ''}`}
-                          title={isActive ? `Active (Click to Disable ${cust.businessName})` : `Disabled (Click to Enable ${cust.businessName})`}
-                        >
-                          <span className="sr-only">{isActive ? 'Disable customer' : 'Enable customer'}</span>
-                          <span
-                            aria-hidden="true"
-                            className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
-                              }`}
-                          />
-                        </button>
+                        {isSuspended ? (
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs">
+                            Suspended
+                          </span>
+                        ) : (
+                          <div className="">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isActive}
+                              disabled={togglingId === (cust.id || cust._id)}
+                              onClick={() => handleToggleCustomerSwitch(cust)}
+                              className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                                } ${togglingId === (cust.id || cust._id) ? 'opacity-50 cursor-wait' : ''}`}
+                              title={isActive ? `Active (Click to Disable ${cust.businessName})` : `Disabled (Click to Enable ${cust.businessName})`}
+                            >
+                              <span className="sr-only">{isActive ? 'Disable customer' : 'Enable customer'}</span>
+                              <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
+                                  }`}
+                              />
+                            </button>
+                            <span className={`text-[11px] font-semibold ${isActive ? 'text-emerald-700' : 'text-slate-500'}`}>
+                              {isActive}
+                            </span>
+                          </div>
+                        )}
                       </td>
 
                       {/* Actions */}
@@ -973,14 +1170,36 @@ export const CustomerManagementScreen: React.FC = () => {
                             </>
                           )}
 
-                          {isAdmin && (
+                          {isSuspended ? (
                             <button
-                              onClick={() => openEdit(cust)}
-                              className="inline-flex items-center gap-1 text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] hover:border-[#F47732] text-xs font-semibold px-2.5 py-1 rounded shadow-xs transition-all"
-                              title={`Edit ${cust.businessName}`}
+                              onClick={() => openUnsuspendConfirm(cust)}
+                              className="inline-flex items-center gap-1 text-emerald-700 hover:text-white bg-emerald-50 hover:bg-emerald-600 border border-emerald-300 text-xs font-bold px-2.5 py-1 rounded shadow-xs transition-all"
+                              title={`Unsuspend / Reactivate ${cust.businessName}`}
                             >
-                              <Edit className="h-4 w-4" />
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              <span>Unsuspend</span>
                             </button>
+                          ) : (
+                            <>
+                              {isAdmin && !isPending && (
+                                <button
+                                  onClick={() => openSuspendConfirm(cust)}
+                                  className="inline-flex items-center gap-1 text-amber-700 hover:text-white bg-amber-50 hover:bg-amber-600 border border-amber-300 text-xs font-semibold px-2 py-1 rounded shadow-xs transition-all"
+                                  title={`Suspend ${cust.businessName}`}
+                                >
+                                  <ShieldAlert className="h-4 w-4" />
+                                </button>
+                              )}
+                              {isAdmin && (
+                                <button
+                                  onClick={() => openEdit(cust)}
+                                  className="inline-flex items-center gap-1 text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] hover:border-[#F47732] text-xs font-semibold px-2.5 py-1 rounded shadow-xs transition-all"
+                                  title={`Edit ${cust.businessName}`}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </button>
+                              )}
+                            </>
                           )}
 
                           <button
@@ -1008,6 +1227,191 @@ export const CustomerManagementScreen: React.FC = () => {
           </table>
         </div>
 
+        {/* Mobile Customer Cards View */}
+        <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+          {isLoading ? (
+            <div className="py-12 text-center text-[#737373]">
+              <div className="flex items-center justify-center gap-2">
+                <div className="w-5 h-5 border-2 border-[#F47732] border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-xs">Loading customer records...</span>
+              </div>
+            </div>
+          ) : customers.length === 0 ? (
+            <div className="py-8 text-center text-slate-500 p-4">
+              <Building2 className="h-10 w-10 text-slate-300 mx-auto mb-2" />
+              <p className="font-semibold text-slate-700 text-sm">No customers found</p>
+              <p className="text-xs text-slate-400 mt-1">Try adjusting your search terms or status filter.</p>
+            </div>
+          ) : (
+            customers.map((cust) => {
+              const isApproved = cust.accountStatus === AccountStatus.ACTIVE;
+              const isPending = cust.accountStatus === AccountStatus.PENDING;
+              const isRejected = cust.accountStatus === AccountStatus.REJECTED;
+              const isSuspended = cust.accountStatus === AccountStatus.SUSPENDED;
+              const isActive = cust.isActive ?? true;
+
+              const rawType = String(cust.customerType || '').toLowerCase();
+              let typeLabel = 'Regular';
+              let typeBadgeClasses = 'bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]';
+              if (rawType === 'wholesaler' || rawType === 'old') {
+                typeLabel = 'Wholesaler';
+                typeBadgeClasses = 'bg-blue-50 text-blue-700 border border-blue-200';
+              } else if (rawType === 'distributor') {
+                typeLabel = 'Distributor';
+                typeBadgeClasses = 'bg-purple-50 text-purple-700 border border-purple-200';
+              }
+
+              return (
+                <div key={cust.id || cust._id} className="p-4 space-y-3 hover:bg-[#FFF8F3]/30 transition-colors">
+                  {/* Card Header: Customer Name, Business Name, Status Badges */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="font-bold text-[#292929] text-sm truncate">
+                          {cust.contactPerson || cust.name || cust.businessName || 'Customer'}
+                        </h4>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${typeBadgeClasses}`}>
+                          {typeLabel}
+                        </span>
+                      </div>
+                      {cust.businessName && cust.businessName !== cust.name && (
+                        <p className="text-xs font-semibold text-[#F47732] mt-0.5 truncate flex items-center gap-1">
+                          <Building2 className="h-3 w-3 shrink-0" />
+                          <span>{cust.businessName}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      {isApproved && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Active
+                        </span>
+                      )}
+                      {isPending && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                          Pending
+                        </span>
+                      )}
+                      {isRejected && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                          Rejected
+                        </span>
+                      )}
+                      {isSuspended && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                          Suspended
+                        </span>
+                      )}
+                      {!isSuspended && !isActive && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-red-100 text-red-800">
+                          Disabled
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Body: Contact Info & GSTIN */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#737373] bg-[#FFF8F3]/50 p-2.5 rounded-lg border border-[#F0E0D5]/70">
+                    <div className="flex items-center gap-1.5 truncate">
+                      <Mail className="h-3.5 w-3.5 text-[#F47732] shrink-0" />
+                      <span className="truncate text-[#292929]">{cust.email || 'No email provided'}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 truncate">
+                      <Phone className="h-3.5 w-3.5 text-[#F47732] shrink-0" />
+                      <span className="text-[#292929] font-medium">
+                        {cust.phone ? (cust.phone.startsWith('+91') ? cust.phone : `+91 ${cust.phone}`) : 'No phone'}
+                      </span>
+                    </div>
+                    {cust.gstin && (
+                      <div className="flex items-center gap-1.5 sm:col-span-2 text-[11px]">
+                        <span className="font-bold text-[#737373]">GSTIN:</span>
+                        <span className="font-mono text-[#292929] font-semibold">{cust.gstin}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Card Actions: Primary View Details + Quick Actions */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => openDetails(cust)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] rounded-lg shadow-xs transition-colors min-h-[38px]"
+                    >
+                      <Info className="h-3.5 w-3.5" />
+                      <span>View Details</span>
+                    </button>
+
+                    {isSuspended ? (
+                      <button
+                        type="button"
+                        onClick={() => openUnsuspendConfirm(cust)}
+                        className="inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition-colors min-h-[38px]"
+                        title={`Unsuspend / Reactivate ${cust.businessName}`}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Reactivate</span>
+                      </button>
+                    ) : isPending ? (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openApprove(cust)}
+                          className="inline-flex items-center justify-center p-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-xs transition-colors min-h-[38px] min-w-[38px]"
+                          title="Approve Customer"
+                        >
+                          <Check className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openReject(cust)}
+                          className="inline-flex items-center justify-center p-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg transition-colors min-h-[38px] min-w-[38px]"
+                          title="Reject Customer"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ) : null}
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {!isSuspended && !isPending && isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => openSuspendConfirm(cust)}
+                          className="inline-flex items-center justify-center p-2 text-xs font-semibold text-amber-700 hover:text-white bg-amber-50 hover:bg-amber-600 border border-amber-300 rounded-lg shadow-xs transition-all min-h-[38px] min-w-[38px]"
+                          title="Suspend Customer"
+                        >
+                          <ShieldAlert className="h-4 w-4" />
+                        </button>
+                      )}
+
+                      {!isSuspended && isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => openEdit(cust)}
+                          className="inline-flex items-center justify-center p-2 text-xs font-semibold text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-all min-h-[38px] min-w-[38px]"
+                          title="Edit Customer"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => openDeleteConfirm(cust)}
+                        className="inline-flex items-center justify-center p-2 text-xs font-semibold text-[#737373] hover:text-rose-600 bg-white hover:bg-rose-50 border border-[#F0E0D5] hover:border-rose-300 rounded-lg shadow-xs transition-all min-h-[38px] min-w-[38px]"
+                        title="Delete Customer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
         {/* Pagination Footer */}
         <div className="px-4 py-3 bg-[#FFF8F3] border-t border-[#F0E0D5] flex items-center justify-between text-xs text-[#737373]">
           <div>
@@ -1015,7 +1419,11 @@ export const CustomerManagementScreen: React.FC = () => {
             <span className="font-semibold text-[#292929]">{totalCount}</span> customers
             {statusFilter !== 'all' && (
               <span className="ml-1 text-[#737373] font-normal">
-                ({statusFilter === 'active' ? 'active only' : 'inactive only'})
+                ({statusFilter === 'active'
+                  ? 'active only'
+                  : statusFilter === 'inactive'
+                    ? 'inactive only'
+                    : 'suspended only'})
               </span>
             )}
           </div>
@@ -1459,41 +1867,64 @@ export const CustomerManagementScreen: React.FC = () => {
                     <p className="text-[11px] text-slate-400 mt-1">This customer has not recorded any wholesale orders.</p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto border border-[#F0E0D5] rounded-lg">
-                    <table className="w-full text-center text-xs">
-                      <thead className="bg-[#FFF8F3] text-[#292929] border-b border-[#F0E0D5] font-semibold uppercase tracking-wider text-[10px]">
-                        <tr>
-                          <th className="py-2.5 px-3 text-center">Order Number</th>
-                          <th className="py-2.5 px-3 text-center">Items</th>
-                          <th className="py-2.5 px-3 text-center">Total (₹)</th>
-                          <th className="py-2.5 px-3 text-center">Status</th>
-                          <th className="py-2.5 px-3 text-center">Date</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {customerOrders.map((ord: any) => (
-                          <tr key={ord.id || ord._id} className="hover:bg-slate-50">
-                            <td className="py-2.5 px-3 font-mono font-bold text-slate-800 text-center">
-                              {ord.orderNumber}
-                            </td>
-                            <td className="py-2.5 px-3 text-slate-600 text-center">
-                              {ord.items?.length || 0} line items
-                            </td>
-                            <td className="py-2.5 px-3 text-center font-bold text-slate-900">
-                              {formatPaiseToINR(ord.grandTotalPaise || 0)}
-                            </td>
-                            <td className="py-2.5 px-3 text-center">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
-                                {ord.status}
-                              </span>
-                            </td>
-                            <td className="py-2.5 px-3 text-center text-slate-500 text-[11px]">
-                              {new Date(ord.createdAt).toLocaleDateString()}
-                            </td>
+                  <div className="border border-[#F0E0D5] rounded-lg overflow-hidden">
+                    {/* Desktop Order History Table */}
+                    <div className="hidden sm:block overflow-x-auto">
+                      <table className="w-full text-center text-xs">
+                        <thead className="bg-[#FFF8F3] text-[#292929] border-b border-[#F0E0D5] font-semibold uppercase tracking-wider text-[10px]">
+                          <tr>
+                            <th className="py-2.5 px-3 text-center">Order Number</th>
+                            <th className="py-2.5 px-3 text-center">Items</th>
+                            <th className="py-2.5 px-3 text-center">Total (₹)</th>
+                            <th className="py-2.5 px-3 text-center">Status</th>
+                            <th className="py-2.5 px-3 text-center">Date</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {customerOrders.map((ord: any) => (
+                            <tr key={ord.id || ord._id} className="hover:bg-slate-50">
+                              <td className="py-2.5 px-3 font-mono font-bold text-slate-800 text-center">
+                                {ord.orderNumber}
+                              </td>
+                              <td className="py-2.5 px-3 text-slate-600 text-center">
+                                {ord.items?.length || 0} line items
+                              </td>
+                              <td className="py-2.5 px-3 text-center font-bold text-slate-900">
+                                {formatPaiseToINR(ord.grandTotalPaise || 0)}
+                              </td>
+                              <td className="py-2.5 px-3 text-center">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                                  {ord.status}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-center text-slate-500 text-[11px]">
+                                {new Date(ord.createdAt).toLocaleDateString()}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile Order History Cards */}
+                    <div className="block sm:hidden divide-y divide-[#F0E0D5]/50 bg-white">
+                      {customerOrders.map((ord: any) => (
+                        <div key={ord.id || ord._id} className="p-3 space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono font-bold text-xs text-slate-900">
+                              #{ord.orderNumber}
+                            </span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                              {ord.status}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs text-slate-500">
+                            <span>{ord.items?.length || 0} line items • {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                            <span className="font-bold text-slate-900">{formatPaiseToINR(ord.grandTotalPaise || 0)}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -2066,6 +2497,195 @@ export const CustomerManagementScreen: React.FC = () => {
                 </>
               ) : (
                 'Confirm Archive / Delete'
+              )}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* ========================================================================= */}
+      {/* MODAL 6: CONFIRM UNSUSPEND / REACTIVATE CUSTOMER */}
+      {/* ========================================================================= */}
+      <Modal
+        isOpen={isUnsuspendOpen && !!customerToUnsuspend}
+        onClose={() => {
+          setIsUnsuspendOpen(false);
+          setCustomerToUnsuspend(null);
+          setActionNotice(null);
+        }}
+        title={`Reactivate Customer: ${customerToUnsuspend?.businessName || ''}`}
+      >
+        <div className="space-y-4 text-xs">
+          {actionNotice ? (
+            <div
+              className={`p-3 rounded-lg text-xs font-semibold flex items-center gap-2 ${actionNotice.type === 'success'
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                : 'bg-rose-50 text-rose-800 border border-rose-200'
+                }`}
+            >
+              <span>{actionNotice.message}</span>
+            </div>
+          ) : null}
+
+          <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-lg text-emerald-950 flex items-start gap-2.5">
+            <CheckCircle2 className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold block text-sm mb-1">
+                Unsuspend "{customerToUnsuspend?.businessName}"?
+              </span>
+              <p className="text-xs leading-relaxed text-emerald-800">
+                Reactivating this account will restore access to the wholesale marketplace, re-enable account login permissions, and retain all previous orders, invoices, registration details, and credit history.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-[#FFF8F3] border border-[#F0E0D5] p-3 rounded-lg space-y-1.5 text-xs">
+            <div className="flex items-center justify-between text-slate-700">
+              <span className="font-medium text-slate-500">Contact Person:</span>
+              <span className="font-semibold text-slate-900">{customerToUnsuspend?.contactPerson || 'N/A'}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-700">
+              <span className="font-medium text-slate-500">Mobile Phone:</span>
+              <span className="font-mono font-semibold text-slate-900">
+                {customerToUnsuspend?.phone ? (customerToUnsuspend.phone.startsWith('+91') ? customerToUnsuspend.phone : `+91 ${customerToUnsuspend.phone}`) : 'N/A'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-slate-700">
+              <span className="font-medium text-slate-500">Email Address:</span>
+              <span className="font-semibold text-slate-900">{customerToUnsuspend?.email || 'N/A'}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-700">
+              <span className="font-medium text-slate-500">Customer Tier:</span>
+              <span className="font-bold text-[#F47732] capitalize">{customerToUnsuspend?.customerType || 'Retailer'}</span>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => {
+                setIsUnsuspendOpen(false);
+                setCustomerToUnsuspend(null);
+                setActionNotice(null);
+              }}
+              className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold hover:bg-slate-50 text-xs transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={handleConfirmUnsuspend}
+              className="px-4 py-2 rounded-lg font-bold shadow-xs text-xs text-white bg-emerald-600 hover:bg-emerald-700 transition-colors flex items-center gap-1.5"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Reactivating...</span>
+                </>
+              ) : (
+                'Yes, Reactivate Account'
+              )}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* ========================================================================= */}
+      {/* MODAL 7: CONFIRM SUSPEND CUSTOMER */}
+      {/* ========================================================================= */}
+      <Modal
+        isOpen={isSuspendOpen && !!customerToSuspend}
+        onClose={() => {
+          setIsSuspendOpen(false);
+          setCustomerToSuspend(null);
+          setSuspendReason('');
+          setActionNotice(null);
+        }}
+        title={`Suspend Customer: ${customerToSuspend?.businessName || ''}`}
+      >
+        <div className="space-y-4 text-xs">
+          {actionNotice ? (
+            <div
+              className={`p-3 rounded-lg text-xs font-semibold flex items-center gap-2 ${actionNotice.type === 'success'
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                : 'bg-rose-50 text-rose-800 border border-rose-200'
+                }`}
+            >
+              <span>{actionNotice.message}</span>
+            </div>
+          ) : null}
+
+          <div className="bg-rose-50 border border-rose-200 p-3.5 rounded-lg text-rose-950 flex items-start gap-2.5">
+            <ShieldAlert className="h-5 w-5 text-rose-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold block text-sm mb-1">
+                Suspend "{customerToSuspend?.businessName}"?
+              </span>
+              <p className="text-xs leading-relaxed text-rose-800">
+                Suspending this customer will terminate all active login sessions, immediately block access to the wholesale catalogue and order placement, and deliver a formal suspension notification email to the customer. All historical order and payment records are safely retained.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-[#FFF8F3] border border-[#F0E0D5] p-3 rounded-lg space-y-1.5 text-xs">
+            <div className="flex items-center justify-between text-slate-700">
+              <span className="font-medium text-slate-500">Contact Person:</span>
+              <span className="font-semibold text-slate-900">{customerToSuspend?.contactPerson || 'N/A'}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-700">
+              <span className="font-medium text-slate-500">Mobile Phone:</span>
+              <span className="font-mono font-semibold text-slate-900">
+                {customerToSuspend?.phone ? (customerToSuspend.phone.startsWith('+91') ? customerToSuspend.phone : `+91 ${customerToSuspend.phone}`) : 'N/A'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-slate-700">
+              <span className="font-medium text-slate-500">Email Address:</span>
+              <span className="font-semibold text-slate-900">{customerToSuspend?.email || 'N/A'}</span>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-slate-700 font-semibold mb-1">
+              Reason for Suspension (Optional):
+            </label>
+            <textarea
+              rows={2}
+              value={suspendReason}
+              onChange={(e) => setSuspendReason(e.target.value)}
+              placeholder="e.g., Credit limit overdue, compliance verification required..."
+              className="w-full border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-[#F47732] focus:border-[#F47732] outline-none"
+            />
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => {
+                setIsSuspendOpen(false);
+                setCustomerToSuspend(null);
+                setSuspendReason('');
+                setActionNotice(null);
+              }}
+              className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold hover:bg-slate-50 text-xs transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={handleConfirmSuspend}
+              className="px-4 py-2 rounded-lg font-bold shadow-xs text-xs text-white bg-rose-600 hover:bg-rose-700 transition-colors flex items-center gap-1.5"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Suspending...</span>
+                </>
+              ) : (
+                'Yes, Suspend Account'
               )}
             </button>
           </div>

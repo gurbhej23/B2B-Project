@@ -160,76 +160,138 @@ export const PendingRetailersScreen: React.FC = () => {
             <p className="text-sm text-slate-500 mt-1">There are no pending retailer registrations awaiting approval.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto touch-scroll">
-            <table className="w-full text-center text-sm min-w-[700px]">
-              <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-xs uppercase tracking-wider font-semibold">
-                <tr>
-                  <th className="px-6 py-3 text-left">Business / Firm</th>
-                  <th className="px-6 py-3 text-center">Contact Person</th>
-                  <th className="px-6 py-3 text-center">GSTIN & PAN</th>
-                  <th className="px-6 py-3 text-center">City & State</th>
-                  <th className="px-6 py-3 text-center">Submitted On</th>
-                  <th className="px-6 py-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {pendingList.map((item) => (
-                  <tr key={item.retailerId || item.userId} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-6 py-4 text-left">
-                      <div className="font-semibold text-slate-900">{item.businessName}</div>
-                      {item.tradeName && <div className="text-xs text-slate-500">{item.tradeName}</div>}
-                      {item.requestedCustomerType && (
-                        <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-[#E95B2A] rounded border border-orange-200">
-                          Requested: {item.requestedCustomerType}
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="px-6 py-4 text-center">
-                      <div className="text-slate-800">{item.contactPerson}</div>
-                      <div className="text-xs text-slate-500 font-mono">{item.phone}</div>
-                    </td>
-
-                    <td className="px-6 py-4 text-center">
-                      {item.gstin ? (
-                        <span className="font-mono text-xs bg-slate-100 text-slate-800 px-2 py-0.5 rounded border border-slate-200">
-                          {item.gstin}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-slate-400 italic">Unregistered / Non-GST</span>
-                      )}
-                      {item.pan && <div className="text-[11px] text-slate-500 font-mono mt-0.5">PAN: {item.pan}</div>}
-                    </td>
-
-                    <td className="px-6 py-4 text-center">
-                      <div className="text-slate-700">{item.billingAddress?.city || 'N/A'}, {item.billingAddress?.state}</div>
-                      <div className="text-xs text-slate-400">{item.billingAddress?.pincode}</div>
-                    </td>
-
-                    <td className="px-6 py-4 text-xs text-slate-500 text-center">
-                      {new Date(item.createdAt).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </td>
-
-                    <td className="px-6 py-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end">
-                        <button
-                          onClick={() => handleOpenReview(item)}
-                          className="inline-flex items-center justify-center px-3 py-1.5 bg-[#F47732] hover:bg-[#E95B2A] text-white rounded-lg text-xs font-semibold shadow-sm transition"
-                        >
-                          <ShieldCheck className="h-3.5 w-3.5 mr-1.5" />
-                          Review & Approve
-                        </button>
-                      </div>
-                    </td>
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden lg:block overflow-x-auto touch-scroll">
+              <table className="w-full text-center text-sm min-w-[700px]">
+                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-xs uppercase tracking-wider font-semibold">
+                  <tr>
+                    <th className="px-6 py-3 text-left">Business / Firm</th>
+                    <th className="px-6 py-3 text-center">Contact Person</th>
+                    <th className="px-6 py-3 text-center">GSTIN & PAN</th>
+                    <th className="px-6 py-3 text-center">City & State</th>
+                    <th className="px-6 py-3 text-center">Submitted On</th>
+                    <th className="px-6 py-3 text-right">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {pendingList.map((item) => (
+                    <tr key={item.retailerId || item.userId} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-6 py-4 text-left">
+                        <div className="font-semibold text-slate-900">{item.businessName}</div>
+                        {item.tradeName && <div className="text-xs text-slate-500">{item.tradeName}</div>}
+                        {item.requestedCustomerType && (
+                          <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-[#E95B2A] rounded border border-orange-200">
+                            Requested: {item.requestedCustomerType}
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-6 py-4 text-center">
+                        <div className="text-slate-800">{item.contactPerson}</div>
+                        <div className="text-xs text-slate-500 font-mono">{item.phone}</div>
+                      </td>
+
+                      <td className="px-6 py-4 text-center">
+                        {item.gstin ? (
+                          <span className="font-mono text-xs bg-slate-100 text-slate-800 px-2 py-0.5 rounded border border-slate-200">
+                            {item.gstin}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-slate-400 italic">Unregistered / Non-GST</span>
+                        )}
+                        {item.pan && <div className="text-[11px] text-slate-500 font-mono mt-0.5">PAN: {item.pan}</div>}
+                      </td>
+
+                      <td className="px-6 py-4 text-center">
+                        <div className="text-slate-700">{item.billingAddress?.city || 'N/A'}, {item.billingAddress?.state}</div>
+                        <div className="text-xs text-slate-400">{item.billingAddress?.pincode}</div>
+                      </td>
+
+                      <td className="px-6 py-4 text-xs text-slate-500 text-center">
+                        {new Date(item.createdAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </td>
+
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end">
+                          <button
+                            onClick={() => handleOpenReview(item)}
+                            className="inline-flex items-center justify-center px-3 py-1.5 bg-[#F47732] hover:bg-[#E95B2A] text-white rounded-lg text-xs font-semibold shadow-sm transition"
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5 mr-1.5" />
+                            Review & Approve
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards View */}
+            <div className="block lg:hidden divide-y divide-slate-100 bg-white">
+              {pendingList.map((item) => (
+                <div key={item.retailerId || item.userId} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-sm text-slate-900 truncate">{item.businessName}</h4>
+                      {item.tradeName && <p className="text-xs text-slate-500 truncate">{item.tradeName}</p>}
+                    </div>
+                    {item.requestedCustomerType && (
+                      <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-[#E95B2A] rounded border border-orange-200">
+                        {item.requestedCustomerType}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                    <div>
+                      <span className="text-[10px] text-slate-400 uppercase font-semibold block">Contact</span>
+                      <p className="font-medium text-slate-800 truncate">{item.contactPerson}</p>
+                      <p className="text-[11px] font-mono text-slate-500">{item.phone}</p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 uppercase font-semibold block">Location</span>
+                      <p className="font-medium text-slate-800 truncate">{item.billingAddress?.city || 'N/A'}, {item.billingAddress?.state}</p>
+                      <p className="text-[11px] text-slate-500">{item.billingAddress?.pincode}</p>
+                    </div>
+                    <div className="col-span-2 pt-1 border-t border-slate-200/60 flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold mr-1">Tax ID:</span>
+                        {item.gstin ? (
+                          <span className="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">
+                            {item.gstin}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 italic">Non-GST</span>
+                        )}
+                        {item.pan && <span className="ml-1 text-[10px] text-slate-500 font-mono">PAN: {item.pan}</span>}
+                      </div>
+                      <span className="text-[10px] text-slate-400">
+                        {new Date(item.createdAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                        })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => handleOpenReview(item)}
+                    className="w-full inline-flex items-center justify-center px-4 py-2 bg-[#F47732] hover:bg-[#E95B2A] text-white rounded-xl text-xs font-semibold shadow-xs transition"
+                  >
+                    <ShieldCheck className="h-4 w-4 mr-1.5" />
+                    Review & Approve
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

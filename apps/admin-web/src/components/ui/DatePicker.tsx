@@ -335,9 +335,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       {isOpen && (
         <div
           ref={popoverRef}
-          className={`absolute ${
+          className={`dropdown-menu absolute ${
             align === 'right' ? 'right-0' : 'left-0'
-          } mt-1.5 z-[100] w-[280px] rounded-2xl border border-[#F0E0D5] bg-white p-3.5 shadow-xl shadow-black/10 focus:outline-none animate-dropdown-in`}
+          } mt-1.5 z-[100] w-[280px] rounded-2xl border border-[#F0E0D5] bg-white !bg-white p-3.5 shadow-2xl shadow-black/15 focus:outline-none animate-dropdown-in`}
+          style={{
+            backgroundColor: '#FFFFFF',
+            background: '#FFFFFF',
+            opacity: 1,
+          }}
         >
           {/* Calendar Header */}
           <div className="flex items-center justify-between pb-3 border-b border-[#F0E0D5]">

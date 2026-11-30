@@ -211,9 +211,12 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           role="listbox"
           ref={listboxRef}
           aria-labelledby={selectId}
-          className={`animate-dropdown-in absolute left-0 right-0 z-[100] mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl shadow-black/[0.08] focus:outline-none ${menuClassName}`}
+          className={`animate-dropdown-in dropdown-menu absolute left-0 right-0 z-[100] mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white !bg-white p-1.5 shadow-2xl shadow-black/15 focus:outline-none ${menuClassName}`}
           style={{
             minWidth: '100%',
+            backgroundColor: '#FFFFFF',
+            background: '#FFFFFF',
+            opacity: 1,
           }}
         >
           {parsedOptions.length === 0 ? (

@@ -210,7 +210,7 @@ export const ExportProductsScreen: React.FC = () => {
             <span>/</span>
             <span>Export Catalogue</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#292929] tracking-tight">
+          <h1 className="text-2xl font-bold text-[#292929] tracking-tight">
             Export Products & Inventory
           </h1>
           <p className="text-sm text-[#737373] mt-1">
@@ -223,7 +223,7 @@ export const ExportProductsScreen: React.FC = () => {
         {/* Left Column: Filter and Target Criteria */}
         <div className="lg:col-span-2 space-y-6">
           {/* Filter Configuration Card */}
-          <div className="bg-white border border-[#F0E0D5] rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="relative z-30 bg-white border border-[#F0E0D5] rounded-2xl p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4 text-[#F47732]" />
@@ -240,7 +240,7 @@ export const ExportProductsScreen: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Search */}
-              <div className="sm:col-span-2">
+              <div className="sm:col-span-2 relative z-10">
                 <label className="block text-xs font-bold text-[#292929] uppercase tracking-wider mb-1.5">
                   Search Query
                 </label>
@@ -257,7 +257,7 @@ export const ExportProductsScreen: React.FC = () => {
               </div>
 
               {/* Category */}
-              <div>
+              <div className="relative z-30">
                 <label className="block text-xs font-bold text-[#292929] uppercase tracking-wider mb-1.5">
                   Category
                 </label>
@@ -273,7 +273,7 @@ export const ExportProductsScreen: React.FC = () => {
               </div>
 
               {/* Brand */}
-              <div>
+              <div className="relative z-30">
                 <label className="block text-xs font-bold text-[#292929] uppercase tracking-wider mb-1.5">
                   Brand
                 </label>
@@ -289,7 +289,7 @@ export const ExportProductsScreen: React.FC = () => {
               </div>
 
               {/* Product Status */}
-              <div>
+              <div className="relative z-20">
                 <label className="block text-xs font-bold text-[#292929] uppercase tracking-wider mb-1.5">
                   Product Status
                 </label>
@@ -305,7 +305,7 @@ export const ExportProductsScreen: React.FC = () => {
               </div>
 
               {/* Stock Filter */}
-              <div>
+              <div className="relative z-20">
                 <label className="block text-xs font-bold text-[#292929] uppercase tracking-wider mb-1.5">
                   Stock Level
                 </label>
@@ -314,9 +314,9 @@ export const ExportProductsScreen: React.FC = () => {
                   onChange={(val) => setStockFilter(val as any)}
                   options={[
                     { value: 'all', label: 'All Stock Levels' },
-                    { value: 'in_stock', label: 'In Stock (> Low Threshold)' },
-                    { value: 'low_stock', label: 'Low Stock (At or Below Threshold)' },
-                    { value: 'out_of_stock', label: 'Out of Stock (Zero Available)' },
+                    { value: 'in_stock', label: 'In Stock' },
+                    { value: 'low_stock', label: 'Low Stock' },
+                    { value: 'out_of_stock', label: 'Out of Stock' },
                   ]}
                 />
               </div>
@@ -324,7 +324,7 @@ export const ExportProductsScreen: React.FC = () => {
           </div>
 
           {/* Preview of items to be exported */}
-          <div className="bg-white border border-[#F0E0D5] rounded-2xl p-5 shadow-sm space-y-3 !my-3">
+          <div className="relative z-10 bg-white border border-[#F0E0D5] rounded-2xl p-5 shadow-sm space-y-3 !my-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Eye className="h-4 w-4 text-[#F47732]" />
@@ -347,42 +347,67 @@ export const ExportProductsScreen: React.FC = () => {
                 <p className="text-xs text-[#737373] mt-1">Adjust your search or filter values to export records.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-[#F0E0D5]">
-                <table className="min-w-full divide-y divide-[#F0E0D5] text-center text-xs">
-                  <thead className="bg-[#FFF8F3] font-bold text-[#292929] uppercase tracking-wider border-b border-[#F0E0D5]">
-                    <tr>
-                      <th className="py-2.5 px-3 text-center">SKU</th>
-                      <th className="py-2.5 px-3 text-center">Product Name</th>
-                      <th className="py-2.5 px-3 text-center">Category</th>
-                      <th className="py-2.5 px-3 text-center">Brand</th>
-                      <th className="py-2.5 px-3 text-center">Wholesale (₹)</th>
-                      <th className="py-2.5 px-3 text-center">Stock</th>
-                      <th className="py-2.5 px-3 text-center">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0E0D5]/60 bg-white">
-                    {previewItems.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#FFF8F3]/50">
-                        <td className="py-2.5 px-3 font-mono font-semibold text-[#292929] text-center">{item.sku}</td>
-                        <td className="py-2.5 px-3 font-medium text-[#292929] max-w-[180px] truncate text-center">{item.name}</td>
-                        <td className="py-2.5 px-3 text-[#737373] text-center">{item.categoryName || '—'}</td>
-                        <td className="py-2.5 px-3 text-[#737373] text-center">{item.brand}</td>
-                        <td className="py-2.5 px-3 text-center font-mono font-semibold text-[#E95B2A]">
-                          ₹{(item.dealerPricePaise / 100).toFixed(2)}
-                        </td>
-                        <td className="py-2.5 px-3 text-center font-semibold text-[#292929]">{item.stockOnHand}</td>
-                        <td className="py-2.5 px-3 text-center">
-                          <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${item.isActive ? 'bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]' : 'bg-slate-100 text-[#737373]'
-                              }`}
-                          >
-                            {item.isActive ? 'Active' : 'Inactive'}
-                          </span>
-                        </td>
+              <div className="rounded-xl border border-[#F0E0D5] overflow-hidden">
+                {/* Desktop Table View */}
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className="min-w-full divide-y divide-[#F0E0D5] text-center text-xs">
+                    <thead className="bg-[#FFF8F3] font-bold text-[#292929] uppercase tracking-wider border-b border-[#F0E0D5]">
+                      <tr>
+                        <th className="py-2.5 px-3 text-center">SKU</th>
+                        <th className="py-2.5 px-3 text-center">Product Name</th>
+                        <th className="py-2.5 px-3 text-center">Category</th>
+                        <th className="py-2.5 px-3 text-center">Brand</th>
+                        <th className="py-2.5 px-3 text-center">Wholesale (₹)</th>
+                        <th className="py-2.5 px-3 text-center">Stock</th>
+                        <th className="py-2.5 px-3 text-center">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0E0D5]/60 bg-white">
+                      {previewItems.map((item) => (
+                        <tr key={item.id} className="hover:bg-[#FFF8F3]/50">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-[#292929] text-center">{item.sku}</td>
+                          <td className="py-2.5 px-3 font-medium text-[#292929] max-w-[180px] truncate text-center">{item.name}</td>
+                          <td className="py-2.5 px-3 text-[#737373] text-center">{item.categoryName || '—'}</td>
+                          <td className="py-2.5 px-3 text-[#737373] text-center">{item.brand}</td>
+                          <td className="py-2.5 px-3 text-center font-mono font-semibold text-[#E95B2A]">
+                            ₹{(item.dealerPricePaise / 100).toFixed(2)}
+                          </td>
+                          <td className="py-2.5 px-3 text-center font-semibold text-[#292929]">{item.stockOnHand}</td>
+                          <td className="py-2.5 px-3 text-center">
+                            <span
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${item.isActive ? 'bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]' : 'bg-slate-100 text-[#737373]'
+                                }`}
+                            >
+                              {item.isActive ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Preview Cards */}
+                <div className="block sm:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                  {previewItems.map((item) => (
+                    <div key={item.id} className="p-3 space-y-1.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[#292929] truncate">{item.name}</p>
+                          <p className="font-mono text-[11px] text-[#737373]">SKU: {item.sku}</p>
+                        </div>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${item.isActive ? 'bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]' : 'bg-slate-100 text-[#737373]'
+                          }`}>
+                          {item.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-slate-500 text-[11px]">
+                        <span>{item.categoryName || 'General'} • {item.brand}</span>
+                        <span>Stock: <strong className="text-[#292929]">{item.stockOnHand}</strong> • <strong className="text-[#E95B2A]">₹{(item.dealerPricePaise / 100).toFixed(2)}</strong></span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

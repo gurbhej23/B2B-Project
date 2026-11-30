@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/auth-context';
-import { Lock, Mail, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
 import { UserRole } from '@necessity/shared';
 
 export const LoginScreen: React.FC = () => {
@@ -129,10 +129,19 @@ export const LoginScreen: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-[#F47732] hover:bg-[#E95B2A] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F47732] disabled:opacity-50 transition-colors"
+              className="w-full flex items-center justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-[#F47732] hover:bg-[#E95B2A] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F47732] disabled:opacity-85 disabled:cursor-wait transition-all min-h-[42px]"
             >
-              {isSubmitting ? 'Log In...' : 'Log In'}
-              {!isSubmitting && <ArrowRight className="ml-2 h-4 w-4" />}
+              {isSubmitting ? (
+                <div className="flex items-center justify-center space-x-2">
+                  <Loader2 className="animate-spin h-4 w-4 text-white" />
+                  <span>Logging in...</span>
+                </div>
+              ) : (
+                <div className="flex items-center justify-center">
+                  <span>Log In</span>
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </div>
+              )}
             </button>
           </form>
         </div>

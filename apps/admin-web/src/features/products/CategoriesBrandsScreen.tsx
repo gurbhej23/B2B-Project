@@ -337,8 +337,8 @@ export const CategoriesBrandsScreen: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
         <div className="hidden lg:block">
-          <h1 className="text-2xl font-black text-[#292929] tracking-tight flex items-center gap-2">
-            <FolderTree className="h-7 w-7 text-[#F47732]" />
+          <h1 className="text-xl font-black text-[#292929] tracking-tight flex items-center gap-2">
+            <FolderTree className="h-6 w-6 text-[#F47732]" />
             Categories & Brands
           </h1>
           <p className="text-sm text-[#737373] mt-1">
@@ -486,82 +486,155 @@ export const CategoriesBrandsScreen: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto touch-scroll">
-                <table className="w-full min-w-[700px] table-fixed divide-y divide-[#F1E7E1] text-xs sm:text-sm"><thead>
-                  <tr className="bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] font-bold uppercase tracking-wider text-[10px]">
-                    <th className="py-3 px-4 text-center w-[25%]">Category Name</th>
-                    <th className="py-3 px-4 text-center w-[16%]">Slug Identifier</th>
-                    <th className="py-3 px-4 text-center w-[18%]">Total Quantity</th>
-                    <th className="py-3 px-4 text-center w-[11%]">Status</th>
-                    <th className="py-3 px-4 text-center w-[20%]"></th>
-                  </tr>
-                </thead>
-                  <tbody className="divide-y divide-[#F1E7E1] bg-white">
-                    {filteredCategories.map((cat) => {
-                      const isActive = cat.isActive !== false;
-                      const isToggling = togglingId === cat._id;
-                      return (
-                        <tr key={cat._id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-3.5 px-4 text-center font-semibold whitespace-nowrap">
-                            <div className="flex items-center justify-center gap-3">
+              <>
+                {/* Desktop Categories Table */}
+                <div className="hidden lg:block overflow-x-auto touch-scroll">
+                  <table className="w-full min-w-[700px] table-fixed divide-y divide-[#F1E7E1] text-xs sm:text-sm">
+                    <thead>
+                      <tr className="bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] font-bold uppercase tracking-wider text-[10px]">
+                        <th className="py-3 px-4 text-center w-[25%]">Category Name</th>
+                        <th className="py-3 px-4 text-center w-[16%]">Slug Identifier</th>
+                        <th className="py-3 px-4 text-center w-[18%]">Total Quantity</th>
+                        <th className="py-3 px-4 text-center w-[11%]">Status</th>
+                        <th className="py-3 px-4 text-center w-[20%]"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F1E7E1] bg-white">
+                      {filteredCategories.map((cat) => {
+                        const isActive = cat.isActive !== false;
+                        const isToggling = togglingId === cat._id;
+                        return (
+                          <tr key={cat._id} className="hover:bg-slate-50/80 transition-colors">
+                            <td className="py-3.5 px-4 text-center font-semibold whitespace-nowrap">
+                              <div className="flex items-center justify-center gap-3">
+                                <FolderTree className="h-4 w-4 text-[#F47732] shrink-0" />
+                                <span className="truncate">{cat.name}</span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-[#737373] text-center">
+                              {cat.slug}
+                            </td>
+                            <td className="w-[15%] px-4 text-center align-middle font-mono font-bold">
+                              <span className="inline-flex items-center justify-center bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full text-xs">
+                                {cat.tquantity ?? cat.totalQuantity ?? 0}
+                              </span>
+                            </td>
+                            <td className="w-[14%] px-4 text-center align-middle">
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={isActive}
+                                disabled={isToggling}
+                                onClick={() => handleToggleCategoryStatus(cat)}
+                                className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                                  } ${isToggling ? 'opacity-50 cursor-wait' : ''}`}
+                                title={isActive ? `Active (Click to Deactivate ${cat.name})` : `Inactive (Click to Activate ${cat.name})`}
+                              >
+                                <span className="sr-only">{isActive ? 'Deactivate category' : 'Activate category'}</span>
+                                <span
+                                  aria-hidden="true"
+                                  className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
+                                    }`}
+                                />
+                              </button>
+                            </td>
+                            <td className="w-[14%] px-4 text-center align-middle">
+                              <div className="flex items-center justify-center gap-4">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenCategoryModal(cat)}
+                                  className="p-1.5 text-[#737373] hover:text-[#F47732] hover:bg-[#FFF1E8] rounded-lg transition-colors"
+                                  title="Edit Category"
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={deletingId === cat._id}
+                                  onClick={() => handleDeleteCategory(cat._id)}
+                                  className="p-1.5 text-[#737373] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                                  title="Delete Category"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Categories Cards */}
+                <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                  {filteredCategories.map((cat) => {
+                    const isActive = cat.isActive !== false;
+                    const isToggling = togglingId === cat._id;
+                    const quantity = cat.tquantity ?? cat.totalQuantity ?? 0;
+
+                    return (
+                      <div key={cat._id} className="p-4 space-y-3 hover:bg-[#FFF8F3]/30 transition-colors">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
                               <FolderTree className="h-4 w-4 text-[#F47732] shrink-0" />
-                              <span className="truncate">{cat.name}</span>
+                              <h4 className="font-bold text-[#292929] text-sm truncate">{cat.name}</h4>
                             </div>
-                          </td>
-                          <td className="py-3 px-4 font-mono text-xs text-[#737373] text-center">
-                            {cat.slug}
-                          </td>
-                          <td className="w-[15%] px-4 text-center align-middle font-mono font-bold">
-                            <span className="inline-flex items-center justify-center bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full text-xs">
-                              {cat.tquantity ?? cat.totalQuantity ?? 0}
-                            </span>
-                          </td>
-                          <td className="w-[14%] px-4 text-center align-middle">
-                            <button
-                              type="button"
-                              role="switch"
-                              aria-checked={isActive}
-                              disabled={isToggling}
-                              onClick={() => handleToggleCategoryStatus(cat)}
-                              className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                                } ${isToggling ? 'opacity-50 cursor-wait' : ''}`}
-                              title={isActive ? `Active (Click to Deactivate ${cat.name})` : `Inactive (Click to Activate ${cat.name})`}
-                            >
-                              <span className="sr-only">{isActive ? 'Deactivate category' : 'Activate category'}</span>
-                              <span
-                                aria-hidden="true"
-                                className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
-                                  }`}
-                              />
-                            </button>
-                          </td>
-                          <td className="w-[14%] px-4 text-center align-middle">
-                            <div className="flex items-center justify-center gap-4">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenCategoryModal(cat)}
-                                className="p-1.5 text-[#737373] hover:text-[#F47732] hover:bg-[#FFF1E8] rounded-lg transition-colors"
-                                title="Edit Category"
-                              >
-                                <Edit2 className="h-4 w-4" />
-                              </button>
-                              <button
-                                type="button"
-                                disabled={deletingId === cat._id}
-                                onClick={() => handleDeleteCategory(cat._id)}
-                                className="p-1.5 text-[#737373] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                                title="Delete Category"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            <p className="font-mono text-xs text-[#737373] mt-1 truncate">
+                              /{cat.slug}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isActive}
+                            disabled={isToggling}
+                            onClick={() => handleToggleCategoryStatus(cat)}
+                            className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#F47732] ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                              } ${isToggling ? 'opacity-50 cursor-wait' : ''}`}
+                            title={isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${isActive ? 'translate-x-5' : 'translate-x-0'
+                                }`}
+                            />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs bg-[#FFF8F3]/60 p-2.5 rounded-xl border border-[#F0E0D5]/70">
+                          <span className="text-[#737373] font-medium">Total Quantity:</span>
+                          <span className="bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full font-mono font-bold">
+                            {quantity}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenCategoryModal(cat)}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-colors min-h-[38px]"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                            <span>Edit Category</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === cat._id}
+                            onClick={() => handleDeleteCategory(cat._id)}
+                            className="inline-flex items-center justify-center p-2 text-xs font-semibold text-[#737373] hover:text-rose-600 bg-white hover:bg-rose-50 border border-[#F0E0D5] hover:border-rose-300 rounded-lg shadow-xs transition-all min-h-[38px] min-w-[38px]"
+                            title="Delete Category"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -641,83 +714,154 @@ export const CategoriesBrandsScreen: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto touch-scroll">
-                <table className="min-w-[680px] w-full divide-y divide-[#F0E0D5] text-xs sm:text-sm">
-                  <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px]">
-                    <tr className="bg-[#FFF8F3]">
-                      <th className="py-3 px-4 text-center w-[25%]">Brand</th>
-                      <th className="py-3 px-4 text-center w-[16%]">Slug Identifier</th>
-                      <th className="py-3 px-4 text-center w-[18%]">Assigned Products</th>
-                      <th className="py-3 px-4 text-center w-[11%]">Status</th>
-                      <th className="py-3 px-4 text-center w-[20%]"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0E0D5] bg-transparent">
-                    {filteredBrands.map((b) => {
-                      const isActive = b.isActive !== false;
-                      const isToggling = togglingId === b._id;
-                      return (
-                        <tr key={b._id} className="hover:bg-[#FFF8F3]/50 transition-colors">
-                          <td className="py-3 px-4 font-semibold text-[#292929] text-center">
-                            <div className="flex items-center justify-center gap-2">
+              <>
+                {/* Desktop Brands Table */}
+                <div className="hidden lg:block overflow-x-auto touch-scroll">
+                  <table className="min-w-[680px] w-full divide-y divide-[#F0E0D5] text-xs sm:text-sm">
+                    <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px]">
+                      <tr className="bg-[#FFF8F3]">
+                        <th className="py-3 px-4 text-center w-[25%]">Brand</th>
+                        <th className="py-3 px-4 text-center w-[16%]">Slug Identifier</th>
+                        <th className="py-3 px-4 text-center w-[18%]">Assigned Products</th>
+                        <th className="py-3 px-4 text-center w-[11%]">Status</th>
+                        <th className="py-3 px-4 text-center w-[20%]"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0E0D5] bg-transparent">
+                      {filteredBrands.map((b) => {
+                        const isActive = b.isActive !== false;
+                        const isToggling = togglingId === b._id;
+                        return (
+                          <tr key={b._id} className="hover:bg-[#FFF8F3]/50 transition-colors">
+                            <td className="py-3 px-4 font-semibold text-[#292929] text-center">
+                              <div className="flex items-center justify-center gap-2">
+                                <Building2 className="h-4 w-4 text-[#F47732] shrink-0" />
+                                <span>{b.name}</span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-[#737373] text-center">
+                              {b.slug}
+                            </td>
+                            <td className="py-3 px-4 text-center font-mono font-bold">
+                              <span className="bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full text-xs">
+                                {b.productCount || 0}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-center">
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={isActive}
+                                disabled={isToggling}
+                                onClick={() => handleToggleBrandStatus(b)}
+                                className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                                  } ${isToggling ? 'opacity-50 cursor-wait' : ''}`}
+                                title={isActive ? `Active (Click to Deactivate ${b.name})` : `Inactive (Click to Activate ${b.name})`}
+                              >
+                                <span className="sr-only">{isActive ? 'Deactivate brand' : 'Activate brand'}</span>
+                                <span
+                                  aria-hidden="true"
+                                  className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
+                                    }`}
+                                />
+                              </button>
+                            </td>
+                            <td className="py-3 px-4 text-left p-6">
+                              <div className="flex items-center justify-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenBrandModal(b)}
+                                  className="p-1.5 text-[#737373] hover:text-[#F47732] hover:bg-[#FFF1E8] rounded-lg transition-colors"
+                                  title="Edit Brand"
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={deletingId === b._id}
+                                  onClick={() => handleDeleteBrand(b._id)}
+                                  className="p-1.5 text-[#737373] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                                  title="Delete Brand"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Brands Cards */}
+                <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                  {filteredBrands.map((b) => {
+                    const isActive = b.isActive !== false;
+                    const isToggling = togglingId === b._id;
+
+                    return (
+                      <div key={b._id} className="p-4 space-y-3 hover:bg-[#FFF8F3]/30 transition-colors">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
                               <Building2 className="h-4 w-4 text-[#F47732] shrink-0" />
-                              <span>{b.name}</span>
+                              <h4 className="font-bold text-[#292929] text-sm truncate">{b.name}</h4>
                             </div>
-                          </td>
-                          <td className="py-3 px-4 font-mono text-xs text-[#737373] text-center">
-                            {b.slug}
-                          </td>
-                          <td className="py-3 px-4 text-center font-mono font-bold">
-                            <span className="bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full text-xs">
-                              {b.productCount || 0}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <button
-                              type="button"
-                              role="switch"
-                              aria-checked={isActive}
-                              disabled={isToggling}
-                              onClick={() => handleToggleBrandStatus(b)}
-                              className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                                } ${isToggling ? 'opacity-50 cursor-wait' : ''}`}
-                              title={isActive ? `Active (Click to Deactivate ${b.name})` : `Inactive (Click to Activate ${b.name})`}
-                            >
-                              <span className="sr-only">{isActive ? 'Deactivate brand' : 'Activate brand'}</span>
-                              <span
-                                aria-hidden="true"
-                                className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
-                                  }`}
-                              />
-                            </button>
-                          </td>
-                          <td className="py-3 px-4 text-left p-6">
-                            <div className="flex items-center justify-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenBrandModal(b)}
-                                className="p-1.5 text-[#737373] hover:text-[#F47732] hover:bg-[#FFF1E8] rounded-lg transition-colors"
-                                title="Edit Brand"
-                              >
-                                <Edit2 className="h-4 w-4" />
-                              </button>
-                              <button
-                                type="button"
-                                disabled={deletingId === b._id}
-                                onClick={() => handleDeleteBrand(b._id)}
-                                className="p-1.5 text-[#737373] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                                title="Delete Brand"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            <p className="font-mono text-xs text-[#737373] mt-1 truncate">
+                              /{b.slug}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isActive}
+                            disabled={isToggling}
+                            onClick={() => handleToggleBrandStatus(b)}
+                            className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#F47732] ${isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                              } ${isToggling ? 'opacity-50 cursor-wait' : ''}`}
+                            title={isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${isActive ? 'translate-x-5' : 'translate-x-0'
+                                }`}
+                            />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs bg-[#FFF8F3]/60 p-2.5 rounded-xl border border-[#F0E0D5]/70">
+                          <span className="text-[#737373] font-medium">Assigned Products:</span>
+                          <span className="bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full font-mono font-bold">
+                            {b.productCount || 0}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenBrandModal(b)}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-colors min-h-[38px]"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                            <span>Edit Brand</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === b._id}
+                            onClick={() => handleDeleteBrand(b._id)}
+                            className="inline-flex items-center justify-center p-2 text-xs font-semibold text-[#737373] hover:text-rose-600 bg-white hover:bg-rose-50 border border-[#F0E0D5] hover:border-rose-300 rounded-lg shadow-xs transition-all min-h-[38px] min-w-[38px]"
+                            title="Delete Brand"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </div>

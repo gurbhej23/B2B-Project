@@ -281,6 +281,41 @@ describe('CRITICAL: Customer Data Preservation & Immutability Suite', () => {
     expect(archivedDoc).toBeDefined();
     expect(archivedDoc?.isArchived).toBe(true);
     expect(archivedDoc?.isActive).toBe(false);
+
+    // Verify linked user accountStatus is SUSPENDED
+    const user1AfterArchive = await User.findById(customerUser1._id);
+    expect(user1AfterArchive?.accountStatus).toBe(AccountStatus.SUSPENDED);
+
+    // Verify filter 'all': Suspended customer remains visible under All Users!
+    const allUsersList = await RetailerService.listRetailers({ status: 'all' });
+    const allIds = allUsersList.data.map((c: any) => c.id.toString());
+    expect(allIds).toContain(retailerDoc1._id.toString());
+
+    // Verify filter 'suspended': Suspended customer appears in Suspended filter
+    const suspendedList = await RetailerService.listRetailers({ status: 'suspended' });
+    const suspendedIds = suspendedList.data.map((c: any) => c.id.toString());
+    expect(suspendedIds).toContain(retailerDoc1._id.toString());
+
+    // Verify filter 'active': Suspended customer does NOT appear in Active filter
+    const activeList = await RetailerService.listRetailers({ status: 'active' });
+    const activeIds = activeList.data.map((c: any) => c.id.toString());
+    expect(activeIds).not.toContain(retailerDoc1._id.toString());
+
+    // Test Unsuspend / Reactivate action
+    const unsuspendResult = await RetailerService.unsuspendCustomer(
+      retailerDoc1._id.toString(),
+      adminUser._id.toString()
+    );
+    expect(unsuspendResult.isActive).toBe(true);
+    expect(unsuspendResult.isArchived).toBe(false);
+    expect(unsuspendResult.accountStatus).toBe(AccountStatus.ACTIVE);
+
+    // After unsuspend, customer should appear in Active filter and NOT in Suspended filter
+    const activeAfterUnsuspend = await RetailerService.listRetailers({ status: 'active' });
+    expect(activeAfterUnsuspend.data.map((c: any) => c.id.toString())).toContain(retailerDoc1._id.toString());
+
+    const suspendedAfterUnsuspend = await RetailerService.listRetailers({ status: 'suspended' });
+    expect(suspendedAfterUnsuspend.data.map((c: any) => c.id.toString())).not.toContain(retailerDoc1._id.toString());
   });
 
   test('6. Backup and Restore preserves full fidelity of customer data', async () => {

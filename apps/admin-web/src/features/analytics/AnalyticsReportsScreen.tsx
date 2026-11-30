@@ -153,7 +153,7 @@ export const AnalyticsReportsScreen: React.FC = () => {
     <div className="space-y-6">
       {/* Top Header Card */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="hidden lg:block">
+        <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
             Reports & Business Analytics
           </h1>
@@ -412,15 +412,15 @@ export const AnalyticsReportsScreen: React.FC = () => {
               <div className="py-8 text-center text-xs text-slate-400">No product sales in this period</div>
             ) : (
               (data?.topSellingProducts || []).map((prod: any, idx: number) => (
-                <div key={prod.productId || idx} className="py-3 flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 text-xs font-bold text-slate-400 font-mono">#{idx + 1}</span>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{prod.name}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">SKU: {prod.sku}</div>
+                <div key={prod.productId || idx} className="py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center space-x-3 min-w-0 flex-1">
+                    <span className="w-5 shrink-0 text-xs font-bold text-slate-400 font-mono">#{idx + 1}</span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 truncate">{prod.name}</div>
+                      <div className="text-[10px] text-slate-500 font-mono truncate">SKU: {prod.sku}</div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <div className="text-xs font-bold text-slate-900">{formatPaiseToINR(prod.revenuePaise)}</div>
                     <div className="text-[10px] text-slate-500">{prod.unitsSold} units sold</div>
                   </div>
@@ -445,15 +445,15 @@ export const AnalyticsReportsScreen: React.FC = () => {
               <div className="py-8 text-center text-xs text-slate-400">No customer orders in this period</div>
             ) : (
               (data?.topCustomers || []).map((cust: any, idx: number) => (
-                <div key={cust.retailerId || idx} className="py-3 flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 text-xs font-bold text-slate-400 font-mono">#{idx + 1}</span>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{cust.businessName}</div>
-                      <div className="text-[10px] text-slate-500">{cust.contactPerson} • {cust.phone}</div>
+                <div key={cust.retailerId || idx} className="py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center space-x-3 min-w-0 flex-1">
+                    <span className="w-5 shrink-0 text-xs font-bold text-slate-400 font-mono">#{idx + 1}</span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 truncate">{cust.businessName}</div>
+                      <div className="text-[10px] text-slate-500 truncate">{cust.contactPerson} • {cust.phone}</div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <div className="text-xs font-bold text-[#F47732]">{formatPaiseToINR(cust.totalSpentPaise)}</div>
                     <div className="text-[10px] text-slate-500">
                       Balance: {formatPaiseToINR(cust.outstandingReceivablesPaise)}

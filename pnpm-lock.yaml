@@ -121,6 +121,9 @@ importers:
       react-native-screens:
         specifier: 4.26.2
         version: 4.26.2(react-native@0.86.3(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@18.3.31)(react@19.2.3))(react@19.2.3)
+      react-native-video:
+        specifier: ^6.20.0
+        version: 6.20.0(react-native@0.86.3(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@18.3.31)(react@19.2.3))(react@19.2.3)
       zod:
         specifier: ^3.23.8
         version: 3.25.76
@@ -4012,6 +4015,12 @@ packages:
 
   react-native-screens@4.26.2:
     resolution: {integrity: sha512-2XnWsZToKj76trGtEZzx5ELD/qOICFEprEeUntImmitQFVUkea27fiWdUSITArI356Y1qynpXZINW+Unbhky/A==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+
+  react-native-video@6.20.0:
+    resolution: {integrity: sha512-jzZM8j6swpHx+17xgBf7L3mBQt2+DEoZ4rRA3q00r7FL7GIdKoLDUtYAAJm+Rygdffyne4rW/NChd4jzCYHiBg==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -9070,6 +9079,11 @@ snapshots:
       react-freeze: 1.0.4(react@19.2.3)
       react-native: 0.86.3(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@18.3.31)(react@19.2.3)
       warn-once: 0.1.1
+
+  react-native-video@6.20.0(react-native@0.86.3(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@18.3.31)(react@19.2.3))(react@19.2.3):
+    dependencies:
+      react: 19.2.3
+      react-native: 0.86.3(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@18.3.31)(react@19.2.3)
 
   react-native@0.86.3(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@18.3.31)(react@19.2.3):
     dependencies:

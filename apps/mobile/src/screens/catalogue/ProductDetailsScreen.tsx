@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,8 @@ import {
   Linking,
   Platform,
 } from 'react-native';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import { useRoute, useNavigation, useIsFocused } from '@react-navigation/native';
+import Video, { VideoRef } from 'react-native-video';
 import { mobileApi, extractErrorMessage, getMediaUrl } from '../../../lib/api';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -25,13 +26,20 @@ import { Icon } from '../../components/common/Icon';
 export const ProductDetailsScreen: React.FC = () => {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
-  const { addToCart, itemCount, items } = useCart();
-  const { isPendingApproval, isWholesaler, isDistributor, isRetailer, customerType } = useAuth();
+  const isFocused = useIsFocused();
+  const scrollViewRef = useRef<ScrollView>(null);
+  const videoRef = useRef<VideoRef>(null);
+  const { addToCart, items } = useCart();
+  const { isPendingApproval, isWholesaler, isDistributor } = useAuth();
   const productId = route.params?.productId;
 
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
+  const [isVideoPaused, setIsVideoPaused] = useState(true);
+  const [isVideoMuted, setIsVideoMuted] = useState(false);
+  const [isVideoBuffering, setIsVideoBuffering] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const [isImagePreviewOpen, setIsImagePreviewOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,6 +70,11 @@ export const ProductDetailsScreen: React.FC = () => {
           } else {
             setSelectedVariant(null);
           }
+
+          // Reset media gallery to first item (paused if video)
+          setSelectedMediaIndex(0);
+          setIsVideoPaused(true);
+          setVideoError(null);
 
           const moq = prod.minOrderQuantity || 1;
           setQuantity(moq);
@@ -110,12 +123,31 @@ export const ProductDetailsScreen: React.FC = () => {
   const isOutOfStock = availableStock <= 0;
   const isLowStock = availableStock > 0 && availableStock <= (product.lowStockThreshold || 10);
 
-  // Images for display (variant images if present, otherwise product images)
+  // Images and videos combined into a single unified media gallery array
   const images = (selectedVariant?.images && selectedVariant.images.length > 0
     ? selectedVariant.images
     : product.images) || [];
-  const currentImage = images[selectedImageIndex] || images[0] || null;
   const videos = product.videos || [];
+
+  const mediaItems = [
+    ...images.map((img) => ({
+      type: 'image' as const,
+      url: img.url,
+    })),
+    ...videos.map((vid) => ({
+      type: 'video' as const,
+      url: vid.url,
+      title: vid.title,
+      thumbnailUrl: vid.thumbnailUrl,
+      durationSeconds: vid.durationSeconds,
+    })),
+  ];
+
+  const safeMediaIndex =
+    mediaItems.length > 0 ? Math.min(selectedMediaIndex, mediaItems.length - 1) : 0;
+  const currentMedia = mediaItems[safeMediaIndex] || null;
+  const currentImage =
+    currentMedia?.type === 'image' ? currentMedia : images[0] || null;
 
   // Pricing calculations
   const baseDealerPrice =
@@ -175,7 +207,9 @@ export const ProductDetailsScreen: React.FC = () => {
 
   const handleSelectVariant = (variant: ProductVariant) => {
     setSelectedVariant(variant);
-    setSelectedImageIndex(0);
+    setSelectedMediaIndex(0);
+    setIsVideoPaused(true);
+    setVideoError(null);
   };
 
   const handleAddToCart = () => {
@@ -209,66 +243,199 @@ export const ProductDetailsScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Main Image Display with Tap for Enlarged Preview */}
-        <View style={styles.galleryContainer}>
-          <TouchableOpacity
-            style={styles.galleryImageTouchable}
-            activeOpacity={0.9}
-            onPress={() => currentImage?.url && setIsImagePreviewOpen(true)}
-          >
-            {currentImage?.url ? (
-              <Image
-                source={{ uri: getMediaUrl(currentImage.url) }}
-                style={styles.mainImage}
+      <ScrollView ref={scrollViewRef} contentContainerStyle={styles.scrollContent}>
+        {/* Unified Main Media Gallery (Images + Videos) */}
+        <View
+          style={[
+            styles.galleryContainer,
+            currentMedia?.type === 'video' && styles.galleryContainerVideo,
+          ]}
+        >
+          {currentMedia?.type === 'video' && currentMedia.url ? (
+            <View style={styles.videoPlayerContainer}>
+              <Video
+                key={`video-player-${safeMediaIndex}-${currentMedia.url}`}
+                ref={videoRef}
+                source={{ uri: getMediaUrl(currentMedia.url) }}
+                style={styles.mainVideo}
                 resizeMode="contain"
+                repeat={false}
+                paused={isVideoPaused || !isFocused}
+                muted={isVideoMuted}
+                controls={!isVideoPaused}
+                onLoadStart={() => {
+                  if (!isVideoPaused) setIsVideoBuffering(true);
+                  setVideoError(null);
+                }}
+                onReadyForDisplay={() => setIsVideoBuffering(false)}
+                onBuffer={({ isBuffering }) => setIsVideoBuffering(isBuffering)}
+                onEnd={() => setIsVideoPaused(true)}
+                onError={(e) => {
+                  console.warn('Video playback error:', e);
+                  setIsVideoBuffering(false);
+                  setVideoError('Unable to load this video. Please check your connection and try again.');
+                }}
               />
-            ) : (
-              <View style={styles.noImageBox}>
-                <Icon name="box" size={36} color={colors.textSecondary} strokeWidth={1.5} />
-                <Text style={styles.noImageText}>Wholesale Institutional Packaging</Text>
-              </View>
-            )}
 
-            {/* Zoom Indicator */}
-            {currentImage?.url && (
-              <View style={styles.zoomHint}>
-                <Icon name="search" size={12} color={colors.white} strokeWidth={2} style={{ marginRight: 4 }} />
-                <Text style={styles.zoomHintText}>Tap to Enlarge</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+              {/* Centered Play Button Overlay when paused (no autoplay) */}
+              {isVideoPaused && !videoError && (
+                <TouchableOpacity
+                  style={styles.videoPlayCenterOverlay}
+                  activeOpacity={0.85}
+                  onPress={() => {
+                    setVideoError(null);
+                    setIsVideoPaused(false);
+                  }}
+                  accessibilityLabel="Play product video"
+                >
+                  <View style={styles.videoPlayCenterCircle}>
+                    <Text style={styles.videoPlayCenterIcon}>▶</Text>
+                  </View>
+                  <Text style={styles.videoPlayCenterLabel}>Tap to Play Video</Text>
+                </TouchableOpacity>
+              )}
 
-          {/* Main Gallery Prev Arrow */}
-          {images.length > 1 && (
+              {/* Buffering Indicator */}
+              {isVideoBuffering && !isVideoPaused && (
+                <View style={styles.videoLoadingOverlay} pointerEvents="none">
+                  <ActivityIndicator size="large" color={colors.primary} />
+                  <Text style={styles.videoLoadingText}>Loading video...</Text>
+                </View>
+              )}
+
+              {/* Video Error Overlay */}
+              {videoError && (
+                <View style={styles.videoErrorOverlay}>
+                  <Text style={styles.videoErrorText}>{videoError}</Text>
+                  <TouchableOpacity
+                    style={styles.videoRetryBtn}
+                    onPress={() => {
+                      setVideoError(null);
+                      setIsVideoBuffering(true);
+                      setIsVideoPaused(false);
+                    }}
+                  >
+                    <Text style={styles.videoRetryText}>Retry</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Top-left Video Label */}
+              <View style={styles.videoStatusBadge} pointerEvents="none">
+                <Text style={styles.videoStatusText} numberOfLines={1}>
+                  ▶ {currentMedia.title || 'Product Video'}
+                </Text>
+              </View>
+
+              {/* Bottom-right Sound & Fullscreen Quick Controls */}
+              <View style={styles.videoQuickControls}>
+                <TouchableOpacity
+                  style={styles.videoQuickBtn}
+                  onPress={() => setIsVideoMuted(!isVideoMuted)}
+                  activeOpacity={0.8}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityLabel={isVideoMuted ? 'Unmute video' : 'Mute video'}
+                >
+                  <Text style={styles.soundOverlayText}>
+                    {isVideoMuted ? '🔇' : '🔊'}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.videoQuickBtn}
+                  onPress={() => {
+                    try {
+                      videoRef.current?.presentFullscreenPlayer();
+                    } catch {
+                      // Fallback if native fullscreen method is unavailable
+                    }
+                  }}
+                  activeOpacity={0.8}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityLabel="Fullscreen video"
+                >
+                  <Text style={styles.soundOverlayText}>⛶</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
             <TouchableOpacity
-              style={[styles.galleryNavBtn, styles.galleryNavBtnLeft]}
-              onPress={() => {
-                setSelectedImageIndex((prev) =>
-                  prev === 0 ? images.length - 1 : prev - 1
-                );
-              }}
-              activeOpacity={0.8}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              accessibilityLabel="Previous image"
+              style={styles.galleryImageTouchable}
+              activeOpacity={0.9}
+              onPress={() => currentMedia?.type === 'image' && currentMedia.url && setIsImagePreviewOpen(true)}
             >
-              <Icon name="chevron-left" size={20} color="#1F2937" strokeWidth={2.5} />
+              {currentMedia?.type === 'image' && currentMedia.url ? (
+                <Image
+                  source={{ uri: getMediaUrl(currentMedia.url) }}
+                  style={styles.mainImage}
+                  resizeMode="contain"
+                />
+              ) : (
+                <View style={styles.noImageBox}>
+                  <Icon name="box" size={36} color={colors.textSecondary} strokeWidth={1.5} />
+                  <Text style={styles.noImageText}>Wholesale Institutional Packaging</Text>
+                </View>
+              )}
+
+              {/* Zoom Indicator */}
+              {currentMedia?.type === 'image' && currentMedia.url && (
+                <View style={styles.zoomHint}>
+                  <Icon name="search" size={12} color={colors.white} strokeWidth={2} style={{ marginRight: 4 }} />
+                  <Text style={styles.zoomHintText}>Tap to Enlarge</Text>
+                </View>
+              )}
             </TouchableOpacity>
           )}
 
-          {/* Main Gallery Next Arrow */}
-          {images.length > 1 && (
-            <TouchableOpacity
-              style={[styles.galleryNavBtn, styles.galleryNavBtnRight]}
-              onPress={() => {
-                setSelectedImageIndex((prev) => (prev + 1) % images.length);
-              }}
-              activeOpacity={0.8}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              accessibilityLabel="Next image"
-            >
-              <Icon name="chevron-right" size={20} color="#1F2937" strokeWidth={2.5} />
-            </TouchableOpacity>
+          {/* Unified Navigation Arrows across BOTH Images and Videos */}
+          {mediaItems.length > 1 && (
+            <>
+              <TouchableOpacity
+                style={[
+                  styles.galleryNavBtn,
+                  styles.galleryNavBtnLeft,
+                  currentMedia?.type === 'video' && { backgroundColor: 'rgba(0,0,0,0.65)', borderColor: 'rgba(255,255,255,0.2)' },
+                ]}
+                onPress={() => {
+                  setSelectedMediaIndex((prev) =>
+                    prev === 0 ? mediaItems.length - 1 : prev - 1
+                  );
+                  setIsVideoPaused(true);
+                  setVideoError(null);
+                }}
+                activeOpacity={0.8}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityLabel="Previous media"
+              >
+                <Icon
+                  name="chevron-left"
+                  size={20}
+                  color={currentMedia?.type === 'video' ? colors.white : '#1F2937'}
+                  strokeWidth={2.5}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.galleryNavBtn,
+                  styles.galleryNavBtnRight,
+                  currentMedia?.type === 'video' && { backgroundColor: 'rgba(0,0,0,0.65)', borderColor: 'rgba(255,255,255,0.2)' },
+                ]}
+                onPress={() => {
+                  setSelectedMediaIndex((prev) => (prev + 1) % mediaItems.length);
+                  setIsVideoPaused(true);
+                  setVideoError(null);
+                }}
+                activeOpacity={0.8}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityLabel="Next media"
+              >
+                <Icon
+                  name="chevron-right"
+                  size={20}
+                  color={currentMedia?.type === 'video' ? colors.white : '#1F2937'}
+                  strokeWidth={2.5}
+                />
+              </TouchableOpacity>
+            </>
           )}
 
           {/* Stock Tag */}
@@ -301,35 +468,65 @@ export const ProductDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Thumbnails row if multiple images or videos */}
-        {(images.length > 1 || videos.length > 0) && (
+        {/* Unified Thumbnails Row (Images & Videos in the same row) */}
+        {mediaItems.length > 1 && (
           <ScrollView horizontal style={styles.thumbnailsRow} showsHorizontalScrollIndicator={false}>
-            {images.map((img, idx) => (
-              <TouchableOpacity
-                key={`img-${idx}`}
-                onPress={() => setSelectedImageIndex(idx)}
-                style={[styles.thumbnail, selectedImageIndex === idx && styles.activeThumbnail]}
-              >
-                <Image source={{ uri: getMediaUrl(img.url) }} style={styles.thumbImage} resizeMode="cover" />
-              </TouchableOpacity>
-            ))}
-            {videos.map((vid, vIdx) => (
-              <TouchableOpacity
-                key={`vid-${vIdx}`}
-                onPress={() => {
-                  const fullUrl = getMediaUrl(vid.url);
-                  Linking.openURL(fullUrl).catch(() => {
-                    Alert.alert('Unable to Open Video', 'Please ensure a valid video player or browser is installed.');
-                  });
-                }}
-                style={[styles.thumbnail, styles.videoThumbPill]}
-              >
-                <View style={styles.videoThumbContent}>
-                  <Text style={styles.videoThumbPlayIcon}>▶</Text>
-                  <Text style={styles.videoThumbText}>Video {vIdx + 1}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
+            {mediaItems.map((item, idx) => {
+              const isSelected = safeMediaIndex === idx;
+              if (item.type === 'video') {
+                const thumbSourceUrl = item.thumbnailUrl || images[0]?.url;
+                return (
+                  <TouchableOpacity
+                    key={`media-vid-${idx}`}
+                    onPress={() => {
+                      setSelectedMediaIndex(idx);
+                      setIsVideoPaused(true);
+                      setVideoError(null);
+                    }}
+                    style={[
+                      styles.thumbnail,
+                      styles.videoThumbnailBox,
+                      isSelected && styles.activeThumbnail,
+                    ]}
+                    activeOpacity={0.8}
+                    accessibilityLabel={`Select video ${idx + 1}`}
+                  >
+                    {thumbSourceUrl ? (
+                      <Image
+                        source={{ uri: getMediaUrl(thumbSourceUrl) }}
+                        style={styles.thumbImage}
+                        resizeMode="cover"
+                      />
+                    ) : null}
+                    <View style={styles.videoThumbOverlay}>
+                      <View style={styles.videoThumbPlayCircle}>
+                        <Text style={styles.videoThumbPlayIcon}>▶</Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              }
+
+              return (
+                <TouchableOpacity
+                  key={`media-img-${idx}`}
+                  onPress={() => {
+                    setSelectedMediaIndex(idx);
+                    setIsVideoPaused(true);
+                    setVideoError(null);
+                  }}
+                  style={[styles.thumbnail, isSelected && styles.activeThumbnail]}
+                  activeOpacity={0.8}
+                  accessibilityLabel={`Select image ${idx + 1}`}
+                >
+                  <Image
+                    source={{ uri: getMediaUrl(item.url) }}
+                    style={styles.thumbImage}
+                    resizeMode="cover"
+                  />
+                </TouchableOpacity>
+              );
+            })}
           </ScrollView>
         )}
 
@@ -632,42 +829,6 @@ export const ProductDetailsScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Product Demonstration Videos */}
-        {videos.length > 0 && (
-          <View style={styles.sectionCard}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <Text style={styles.sectionTitle}>Product Videos ({videos.length})</Text>
-              <Text style={{ fontSize: 11, color: colors.slate400 }}>Tap to play showcase</Text>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-              {videos.map((vid, vIdx) => (
-                <TouchableOpacity
-                  key={`vid-card-${vIdx}`}
-                  style={styles.videoCardBox}
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    const fullUrl = getMediaUrl(vid.url);
-                    Linking.openURL(fullUrl).catch(() => {
-                      Alert.alert('Unable to Open Video', 'Please ensure a web browser or video player is installed.');
-                    });
-                  }}
-                >
-                  <View style={styles.videoCardThumb}>
-                    <Text style={styles.videoCardPlayIcon}>▶</Text>
-                    <View style={styles.videoCardIndexBadge}>
-                      <Text style={styles.videoCardIndexText}>#{vIdx + 1}</Text>
-                    </View>
-                  </View>
-                  <Text style={styles.videoCardTitle} numberOfLines={1}>
-                    {vid.title || `Video ${vIdx + 1}`}
-                  </Text>
-                  <Text style={styles.videoCardWatchLink}>▶ Watch Video</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-        )}
-
         {/* Product Description */}
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Product Description & Commercial Specs</Text>
@@ -721,8 +882,8 @@ export const ProductDetailsScreen: React.FC = () => {
                 <TouchableOpacity
                   style={[styles.modalNavBtn, styles.modalNavBtnLeft]}
                   onPress={() => {
-                    setSelectedImageIndex((prev) =>
-                      prev === 0 ? images.length - 1 : prev - 1
+                    setSelectedMediaIndex((prev) =>
+                      prev <= 0 ? images.length - 1 : prev - 1
                     );
                   }}
                   activeOpacity={0.8}
@@ -738,7 +899,7 @@ export const ProductDetailsScreen: React.FC = () => {
                 <TouchableOpacity
                   style={[styles.modalNavBtn, styles.modalNavBtnRight]}
                   onPress={() => {
-                    setSelectedImageIndex((prev) => (prev + 1) % images.length);
+                    setSelectedMediaIndex((prev) => (prev + 1) % images.length);
                   }}
                   activeOpacity={0.8}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -752,7 +913,7 @@ export const ProductDetailsScreen: React.FC = () => {
               {images.length > 1 && (
                 <View style={styles.modalIndexPill}>
                   <Text style={styles.modalIndexPillText}>
-                    {selectedImageIndex + 1} / {images.length}
+                    {Math.min(safeMediaIndex, images.length - 1) + 1} / {images.length}
                   </Text>
                 </View>
               )}
@@ -768,10 +929,10 @@ export const ProductDetailsScreen: React.FC = () => {
                 {images.map((img, idx) => (
                   <TouchableOpacity
                     key={idx}
-                    onPress={() => setSelectedImageIndex(idx)}
+                    onPress={() => setSelectedMediaIndex(idx)}
                     style={[
                       styles.modalThumb,
-                      selectedImageIndex === idx && styles.modalActiveThumb,
+                      safeMediaIndex === idx && styles.modalActiveThumb,
                     ]}
                   >
                     <Image source={{ uri: getMediaUrl(img.url) }} style={styles.thumbImage} resizeMode="cover" />
@@ -878,20 +1039,6 @@ export const ProductDetailsScreen: React.FC = () => {
                         : '+ Add to Order'}
                 </Text>
               </TouchableOpacity>
-
-              {itemCount > 0 && (
-                <TouchableOpacity
-                  style={styles.viewCartActionBtn}
-                  onPress={() => navigation.navigate('Main', { screen: 'CartTab' })}
-                  activeOpacity={0.85}
-                  accessibilityLabel={`View Cart with ${itemCount} products`}
-                >
-                  <Icon name="cart" size={20} color={colors.primary} strokeWidth={2} />
-                  <View style={styles.viewCartBadge}>
-                    <Text style={styles.viewCartBadgeText}>{itemCount > 99 ? '99+' : itemCount}</Text>
-                  </View>
-                </TouchableOpacity>
-              )}
             </View>
           </>
         )}
@@ -1720,75 +1867,181 @@ const styles = StyleSheet.create({
     color: '#737373',
     lineHeight: 18,
   },
-  videoThumbPill: {
-    backgroundColor: '#FFF8F3',
-    borderColor: '#F47732',
-    borderWidth: 1.5,
-    paddingHorizontal: 8,
+  galleryContainerVideo: {
+    backgroundColor: '#090D16',
+  },
+  videoPlayerContainer: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#090D16',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  videoThumbContent: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 2,
-  },
-  videoThumbPlayIcon: {
-    fontSize: 14,
-    color: '#F47732',
-    fontWeight: '900',
-  },
-  videoThumbText: {
-    fontSize: 8,
-    fontWeight: '800',
-    color: '#E95B2A',
-    marginTop: 2,
-  },
-  videoCardBox: {
-    width: 140,
-    backgroundColor: colors.white,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#F0E0D5',
-    padding: 8,
-  },
-  videoCardThumb: {
-    height: 75,
-    backgroundColor: '#1E293B',
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
     position: 'relative',
-    overflow: 'hidden',
   },
-  videoCardPlayIcon: {
-    fontSize: 22,
-    color: '#F47732',
+  mainVideo: {
+    width: '100%',
+    height: '100%',
   },
-  videoCardIndexBadge: {
-    position: 'absolute',
-    top: 4,
-    left: 4,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 4,
+  videoLoadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 15,
   },
-  videoCardIndexText: {
-    fontSize: 8,
+  videoLoadingText: {
+    color: colors.white,
+    fontSize: 13,
+    marginTop: 8,
+    fontWeight: '600',
+  },
+  videoErrorOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(15, 23, 42, 0.92)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    zIndex: 16,
+  },
+  videoErrorText: {
+    color: '#FCA5A5',
+    fontSize: 13,
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  videoRetryBtn: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 6,
+  },
+  videoRetryText: {
     color: colors.white,
     fontWeight: '700',
+    fontSize: 12,
   },
-  videoCardTitle: {
+  videoStatusBadge: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    zIndex: 12,
+    maxWidth: '65%',
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#22C55E',
+    marginRight: 6,
+  },
+  videoStatusText: {
+    color: colors.white,
     fontSize: 11,
     fontWeight: '700',
-    color: colors.slate800,
-    marginTop: 6,
   },
-  videoCardWatchLink: {
+  soundOverlayBtn: {
+    position: 'absolute',
+    bottom: 12,
+    right: 12,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    zIndex: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  soundOverlayText: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  videoPlayCenterOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(9, 13, 22, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  videoPlayCenterCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: 'rgba(244, 119, 50, 0.94)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.85)',
+  },
+  videoPlayCenterIcon: {
+    fontSize: 22,
+    color: colors.white,
+    marginLeft: 3,
+  },
+  videoPlayCenterLabel: {
+    marginTop: 8,
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: '700',
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  videoQuickControls: {
+    position: 'absolute',
+    bottom: 12,
+    right: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    zIndex: 12,
+  },
+  videoQuickBtn: {
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  videoThumbnailBox: {
+    backgroundColor: '#1E293B',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  videoThumbOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  videoThumbPlayCircle: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(244, 119, 50, 0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.white,
+  },
+  videoThumbPlayIcon: {
     fontSize: 10,
-    fontWeight: '800',
-    color: '#E95B2A',
-    marginTop: 3,
+    color: colors.white,
+    marginLeft: 2,
   },
 });

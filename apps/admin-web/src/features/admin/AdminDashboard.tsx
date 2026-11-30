@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
+import { Modal } from '../../components/Modal';
+import { OrderDetailModal } from '../orders/OrderDetailModal';
 import {
   Users,
   Clock,
@@ -17,6 +19,7 @@ import {
   Eye,
   UserCheck,
   UserRoundCheck,
+  MapPin,
 } from 'lucide-react';
 import { formatPaiseToINR } from '@necessity/shared';
 
@@ -87,6 +90,7 @@ interface DashboardData {
   }>;
   recentUsers?: Array<{
     id: string;
+    retailerId?: string;
     name: string;
     businessName: string;
     email?: string;
@@ -103,6 +107,54 @@ export const AdminDashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Modal inspection states for orders and customers
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [loadingOrderId, setLoadingOrderId] = useState<string | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<any | null>(null);
+  const [loadingCustomerId, setLoadingCustomerId] = useState<string | null>(null);
+
+  const handleViewOrder = async (orderSummary: any) => {
+    try {
+      setLoadingOrderId(orderSummary.id);
+      const res = await api.get(`/orders/${orderSummary.id}`);
+      if (res.data?.data) {
+        setSelectedOrder(res.data.data);
+      } else {
+        setSelectedOrder(orderSummary);
+      }
+    } catch (err) {
+      setSelectedOrder(orderSummary);
+    } finally {
+      setLoadingOrderId(null);
+    }
+  };
+
+  const handleViewCustomer = async (userSummary: any) => {
+    try {
+      setLoadingCustomerId(userSummary.id);
+      const targetId = userSummary.retailerId || userSummary.id;
+      const res = await api.get(`/customers/${targetId}`);
+      if (res.data?.data) {
+        setSelectedCustomer(res.data.data);
+      } else {
+        setSelectedCustomer(userSummary);
+      }
+    } catch (err) {
+      try {
+        const searchRes = await api.get('/customers', {
+          params: { search: userSummary.phone || userSummary.name, limit: 1 },
+        });
+        if (searchRes.data?.data?.[0]) {
+          setSelectedCustomer(searchRes.data.data[0]);
+          return;
+        }
+      } catch (e) { }
+      setSelectedCustomer(userSummary);
+    } finally {
+      setLoadingCustomerId(null);
+    }
+  };
 
   const fetchDashboardData = async (showRefreshSpinner = false) => {
     if (showRefreshSpinner) setIsRefreshing(true);
@@ -258,7 +310,7 @@ export const AdminDashboard: React.FC = () => {
       <div className="text-[#292929]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-3xl">
-            <h1 className="text-2xl sm:text-2xl font-bold tracking-tight text-[#292929] flex items-center gap-3">
+            <h1 className="text-xl font-bold tracking-tight text-[#292929] flex items-center gap-2">
               <UserRoundCheck className="h-6 w-6 text-[#F47732]" />
               Welcome back, Admin
             </h1>
@@ -488,13 +540,19 @@ export const AdminDashboard: React.FC = () => {
                         {formatPaiseToINR(order.grandTotalPaise)}
                       </div>
                     </div>
-                    <Link
-                      to="/admin/orders"
-                      className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-[#F0E0D5] bg-white text-xs font-semibold text-[#292929] hover:bg-[#FFF8F3] hover:text-[#F47732] hover:border-[#F47732] shadow-sm transition"
+                    <button
+                      type="button"
+                      onClick={() => handleViewOrder(order)}
+                      disabled={loadingOrderId === order.id}
+                      className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-[#F0E0D5] bg-white text-xs font-semibold text-[#292929] hover:bg-[#FFF8F3] hover:text-[#F47732] hover:border-[#F47732] shadow-sm transition disabled:opacity-50"
+                      title={`View details for order #${order.orderNumber}`}
                     >
-                      <Eye className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">View</span>
-                    </Link>
+                      {loadingOrderId === order.id ? (
+                        <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#F47732]" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )}
+                    </button>
                   </div>
                 </div>
               ))
@@ -589,21 +647,42 @@ export const AdminDashboard: React.FC = () => {
 
                     <div className="shrink-0">
                       {u.accountStatus?.toLowerCase() === 'pending' ? (
-                        <Link
-                          to="/admin/pending-retailers"
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-[#F0E0D5] bg-[#FFF8F3] text-xs font-semibold text-[#F47732] hover:bg-[#F47732] hover:text-white transition shadow-sm"
-                        >
-                          <UserCheck className="h-3.5 w-3.5" />
-                          <span>Review</span>
-                        </Link>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleViewCustomer(u)}
+                            disabled={loadingCustomerId === u.id}
+                            className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-[#F0E0D5] bg-white text-xs font-semibold text-[#292929] hover:bg-[#FFF8F3] hover:text-[#F47732] hover:border-[#F47732] shadow-sm transition disabled:opacity-50"
+                            title={`View details for ${u.name}`}
+                          >
+                            {loadingCustomerId === u.id ? (
+                              <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#F47732]" />
+                            ) : (
+                              <Eye className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <Link
+                            to="/admin/pending-retailers"
+                            className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-[#F0E0D5] bg-[#FFF8F3] text-xs font-semibold text-[#F47732] hover:bg-[#F47732] hover:text-white transition shadow-sm"
+                          >
+                            <UserCheck className="h-3.5 w-3.5" />
+                            <span>Review</span>
+                          </Link>
+                        </div>
                       ) : (
-                        <Link
-                          to="/admin/customers"
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-[#F0E0D5] bg-white text-xs font-semibold text-[#292929] hover:bg-[#FFF8F3] hover:text-[#F47732] hover:border-[#F47732] shadow-sm transition"
+                        <button
+                          type="button"
+                          onClick={() => handleViewCustomer(u)}
+                          disabled={loadingCustomerId === u.id}
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-[#F0E0D5] bg-white text-xs font-semibold text-[#292929] hover:bg-[#FFF8F3] hover:text-[#F47732] hover:border-[#F47732] shadow-sm transition disabled:opacity-50"
+                          title={`View details for ${u.name}`}
                         >
-                          <Eye className="h-3.5 w-3.5" />
-                          <span>View</span>
-                        </Link>
+                          {loadingCustomerId === u.id ? (
+                            <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#F47732]" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" />
+                          )}
+                        </button>
                       )}
                     </div>
                   </div>
@@ -612,6 +691,168 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* ========================================================================= */}
+      {/* CENTERED MODAL: Order Details Card */}
+      {/* ========================================================================= */}
+      {selectedOrder && (
+        <OrderDetailModal
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+        />
+      )}
+
+      {/* ========================================================================= */}
+      {/* CENTERED MODAL: Customer Details Card */}
+      {/* ========================================================================= */}
+      {selectedCustomer && (
+        <Modal
+          isOpen={!!selectedCustomer}
+          onClose={() => setSelectedCustomer(null)}
+          title={selectedCustomer.businessName || selectedCustomer.name || 'Customer Details'}
+          maxWidthClass="max-w-2xl"
+        >
+          <div className="space-y-4 text-xs sm:text-sm">
+            {/* Top Banner / Status summary */}
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-[#FFF8F3] border border-[#F0E0D5] rounded-xl">
+              <div>
+                <h4 className="font-bold text-base text-[#292929]">
+                  {selectedCustomer.businessName || selectedCustomer.name}
+                </h4>
+                <p className="text-xs text-[#737373] mt-0.5">
+                  {selectedCustomer.contactPerson && selectedCustomer.contactPerson !== selectedCustomer.businessName
+                    ? `Contact: ${selectedCustomer.contactPerson} • `
+                    : ''}
+                  Role: {selectedCustomer.role || 'Retail Buyer'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {getAccountStatusBadge(selectedCustomer.accountStatus || (selectedCustomer.isActive ? 'active' : 'inactive'))}
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] capitalize">
+                  {selectedCustomer.customerType || 'Retailer'} Tier
+                </span>
+              </div>
+            </div>
+
+            {/* Grid of Key Info */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Contact Info */}
+              <div className="p-3.5 bg-white border border-[#F0E0D5] rounded-xl space-y-2">
+                <h5 className="font-bold text-xs uppercase tracking-wider text-[#F47732] flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5" />
+                  Contact Details
+                </h5>
+                <div className="space-y-1.5 text-xs text-[#292929]">
+                  <div className="flex justify-between">
+                    <span className="text-[#737373]">Phone:</span>
+                    <span className="font-mono font-semibold">{selectedCustomer.phone || '—'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#737373]">Email:</span>
+                    <span className="font-semibold truncate max-w-[180px]">{selectedCustomer.email || selectedCustomer.userId?.email || '—'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#737373]">Authorized Person:</span>
+                    <span className="font-semibold">{selectedCustomer.contactPerson || selectedCustomer.name || '—'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Business & Tax Details */}
+              <div className="p-3.5 bg-white border border-[#F0E0D5] rounded-xl space-y-2">
+                <h5 className="font-bold text-xs uppercase tracking-wider text-[#F47732] flex items-center gap-1.5">
+                  <Building2 className="h-3.5 w-3.5" />
+                  Business & Tax
+                </h5>
+                <div className="space-y-1.5 text-xs text-[#292929]">
+                  <div className="flex justify-between">
+                    <span className="text-[#737373]">Trade Name:</span>
+                    <span className="font-semibold">{selectedCustomer.tradeName || selectedCustomer.businessName || '—'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#737373]">GSTIN:</span>
+                    <span className="font-mono font-semibold uppercase">{selectedCustomer.gstin || 'Unregistered'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#737373]">PAN:</span>
+                    <span className="font-mono font-semibold uppercase">{selectedCustomer.pan || '—'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Registered Address */}
+              <div className="p-3.5 bg-white border border-[#F0E0D5] rounded-xl space-y-2 sm:col-span-2">
+                <h5 className="font-bold text-xs uppercase tracking-wider text-[#F47732] flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5" />
+                  Billing / Registered Address
+                </h5>
+                <p className="text-xs text-[#292929] leading-relaxed">
+                  {selectedCustomer.billingAddress?.street ? (
+                    <>
+                      {selectedCustomer.billingAddress.street}, {selectedCustomer.billingAddress.city},{' '}
+                      {selectedCustomer.billingAddress.state} - {selectedCustomer.billingAddress.pincode}
+                    </>
+                  ) : (
+                    <span className="text-[#737373] italic">No physical billing address registered yet.</span>
+                  )}
+                </p>
+              </div>
+
+              {/* Commercial & Pricing Terms */}
+              <div className="p-3.5 bg-white border border-[#F0E0D5] rounded-xl space-y-2 sm:col-span-2">
+                <h5 className="font-bold text-xs uppercase tracking-wider text-[#F47732] flex items-center gap-1.5">
+                  <CreditCard className="h-3.5 w-3.5" />
+                  Commercial & Credit Profile
+                </h5>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
+                  <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">
+                    <span className="text-[11px] text-[#737373] block">Pricing Group</span>
+                    <span className="font-bold text-[#292929]">
+                      {selectedCustomer.pricingGroupName || selectedCustomer.pricingGroupId?.name || 'Default Tier'}
+                    </span>
+                  </div>
+                  <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">
+                    <span className="text-[11px] text-[#737373] block">Discount Group</span>
+                    <span className="font-bold text-[#292929]">
+                      {selectedCustomer.discountGroupName || selectedCustomer.discountGroupId?.name || 'Standard'}
+                    </span>
+                  </div>
+                  <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">
+                    <span className="text-[11px] text-[#737373] block">Credit Limit</span>
+                    <span className="font-bold text-[#E95B2A]">
+                      {formatPaiseToINR(selectedCustomer.creditLimitPaise || 0)}
+                    </span>
+                  </div>
+                  <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">
+                    <span className="text-[11px] text-[#737373] block">Payment Terms</span>
+                    <span className="font-bold text-[#292929]">
+                      {selectedCustomer.paymentTermsDays !== undefined ? `${selectedCustomer.paymentTermsDays} Days` : '15 Days'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Action Footer */}
+            <div className="pt-3 border-t border-[#F0E0D5] flex items-center justify-between gap-3">
+              <Link
+                to="/admin/customers"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F47732] hover:text-[#E95B2A] transition"
+              >
+                <span>Open Full Customer Management</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSelectedCustomer(null)}
+                className="px-4 py-2 rounded-xl bg-[#292929] hover:bg-black text-white text-xs font-bold transition shadow-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

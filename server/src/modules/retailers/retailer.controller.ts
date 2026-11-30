@@ -30,6 +30,7 @@ export class RetailerController {
       const customerType = req.query.customerType as CustomerType;
       const isActive = req.query.isActive as string;
       const creditStatus = req.query.creditStatus as any;
+      const includeArchived = req.query.includeArchived as any;
 
       const result = await RetailerService.listRetailers(
         {
@@ -40,6 +41,7 @@ export class RetailerController {
           customerType,
           isActive,
           creditStatus,
+          includeArchived,
         },
         req.user
       );
@@ -199,6 +201,40 @@ export class RetailerController {
         req.get('user-agent')
       );
       sendSuccess(res, result, 'Customer details updated successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async unsuspend(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const retailerId = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
+      const actorId = (req.user as any)?._id?.toString() || (req.user as any)?.id?.toString() || '';
+      const result = await RetailerService.unsuspendCustomer(
+        retailerId,
+        actorId,
+        req.ip,
+        req.get('user-agent')
+      );
+      sendSuccess(res, result, 'Customer account unsuspended and reactivated successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async suspend(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const retailerId = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
+      const actorId = (req.user as any)?._id?.toString() || (req.user as any)?.id?.toString() || '';
+      const reason = req.body?.reason;
+      const result = await RetailerService.suspendCustomer(
+        retailerId,
+        actorId,
+        reason,
+        req.ip,
+        req.get('user-agent')
+      );
+      sendSuccess(res, result, 'Customer account suspended successfully');
     } catch (error) {
       next(error);
     }

@@ -70,6 +70,20 @@ retailerRouter.patch(
   RetailerController.updateStatus
 );
 
+// Unsuspend / Reactivate Customer Account
+retailerRouter.patch(
+  '/:id/unsuspend',
+  requireRole(...adminStaffRoles),
+  RetailerController.unsuspend
+);
+
+// Suspend Customer Account
+retailerRouter.patch(
+  '/:id/suspend',
+  requireRole(...adminStaffRoles),
+  RetailerController.suspend
+);
+
 // Update Customer Profile Details (Admin / Super Admin only)
 retailerRouter.patch(
   '/:id',

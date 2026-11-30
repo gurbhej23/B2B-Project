@@ -176,7 +176,7 @@ export const OrdersListScreen: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-[#F0E0D5]">
         <div className="hidden lg:block">
-          <h1 className="text-2xl font-black text-[#292929] tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-black text-[#292929] tracking-tight flex items-center gap-2">
             <ShoppingBag className="w-6 h-6 text-[#F47732]" />
             {isStaff ? 'Orders & Shipments' : 'My Orders'}
           </h1>
@@ -254,7 +254,7 @@ export const OrdersListScreen: React.FC = () => {
               <div
                 role="listbox"
                 aria-label="Filter orders by status"
-                className="absolute left-0 right-0 top-full z-[100] mt-1.5 rounded-xl border border-[#F0E0D5] bg-white p-1.5 shadow-xl shadow-[#6B3415]/15"
+                className="absolute left-0 right-0 top-full z-[100] mt-1.5 rounded-xl border border-[#F0E0D5] bg-white p-1.5"
               >
                 {statusOptions.map((opt) => {
                   const isSelected = selectedStatus === opt.value;
@@ -286,7 +286,8 @@ export const OrdersListScreen: React.FC = () => {
 
       {/* Orders Table Container matching reference design */}
       <div className="bg-white/80 backdrop-blur-md rounded-xl border border-slate-200 shadow-sm overflow-hidden relative z-10">
-        <div className="overflow-x-auto">
+        {/* Desktop Table View */}
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full border-collapse text-xs min-w-[850px]">
             <thead>
               <tr className="bg-[#FFF8F3] backdrop-blur-sm border-b border-slate-200 text-slate-900 font-bold text-[11px] uppercase tracking-wider">
@@ -435,6 +436,126 @@ export const OrdersListScreen: React.FC = () => {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Order Cards View */}
+        <div className="block lg:hidden divide-y divide-slate-100 bg-white">
+          {isLoading ? (
+            <div className="py-10 text-center text-slate-400">
+              <div className="flex items-center justify-center gap-2">
+                <RefreshCw className="w-5 h-5 text-[#F47732] animate-spin" />
+                <span className="text-xs">Loading order records...</span>
+              </div>
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="py-8 text-center text-slate-400 p-4">
+              <FileText className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+              <p className="font-semibold text-slate-700 text-sm">No orders found</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                {selectedStatus
+                  ? `No orders matching status '${selectedStatus}'.`
+                  : 'No orders have been submitted yet.'}
+              </p>
+            </div>
+          ) : (
+            orders.map((order: any) => {
+              const retailer = order.retailerId || {};
+              const customerName =
+                retailer.contactPerson ||
+                order.placedByName ||
+                retailer.businessName ||
+                order.retailerName ||
+                'Wholesale Buyer';
+
+              const customerPhone =
+                retailer.phone ||
+                order.deliveryAddress?.phone ||
+                '';
+
+              const orderDate = new Date(order.createdAt || Date.now());
+              const formattedDate = orderDate.toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              });
+
+              const itemCount =
+                order.items?.reduce(
+                  (acc: number, item: any) => acc + (item.quantity || 1),
+                  0
+                ) || order.items?.length || 1;
+
+              const isPaid =
+                order.paymentStatus === 'successful' ||
+                order.paymentStatus === 'PAID' ||
+                order.paymentStatus === 'paid' ||
+                (order.totalPaidPaise && order.totalPaidPaise >= (order.grandTotalPaise || 0));
+
+              return (
+                <div
+                  key={order.id || order._id}
+                  className="p-4 space-y-3 hover:bg-[#FFF8F3]/30 transition-colors cursor-pointer"
+                  onClick={() => setSelectedOrder(order)}
+                >
+                  {/* Card Header: Order Number, Date, Status */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-slate-900 text-sm font-mono">
+                          {order.orderNumber}
+                        </span>
+                        {renderStatusBadge(order.status)}
+                      </div>
+                      <p className="text-[11px] text-[#737373] mt-0.5 flex items-center gap-1">
+                        <Clock className="h-3 w-3 shrink-0" />
+                        <span>{formattedDate}</span>
+                      </p>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <div className="font-black text-slate-900 text-sm tabular-nums">
+                        {formatPaiseToINR(order.grandTotalPaise)}
+                      </div>
+                      <span className={`inline-flex px-1.5 py-0.2 rounded text-[9px] font-bold ${isPaid
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}>
+                        {isPaid ? 'PAID' : 'PAYMENT PENDING'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Customer & Items Summary */}
+                  <div className="flex items-center justify-between text-xs bg-[#FFF8F3]/60 p-2.5 rounded-xl border border-[#F0E0D5]/70">
+                    <div className="min-w-0 flex-1 pr-2">
+                      <p className="font-semibold text-slate-800 truncate">{customerName}</p>
+                      {customerPhone && (
+                        <p className="text-[11px] text-slate-500 font-mono mt-0.5">{customerPhone}</p>
+                      )}
+                    </div>
+                    <span className="bg-white border border-[#F0E0D5] text-[#292929] px-2 py-0.5 rounded-lg text-[11px] font-semibold shrink-0">
+                      {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedOrder(order);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] rounded-lg shadow-xs transition-colors min-h-[38px]"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>View Order Details</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
 
         {/* Footer / Pagination matching other screens */}

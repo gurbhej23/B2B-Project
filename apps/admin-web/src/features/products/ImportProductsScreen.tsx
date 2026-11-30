@@ -325,7 +325,8 @@ export const ImportProductsScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Desktop Preview Table */}
+          <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-center border-collapse text-xs">
               <thead>
                 <tr className="bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] text-[10px] font-bold uppercase">
@@ -362,6 +363,38 @@ export const ImportProductsScreen: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Preview Cards */}
+          <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white rounded-xl border border-[#F0E0D5] overflow-hidden">
+            {parsedRows.slice(0, 5).map((row, idx) => (
+              <div key={idx} className="p-3.5 space-y-2 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#292929] truncate">{row.name || row.Name}</p>
+                    <p className="font-mono text-[11px] text-[#737373]">SKU: {row.sku || row.SKU || 'MISSING'}</p>
+                  </div>
+                  <span className="font-mono text-xs text-[#737373] font-bold shrink-0">#{idx + 1}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 p-2 bg-[#FFF8F3]/60 rounded-lg text-center text-[11px]">
+                  <div>
+                    <span className="text-[10px] text-[#737373] block uppercase">MRP</span>
+                    <span className="font-mono text-[#737373]">₹{row.mrp || row.MRP || '0'}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-[#737373] block uppercase">Wholesale</span>
+                    <span className="font-mono font-bold text-[#E95B2A]">₹{row.dealerPrice || row['Dealer Price'] || '0'}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-[#737373] block uppercase">Stock</span>
+                    <span className="font-mono font-bold text-[#292929]">{row.stockOnHand || row.stock || '0'}</span>
+                  </div>
+                </div>
+                <div className="text-[10px] text-[#737373]">
+                  {row.category || row.Category || 'General'} • {row.brand || row.Brand || 'Necessity India'} • GST {row.gstRatePercent || '18'}%
+                </div>
+              </div>
+            ))}
           </div>
           {parsedRows.length > 5 && (
             <p className="text-[11px] text-[#737373] italic">

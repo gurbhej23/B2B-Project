@@ -563,7 +563,7 @@ export const DiscountsCouponsScreen: React.FC = () => {
       <div className="space-y-6">
         {/* Top Header */}
         <div className="hidden lg:block">
-          <h1 className="text-2xl font-bold text-[#292929] tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-bold text-[#292929] tracking-tight flex items-center gap-2">
             <BadgePercent className="h-6 w-6 text-[#F47732]" />
             Discounts & Coupons</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 pb-3 border-b border-[#F0E0D5]">
@@ -752,118 +752,226 @@ export const DiscountsCouponsScreen: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FFF8F3] text-slate-700 font-bold tracking-wider uppercase border-b border-[#F0E0D5]">
-                    <tr>
-                      <th className="py-3 px-4 text-left">NAME</th>
-                      <th className="py-3 px-4 text-left">VALUE</th>
-                      <th className="py-3 px-4 text-left">APPLIES TO</th>
-                      <th className="py-3 px-4 text-left">VALIDITY</th>
-                      <th className="py-3 px-4 text-left">USAGE</th>
-                      <th className="py-3 px-4 text-center">STATUS</th>
-                      <th className="py-3 px-4 text-right">ACTIVE</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0E0D5]">
-                    {filteredDiscounts.map((d) => {
-                      const statusInfo = getItemStatus(d.startDate, d.endDate, d.isActive);
-                      return (
-                        <tr key={d.id} className="hover:bg-[#FFF8F3]/50 transition-colors">
-                          <td className="py-3 px-4 font-semibold text-[#292929]">
-                            <div>{d.name}</div>
-                            <span className="text-[10px] text-[#737373] font-mono">Priority: {d.priority}</span>
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[#FFF8F3] text-[#F47732] border border-[#F0E0D5]">
-                              {d.discountType === DiscountType.PERCENTAGE
-                                ? `${d.discountValue}% OFF`
-                                : `₹${(d.discountValue / 100).toFixed(2)} OFF`}
-                            </span>
-                            {d.maxDiscountPaise ? (
-                              <div className="text-[10px] text-[#737373] mt-0.5">
-                                Max {formatPaiseToINR(d.maxDiscountPaise)}
+              <>
+                {/* Desktop Product Discounts Table */}
+                <div className="hidden lg:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[#FFF8F3] text-slate-700 font-bold tracking-wider uppercase border-b border-[#F0E0D5]">
+                      <tr>
+                        <th className="py-3 px-4 text-left">NAME</th>
+                        <th className="py-3 px-4 text-left">VALUE</th>
+                        <th className="py-3 px-4 text-left">APPLIES TO</th>
+                        <th className="py-3 px-4 text-left">VALIDITY</th>
+                        <th className="py-3 px-4 text-left">USAGE</th>
+                        <th className="py-3 px-4 text-center">STATUS</th>
+                        <th className="py-3 px-4 text-right">ACTIVE</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0E0D5]">
+                      {filteredDiscounts.map((d) => {
+                        const statusInfo = getItemStatus(d.startDate, d.endDate, d.isActive);
+                        return (
+                          <tr key={d.id} className="hover:bg-[#FFF8F3]/50 transition-colors">
+                            <td className="py-3 px-4 font-semibold text-[#292929]">
+                              <div>{d.name}</div>
+                              <span className="text-[10px] text-[#737373] font-mono">Priority: {d.priority}</span>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[#FFF8F3] text-[#F47732] border border-[#F0E0D5]">
+                                {d.discountType === DiscountType.PERCENTAGE
+                                  ? `${d.discountValue}% OFF`
+                                  : `₹${(d.discountValue / 100).toFixed(2)} OFF`}
+                              </span>
+                              {d.maxDiscountPaise ? (
+                                <div className="text-[10px] text-[#737373] mt-0.5">
+                                  Max {formatPaiseToINR(d.maxDiscountPaise)}
+                                </div>
+                              ) : null}
+                            </td>
+                            <td className="py-3 px-4">
+                              {d.scope === DiscountScope.ALL_PRODUCTS && (
+                                <span className="text-slate-700 font-medium">All Catalogue Items</span>
+                              )}
+                              {d.scope === DiscountScope.CATEGORIES && (
+                                <span className="text-slate-700 font-medium">
+                                  {d.applicableCategoryIds?.length || 0} Categories
+                                </span>
+                              )}
+                              {d.scope === DiscountScope.PRODUCTS && (
+                                <span className="text-slate-700 font-medium">
+                                  {d.applicableProductIds?.length || 0} Products
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 text-[11px] text-[#737373]">
+                              <div>{new Date(d.startDate).toLocaleDateString()} to</div>
+                              <div className={statusInfo.label === 'Expired' ? 'text-rose-600 font-semibold' : ''}>
+                                {new Date(d.endDate).toLocaleDateString()}
                               </div>
-                            ) : null}
-                          </td>
-                          <td className="py-3 px-4">
-                            {d.scope === DiscountScope.ALL_PRODUCTS && (
-                              <span className="text-slate-700 font-medium">All Catalogue Items</span>
-                            )}
-                            {d.scope === DiscountScope.CATEGORIES && (
-                              <span className="text-slate-700 font-medium">
-                                {d.applicableCategoryIds?.length || 0} Categories
+                            </td>
+                            <td className="py-3 px-4 text-slate-800 font-medium">
+                              {d.minQuantity || 1} units min
+                            </td>
+                            <td className="py-3 px-4 text-center">
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusInfo.color}`}>
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full mr-1.5 ${statusInfo.label === 'Active'
+                                    ? 'bg-emerald-500'
+                                    : statusInfo.label === 'Scheduled'
+                                      ? 'bg-blue-500'
+                                      : statusInfo.label === 'Draft'
+                                        ? 'bg-amber-500'
+                                        : 'bg-slate-400'
+                                    }`}
+                                />
+                                {statusInfo.label}
                               </span>
-                            )}
-                            {d.scope === DiscountScope.PRODUCTS && (
-                              <span className="text-slate-700 font-medium">
-                                {d.applicableProductIds?.length || 0} Products
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 text-[11px] text-[#737373]">
-                            <div>{new Date(d.startDate).toLocaleDateString()} to</div>
-                            <div className={statusInfo.label === 'Expired' ? 'text-rose-600 font-semibold' : ''}>
-                              {new Date(d.endDate).toLocaleDateString()}
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <div className="inline-flex items-center space-x-2">
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={d.isActive}
+                                  onClick={() => handleToggleProductDiscount(d)}
+                                  className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${d.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                                    }`}
+                                  title={d.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${d.isActive ? 'translate-x-5' : 'translate-x-0'
+                                      }`}
+                                  />
+                                </button>
+                                <button
+                                  onClick={() => openProductDiscountModal(d)}
+                                  title="Edit"
+                                  className="p-1 text-[#737373] hover:text-[#F47732] hover:bg-[#FFF8F3] rounded-md transition-colors"
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteProductDiscount(d.id, d.name)}
+                                  title="Delete"
+                                  className="p-1 text-[#737373] hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Product Discounts Cards View */}
+                <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                  {filteredDiscounts.map((d) => {
+                    const statusInfo = getItemStatus(d.startDate, d.endDate, d.isActive);
+
+                    return (
+                      <div key={d.id} className="p-4 space-y-3 hover:bg-[#FFF8F3]/30 transition-colors">
+                        {/* Card Header: Title, Value, Status */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Tag className="h-4 w-4 text-[#F47732] shrink-0" />
+                              <h4 className="font-bold text-[#292929] text-sm truncate">{d.name}</h4>
                             </div>
-                          </td>
-                          <td className="py-3 px-4 text-slate-800 font-medium">
-                            {d.minQuantity || 1} units min
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusInfo.color}`}>
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full mr-1.5 ${statusInfo.label === 'Active'
+                            <span className="text-[10px] text-[#737373] font-mono mt-0.5 block">
+                              Priority: {d.priority} • Min: {d.minQuantity || 1} units
+                            </span>
+                          </div>
+
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${statusInfo.color}`}>
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full mr-1.5 ${statusInfo.label === 'Active'
                                   ? 'bg-emerald-500'
                                   : statusInfo.label === 'Scheduled'
                                     ? 'bg-blue-500'
                                     : statusInfo.label === 'Draft'
                                       ? 'bg-amber-500'
                                       : 'bg-slate-400'
-                                  }`}
-                              />
-                              {statusInfo.label}
+                                }`}
+                            />
+                            {statusInfo.label}
+                          </span>
+                        </div>
+
+                        {/* Card Metrics & Scope */}
+                        <div className="grid grid-cols-2 gap-2 bg-[#FFF8F3]/60 p-2.5 rounded-xl border border-[#F0E0D5]/70 text-xs">
+                          <div>
+                            <span className="text-[10px] text-[#737373] uppercase font-bold block">Discount Value</span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-black bg-[#FFF1E8] text-[#F47732] border border-[#F0E0D5] mt-0.5">
+                              {d.discountType === DiscountType.PERCENTAGE
+                                ? `${d.discountValue}% OFF`
+                                : `₹${(d.discountValue / 100).toFixed(2)} OFF`}
                             </span>
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <div className="inline-flex items-center space-x-2">
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={d.isActive}
-                                onClick={() => handleToggleProductDiscount(d)}
-                                className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${d.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                                  }`}
-                                title={d.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${d.isActive ? 'translate-x-5' : 'translate-x-0'
-                                    }`}
-                                />
-                              </button>
-                              <button
-                                onClick={() => openProductDiscountModal(d)}
-                                title="Edit"
-                                className="p-1 text-[#737373] hover:text-[#F47732] hover:bg-[#FFF8F3] rounded-md transition-colors"
-                              >
-                                <Edit2 className="h-4 w-4" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteProductDiscount(d.id, d.name)}
-                                title="Delete"
-                                className="p-1 text-[#737373] hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            {d.maxDiscountPaise ? (
+                              <span className="text-[10px] text-[#737373] block mt-0.5">
+                                Max {formatPaiseToINR(d.maxDiscountPaise)}
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <div>
+                            <span className="text-[10px] text-[#737373] uppercase font-bold block">Applies To</span>
+                            <span className="text-xs font-semibold text-slate-800 block mt-0.5 truncate">
+                              {d.scope === DiscountScope.ALL_PRODUCTS && 'All Catalogue Items'}
+                              {d.scope === DiscountScope.CATEGORIES && `${d.applicableCategoryIds?.length || 0} Categories`}
+                              {d.scope === DiscountScope.PRODUCTS && `${d.applicableProductIds?.length || 0} Products`}
+                            </span>
+                            <span className="text-[10px] text-slate-500 block truncate mt-0.5">
+                              {new Date(d.startDate).toLocaleDateString()} – {new Date(d.endDate).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Card Actions */}
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={d.isActive}
+                            onClick={() => handleToggleProductDiscount(d)}
+                            className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#F47732] ${d.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                              }`}
+                            title={d.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${d.isActive ? 'translate-x-5' : 'translate-x-0'
+                                }`}
+                            />
+                          </button>
+
+                          <div className="flex items-center gap-1.5 flex-1 justify-end">
+                            <button
+                              type="button"
+                              onClick={() => openProductDiscountModal(d)}
+                              className="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 text-xs font-semibold text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-colors min-h-[36px]"
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteProductDiscount(d.id, d.name)}
+                              className="inline-flex items-center justify-center p-2 text-xs font-semibold text-[#737373] hover:text-rose-600 bg-white hover:bg-rose-50 border border-[#F0E0D5] hover:border-rose-300 rounded-lg shadow-xs transition-all min-h-[36px] min-w-[36px]"
+                              title="Delete Discount"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         )}

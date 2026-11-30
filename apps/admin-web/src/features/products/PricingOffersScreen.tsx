@@ -589,80 +589,150 @@ export const PricingOffersScreen: React.FC = () => {
                   <p className="font-semibold text-[#292929]">No products found</p>
                 </div>
               ) : (
-                <div className="overflow-x-auto touch-scroll">
-                  <table className="min-w-[780px] w-full divide-y divide-[#F0E0D5] text-center text-xs sm:text-sm">
-                    <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px] border-b border-[#F0E0D5]">
-                      <tr>
-                        <th className="py-3 px-4 text-center">SKU / Item</th>
-                        <th className="py-3 px-4 text-center">Category & Brand</th>
-                        <th className="py-3 px-4 text-center">MRP (₹)</th>
-                        <th className="py-3 px-4 text-center">Wholesale Price (₹)</th>
-                        <th className="py-3 px-4 text-center">Retailer Price Difference</th>
-                        <th className="py-3 px-4 text-center">Volume Slabs</th>
-                        <th className="py-3 px-4 text-center">Account Tiers</th>
-                        <th className="py-3 px-4 text-center">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#F0E0D5]/60 bg-white">
-                      {products.map((p) => {
-                        const mrp = p.mrpPaise / 100;
-                        const dealer = p.dealerPricePaise / 100;
-                        const priceDiff = Math.max(0, mrp - dealer);
-                        const diffPercent = mrp > 0 ? ((priceDiff / mrp) * 100).toFixed(2) : '0.00';
+                <>
+                  {/* Desktop Table View */}
+                  <div className="hidden lg:block overflow-x-auto touch-scroll">
+                    <table className="min-w-[780px] w-full divide-y divide-[#F0E0D5] text-center text-xs sm:text-sm">
+                      <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px] border-b border-[#F0E0D5]">
+                        <tr>
+                          <th className="py-3 px-4 text-center">SKU / Item</th>
+                          <th className="py-3 px-4 text-center">Category & Brand</th>
+                          <th className="py-3 px-4 text-center">MRP (₹)</th>
+                          <th className="py-3 px-4 text-center">Wholesale Price (₹)</th>
+                          <th className="py-3 px-4 text-center">Retailer Price Difference</th>
+                          <th className="py-3 px-4 text-center">Volume Slabs</th>
+                          <th className="py-3 px-4 text-center">Account Tiers</th>
+                          <th className="py-3 px-4 text-center">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F0E0D5]/60 bg-white">
+                        {products.map((p) => {
+                          const mrp = p.mrpPaise / 100;
+                          const dealer = p.dealerPricePaise / 100;
+                          const priceDiff = Math.max(0, mrp - dealer);
+                          const diffPercent = mrp > 0 ? ((priceDiff / mrp) * 100).toFixed(2) : '0.00';
 
-                        return (
-                          <tr key={p.id} className="hover:bg-[#FFF8F3]/50 transition-colors">
-                            <td className="py-3 px-4 text-center">
-                              <div className="font-bold text-[#292929]">{p.name}</div>
-                              <span className="font-mono text-xs text-[#737373]">{p.sku}</span>
-                            </td>
-                            <td className="py-3 px-4 text-xs text-[#737373] text-center">
-                              <div>{p.categoryName || '—'}</div>
-                              <div className="text-[#737373]/80 font-medium">{p.brand}</div>
-                            </td>
-                            <td className="py-3 px-4 text-center font-mono text-[#737373]">
-                              ₹{mrp.toFixed(2)}
-                            </td>
-                            <td className="py-3 px-4 text-center font-mono font-bold text-[#292929]">
-                              ₹{dealer.toFixed(2)}
-                            </td>
-                            <td className="py-3 px-4 text-center font-mono font-semibold text-[#E95B2A]">
-                              {diffPercent}% (₹{priceDiff.toFixed(2)})
-                            </td>
-                            <td className="py-3 px-4 text-center">
+                          return (
+                            <tr key={p.id} className="hover:bg-[#FFF8F3]/50 transition-colors">
+                              <td className="py-3 px-4 text-center">
+                                <div className="font-bold text-[#292929]">{p.name}</div>
+                                <span className="font-mono text-xs text-[#737373]">{p.sku}</span>
+                              </td>
+                              <td className="py-3 px-4 text-xs text-[#737373] text-center">
+                                <div>{p.categoryName || '—'}</div>
+                                <div className="text-[#737373]/80 font-medium">{p.brand}</div>
+                              </td>
+                              <td className="py-3 px-4 text-center font-mono text-[#737373]">
+                                ₹{mrp.toFixed(2)}
+                              </td>
+                              <td className="py-3 px-4 text-center font-mono font-bold text-[#292929]">
+                                ₹{dealer.toFixed(2)}
+                              </td>
+                              <td className="py-3 px-4 text-center font-mono font-semibold text-[#E95B2A]">
+                                {diffPercent}% (₹{priceDiff.toFixed(2)})
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                {p.offers && p.offers.length > 0 ? (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]">
+                                    {p.offers.length} active slab{p.offers.length > 1 ? 's' : ''}
+                                  </span>
+                                ) : (
+                                  <span className="text-[#737373] text-xs">Standard</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                {p.wholesaleTiers && p.wholesaleTiers.length > 0 ? (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF8F3] text-[#F47732] border border-[#F0E0D5]">
+                                    {p.wholesaleTiers.length} tier{p.wholesaleTiers.length > 1 ? 's' : ''}
+                                  </span>
+                                ) : (
+                                  <span className="text-[#737373] text-xs">—</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditModal(p)}
+                                  className="px-2.5 py-1 text-xs font-semibold text-[#E95B2A] bg-[#FFF1E8] hover:bg-[#F47732] hover:text-white border border-[#F0E0D5] rounded-lg transition-colors inline-flex items-center justify-center gap-1"
+                                >
+                                  <Sliders className="h-3 w-3" />
+                                  Configure
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Mobile Cards View */}
+                  <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                    {products.map((p) => {
+                      const mrp = p.mrpPaise / 100;
+                      const dealer = p.dealerPricePaise / 100;
+                      const priceDiff = Math.max(0, mrp - dealer);
+                      const diffPercent = mrp > 0 ? ((priceDiff / mrp) * 100).toFixed(2) : '0.00';
+
+                      return (
+                        <div key={p.id} className="p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-sm text-[#292929] truncate">{p.name}</h4>
+                              <p className="font-mono text-xs text-[#737373]">SKU: {p.sku}</p>
+                              <div className="text-[11px] text-[#737373] mt-0.5">
+                                {p.categoryName || 'General'} • {p.brand}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditModal(p)}
+                              className="shrink-0 px-3 py-1.5 text-xs font-semibold text-[#E95B2A] bg-[#FFF1E8] hover:bg-[#F47732] hover:text-white border border-[#F0E0D5] rounded-lg transition-colors inline-flex items-center gap-1"
+                            >
+                              <Sliders className="h-3 w-3" />
+                              Configure
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#FFF8F3]/60 border border-[#F0E0D5] text-center text-xs">
+                            <div>
+                              <span className="text-[10px] text-[#737373] block uppercase font-medium">MRP</span>
+                              <span className="font-mono font-medium text-[#737373]">₹{mrp.toFixed(2)}</span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-[#737373] block uppercase font-medium">Wholesale</span>
+                              <span className="font-mono font-bold text-[#292929]">₹{dealer.toFixed(2)}</span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-[#737373] block uppercase font-medium">Margin</span>
+                              <span className="font-mono font-bold text-[#E95B2A]">{diffPercent}%</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between text-xs pt-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
                               {p.offers && p.offers.length > 0 ? (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]">
                                   {p.offers.length} active slab{p.offers.length > 1 ? 's' : ''}
                                 </span>
                               ) : (
-                                <span className="text-[#737373] text-xs">Standard</span>
+                                <span className="text-[11px] text-[#737373]">Standard slabs</span>
                               )}
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              {p.wholesaleTiers && p.wholesaleTiers.length > 0 ? (
+                              {p.wholesaleTiers && p.wholesaleTiers.length > 0 && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF8F3] text-[#F47732] border border-[#F0E0D5]">
                                   {p.wholesaleTiers.length} tier{p.wholesaleTiers.length > 1 ? 's' : ''}
                                 </span>
-                              ) : (
-                                <span className="text-[#737373] text-xs">—</span>
                               )}
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditModal(p)}
-                                className="px-2.5 py-1 text-xs font-semibold text-[#E95B2A] bg-[#FFF1E8] hover:bg-[#F47732] hover:text-white border border-[#F0E0D5] rounded-lg transition-colors inline-flex items-center justify-center gap-1"
-                              >
-                                <Sliders className="h-3 w-3" />
-                                Configure
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                            </div>
+                            <span className="text-[11px] text-[#737373] font-mono">
+                              Diff: ₹{priceDiff.toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
               )}
 
               {/* Pagination */}
@@ -1156,114 +1226,206 @@ export const PricingOffersScreen: React.FC = () => {
                   <p className="text-[11px] text-slate-400 mt-1">Click "Add Product Rule" above to create price overrides or quantity slabs.</p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-center text-xs divide-y divide-[#F0E0D5]">
-                    <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px]">
-                      <tr>
-                        <th className="py-3 px-4 text-center">Product / SKU</th>
-                        <th className="py-3 px-4 text-center">Applied Scope</th>
-                        <th className="py-3 px-4 text-center">Base Override / Disc</th>
-                        <th className="py-3 px-4 text-center">MOQ</th>
-                        <th className="py-3 px-4 text-center">Quantity Slabs / Tiers</th>
-                        <th className="py-3 px-4 text-center">Status</th>
-                        <th className="py-3 px-4 text-center">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {pricingRules.map((rule) => {
-                        const prod = rule.productId || {};
-                        const scopeLabel = rule.retailerId
-                          ? `Customer: ${rule.retailerId.businessName || rule.retailerId}`
-                          : rule.pricingGroupId
-                            ? `Group: ${rule.pricingGroupId.name || 'Pricing Group'}`
-                            : rule.customerType
-                              ? `Type: ${rule.customerType.toUpperCase()}`
-                              : 'Global';
+                <>
+                  {/* Desktop Table View */}
+                  <div className="hidden lg:block overflow-x-auto">
+                    <table className="w-full text-center text-xs divide-y divide-[#F0E0D5]">
+                      <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px]">
+                        <tr>
+                          <th className="py-3 px-4 text-center">Product / SKU</th>
+                          <th className="py-3 px-4 text-center">Applied Scope</th>
+                          <th className="py-3 px-4 text-center">Base Override / Disc</th>
+                          <th className="py-3 px-4 text-center">MOQ</th>
+                          <th className="py-3 px-4 text-center">Quantity Slabs / Tiers</th>
+                          <th className="py-3 px-4 text-center">Status</th>
+                          <th className="py-3 px-4 text-center">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {pricingRules.map((rule) => {
+                          const prod = rule.productId || {};
+                          const scopeLabel = rule.retailerId
+                            ? `Customer: ${rule.retailerId.businessName || rule.retailerId}`
+                            : rule.pricingGroupId
+                              ? `Group: ${rule.pricingGroupId.name || 'Pricing Group'}`
+                              : rule.customerType
+                                ? `Type: ${rule.customerType.toUpperCase()}`
+                                : 'Global';
 
-                        return (
-                          <tr key={rule.id || rule._id} className="hover:bg-slate-50">
-                            <td className="py-3 px-4 text-center">
-                              <div className="font-bold text-slate-900">{prod.name || 'Product'}</div>
-                              <div className="text-[11px] font-mono text-slate-500">{prod.sku}</div>
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${rule.retailerId
-                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                : rule.pricingGroupId
-                                  ? 'bg-purple-50 text-purple-800 border border-purple-200'
-                                  : 'bg-blue-50 text-blue-800 border border-blue-200'
-                                }`}>
-                                {scopeLabel}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-center">
+                          return (
+                            <tr key={rule.id || rule._id} className="hover:bg-slate-50">
+                              <td className="py-3 px-4 text-center">
+                                <div className="font-bold text-slate-900">{prod.name || 'Product'}</div>
+                                <div className="text-[11px] font-mono text-slate-500">{prod.sku}</div>
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${rule.retailerId
+                                  ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                  : rule.pricingGroupId
+                                    ? 'bg-purple-50 text-purple-800 border border-purple-200'
+                                    : 'bg-blue-50 text-blue-800 border border-blue-200'
+                                  }`}>
+                                  {scopeLabel}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                {rule.customPricePaise ? (
+                                  <span className="font-bold text-slate-900">
+                                    {formatPaiseToINR(rule.customPricePaise)}
+                                  </span>
+                                ) : rule.discountPercent ? (
+                                  <span className="font-bold text-emerald-700">
+                                    {rule.discountPercent}% Off
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-400">Catalogue Base</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-4 text-center font-semibold text-slate-700">
+                                {rule.minOrderQuantity || 1} units
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                {rule.tierPricing && rule.tierPricing.length > 0 ? (
+                                  <div className="space-y-1">
+                                    {rule.tierPricing.map((tp: any, tIdx: number) => (
+                                      <div key={tIdx} className="text-[11px] text-slate-600 flex items-center gap-1.5 font-mono">
+                                        <span className="font-semibold text-slate-800">
+                                          {tp.minQuantity}{tp.maxQuantity ? `–${tp.maxQuantity}` : '+'} units:
+                                        </span>
+                                        <span className="text-[#E95B2A] font-bold">
+                                          {formatPaiseToINR(tp.unitPricePaise)}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-400 italic">No volume tiers</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${rule.isActive !== false
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-slate-100 text-slate-500'
+                                  }`}>
+                                  {rule.isActive !== false ? 'Active' : 'Disabled'}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <div className="flex items-center justify-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditRuleModal(rule)}
+                                    className="p-1 text-slate-400 hover:text-[#F47732] hover:bg-[#FFF8F3] rounded"
+                                    title="Edit Rule"
+                                  >
+                                    <Edit2 className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteRule(rule.id || rule._id)}
+                                    className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded"
+                                    title="Delete Rule"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Mobile Pricing Rules Cards */}
+                  <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                    {pricingRules.map((rule) => {
+                      const prod = rule.productId || {};
+                      const scopeLabel = rule.retailerId
+                        ? `Customer: ${rule.retailerId.businessName || rule.retailerId}`
+                        : rule.pricingGroupId
+                          ? `Group: ${rule.pricingGroupId.name || 'Pricing Group'}`
+                          : rule.customerType
+                            ? `Type: ${rule.customerType.toUpperCase()}`
+                            : 'Global';
+
+                      return (
+                        <div key={rule.id || rule._id} className="p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-sm text-slate-900 truncate">{prod.name || 'Product'}</h4>
+                              <p className="font-mono text-xs text-slate-500">SKU: {prod.sku}</p>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => openEditRuleModal(rule)}
+                                className="p-2 text-slate-500 hover:text-[#F47732] hover:bg-[#FFF8F3] rounded-lg border border-slate-200"
+                                title="Edit Rule"
+                              >
+                                <Edit2 className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteRule(rule.id || rule._id)}
+                                className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg border border-slate-200"
+                                title="Delete Rule"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${rule.retailerId
+                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                              : rule.pricingGroupId
+                                ? 'bg-purple-50 text-purple-800 border border-purple-200'
+                                : 'bg-blue-50 text-blue-800 border border-blue-200'
+                              }`}>
+                              {scopeLabel}
+                            </span>
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${rule.isActive !== false
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-slate-100 text-slate-500'
+                              }`}>
+                              {rule.isActive !== false ? 'Active' : 'Disabled'}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                            <div>
+                              <span className="text-[10px] text-slate-400 block uppercase font-medium">Base Price / Disc</span>
                               {rule.customPricePaise ? (
-                                <span className="font-bold text-slate-900">
-                                  {formatPaiseToINR(rule.customPricePaise)}
-                                </span>
+                                <span className="font-bold text-slate-900">{formatPaiseToINR(rule.customPricePaise)}</span>
                               ) : rule.discountPercent ? (
-                                <span className="font-bold text-emerald-700">
-                                  {rule.discountPercent}% Off
-                                </span>
+                                <span className="font-bold text-emerald-700">{rule.discountPercent}% Off</span>
                               ) : (
                                 <span className="text-slate-400">Catalogue Base</span>
                               )}
-                            </td>
-                            <td className="py-3 px-4 text-center font-semibold text-slate-700">
-                              {rule.minOrderQuantity || 1} units
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              {rule.tierPricing && rule.tierPricing.length > 0 ? (
-                                <div className="space-y-1">
-                                  {rule.tierPricing.map((tp: any, tIdx: number) => (
-                                    <div key={tIdx} className="text-[11px] text-slate-600 flex items-center gap-1.5 font-mono">
-                                      <span className="font-semibold text-slate-800">
-                                        {tp.minQuantity}{tp.maxQuantity ? `–${tp.maxQuantity}` : '+'} units:
-                                      </span>
-                                      <span className="text-[#E95B2A] font-bold">
-                                        {formatPaiseToINR(tp.unitPricePaise)}
-                                      </span>
-                                    </div>
-                                  ))}
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-slate-400 block uppercase font-medium">MOQ</span>
+                              <span className="font-semibold text-slate-700">{rule.minOrderQuantity || 1} units</span>
+                            </div>
+                          </div>
+
+                          {rule.tierPricing && rule.tierPricing.length > 0 && (
+                            <div className="p-2.5 rounded-xl bg-[#FFF8F3]/60 border border-[#F0E0D5] space-y-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#E95B2A] block">Volume Tiers</span>
+                              {rule.tierPricing.map((tp: any, tIdx: number) => (
+                                <div key={tIdx} className="text-xs text-slate-600 flex items-center justify-between font-mono">
+                                  <span>{tp.minQuantity}{tp.maxQuantity ? `–${tp.maxQuantity}` : '+'} units:</span>
+                                  <span className="text-[#E95B2A] font-bold">{formatPaiseToINR(tp.unitPricePaise)}</span>
                                 </div>
-                              ) : (
-                                <span className="text-slate-400 italic">No volume tiers</span>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${rule.isActive !== false
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-slate-100 text-slate-500'
-                                }`}>
-                                {rule.isActive !== false ? 'Active' : 'Disabled'}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              <div className="flex items-center justify-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => openEditRuleModal(rule)}
-                                  className="p-1 text-slate-400 hover:text-[#F47732] hover:bg-[#FFF8F3] rounded"
-                                  title="Edit Rule"
-                                >
-                                  <Edit2 className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteRule(rule.id || rule._id)}
-                                  className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded"
-                                  title="Delete Rule"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
               )}
             </div>
           </div>

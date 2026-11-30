@@ -36,7 +36,7 @@ export const RootNavigator: React.FC = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 1800);
+    }, 2500);
     return () => clearTimeout(timer);
   }, []);
 

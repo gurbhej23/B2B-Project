@@ -412,7 +412,7 @@ export const InvoicesZohoScreen: React.FC = () => {
       )}
 
       {/* KPI Financial Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-[#F0E0D5] p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#737373] uppercase tracking-wider">
@@ -640,7 +640,8 @@ export const InvoicesZohoScreen: React.FC = () => {
               </div>
             ) : (
               <div>
-                <div className="overflow-x-auto">
+                {/* Desktop Invoices Table View */}
+                <div className="hidden lg:block overflow-x-auto">
                   <table className="w-full border-collapse text-xs min-w-[850px]">
                     <thead>
                       <tr className="bg-[#FFF8F3] backdrop-blur-sm border-b border-slate-200 text-slate-900 font-bold text-[11px] uppercase tracking-wider">
@@ -728,10 +729,10 @@ export const InvoicesZohoScreen: React.FC = () => {
                             <td className="py-3.5 px-6 text-center whitespace-nowrap">
                               <div
                                 className={`font-bold text-xs font-mono ${inv.outstandingAmountPaise === 0
-                                    ? 'text-emerald-600'
-                                    : isOverdue
-                                      ? 'text-rose-600'
-                                      : 'text-[#E95B2A]'
+                                  ? 'text-emerald-600'
+                                  : isOverdue
+                                    ? 'text-rose-600'
+                                    : 'text-[#E95B2A]'
                                   }`}
                               >
                                 {formatPaiseToINR(inv.outstandingAmountPaise)}
@@ -1057,6 +1058,154 @@ export const InvoicesZohoScreen: React.FC = () => {
                     })}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Invoice Cards View */}
+              <div className="block lg:hidden divide-y divide-slate-100 bg-white">
+                {invoices.map((inv) => {
+                  const isOverdue =
+                    inv.status === InvoiceStatus.OVERDUE ||
+                    (inv.outstandingAmountPaise > 0 && new Date(inv.dueDate) < new Date());
+
+                  const issueDateFormatted = new Date(inv.issueDate).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  });
+
+                  const dueDateFormatted = new Date(inv.dueDate).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  });
+
+                  return (
+                    <div
+                      key={inv.id}
+                      className="p-4 space-y-3 hover:bg-[#FFF8F3]/30 transition-colors"
+                    >
+                      {/* Card Header: Invoice #, Date, Status */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-slate-900 text-sm font-mono">
+                              {inv.invoiceNumber}
+                            </span>
+                            {inv.status === InvoiceStatus.DRAFT && (
+                              <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-sans font-semibold border border-slate-200">
+                                Proforma
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
+                            <Calendar className="h-3 w-3 shrink-0" />
+                            <span>{issueDateFormatted}</span>
+                            <span className="text-slate-300">•</span>
+                            <span className={isOverdue ? 'text-rose-600 font-semibold' : ''}>
+                              Due: {dueDateFormatted}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0">
+                          {renderStatusBadge(isOverdue && inv.outstandingAmountPaise > 0 ? InvoiceStatus.OVERDUE : inv.status)}
+                        </div>
+                      </div>
+
+                      {/* Customer Info */}
+                      <div className="bg-[#FFF8F3]/60 p-2.5 rounded-xl border border-[#F0E0D5]/70 space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-slate-800 truncate">
+                            {inv.retailerBusinessName}
+                          </span>
+                          {inv.orderNumber && (
+                            <span className="text-[11px] text-slate-500 font-mono shrink-0">
+                              #{inv.orderNumber}
+                            </span>
+                          )}
+                        </div>
+                        {inv.retailerGstin && (
+                          <div className="text-[11px] text-slate-500 font-mono">
+                            GSTIN: {inv.retailerGstin}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Financial Breakdown */}
+                      <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-xs">
+                        <div>
+                          <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                            Total Invoiced
+                          </span>
+                          <span className="font-black text-slate-900 text-sm font-mono tabular-nums">
+                            {formatPaiseToINR(inv.totalPaise)}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                            Balance Due
+                          </span>
+                          <span
+                            className={`font-black text-sm font-mono tabular-nums ${inv.outstandingAmountPaise === 0
+                              ? 'text-emerald-600'
+                              : isOverdue
+                                ? 'text-rose-600'
+                                : 'text-[#E95B2A]'
+                              }`}
+                          >
+                            {formatPaiseToINR(inv.outstandingAmountPaise)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDetails(inv)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] rounded-lg shadow-xs transition-colors min-h-[38px]"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View Invoice</span>
+                        </button>
+
+                        {inv.outstandingAmountPaise > 0 && inv.status !== InvoiceStatus.DRAFT && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenRecordPayment(inv)}
+                            className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg shadow-xs transition-colors min-h-[38px]"
+                            title="Record Offline Payment"
+                          >
+                            <CreditCard className="w-3.5 h-3.5" />
+                            <span>Pay</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadPdf(inv.id, inv.invoiceNumber)}
+                          className="inline-flex items-center justify-center p-2 text-xs font-semibold text-[#737373] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-all min-h-[38px] min-w-[38px]"
+                          title="Download PDF"
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+
+                        {inv.status !== InvoiceStatus.DRAFT && (
+                          <button
+                            type="button"
+                            onClick={() => handleSyncInvoice(inv.id)}
+                            disabled={syncingInvoiceId === inv.id}
+                            className="inline-flex items-center justify-center px-2.5 py-2 text-xs font-semibold text-[#E95B2A] border border-[#F0E0D5] hover:border-[#E95B2A] bg-white hover:bg-[#FFF8F3] rounded-lg shadow-xs transition-colors min-h-[38px]"
+                            title="Sync to Zoho Books"
+                          >
+                            <RefreshCw className={`w-3.5 h-3.5 ${syncingInvoiceId === inv.id ? 'animate-spin' : ''}`} />
+                            <span className="ml-1 text-[11px]">Zoho</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

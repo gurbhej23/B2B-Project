@@ -80,6 +80,7 @@ export interface DashboardOverviewData {
   }>;
   recentUsers: Array<{
     id: string;
+    retailerId?: string;
     name: string;
     businessName: string;
     email?: string;
@@ -249,6 +250,7 @@ export class DashboardService {
         (u.retailerProfileId ? retailerMap.get(u.retailerProfileId.toString()) : null);
       return {
         id: u._id.toString(),
+        retailerId: r?._id?.toString(),
         name: u.name,
         businessName: r?.businessName || u.name,
         email: u.email,

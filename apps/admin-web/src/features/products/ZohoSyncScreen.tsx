@@ -359,94 +359,175 @@ export const ZohoSyncScreen: React.FC = () => {
               <p className="text-xs text-[#737373] mt-1">Try resetting the filter to see all items.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto touch-scroll">
-              <table className="min-w-[750px] w-full divide-y divide-[#F0E0D5] text-center text-xs sm:text-sm">
-                <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px] border-b border-[#F0E0D5]">
-                  <tr>
-                    <th className="py-3 px-4 text-center">Local Product & SKU</th>
-                    <th className="py-3 px-4 text-center">Zoho Item ID</th>
-                    <th className="py-3 px-4 text-center">Stock</th>
-                    <th className="py-3 px-4 text-center">Dealer Price (₹)</th>
-                    <th className="py-3 px-4 text-center">Sync Status</th>
-                    <th className="py-3 px-4 text-center">Last Synced</th>
-                    <th className="py-3 px-4 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F0E0D5]/60 bg-white">
-                  {filteredProducts.map((p) => {
-                    const isSynced = p.zohoSyncStatus === 'synced';
-                    const isPending = p.zohoSyncStatus === 'pending';
-                    const isFailed = p.zohoSyncStatus === 'failed';
+            <>
+              {/* Desktop Table View */}
+              <div className="hidden lg:block overflow-x-auto touch-scroll">
+                <table className="min-w-[750px] w-full divide-y divide-[#F0E0D5] text-center text-xs sm:text-sm">
+                  <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase tracking-wider text-[11px] border-b border-[#F0E0D5]">
+                    <tr>
+                      <th className="py-3 px-4 text-center">Local Product & SKU</th>
+                      <th className="py-3 px-4 text-center">Zoho Item ID</th>
+                      <th className="py-3 px-4 text-center">Stock</th>
+                      <th className="py-3 px-4 text-center">Dealer Price (₹)</th>
+                      <th className="py-3 px-4 text-center">Sync Status</th>
+                      <th className="py-3 px-4 text-center">Last Synced</th>
+                      <th className="py-3 px-4 text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F0E0D5]/60 bg-white">
+                    {filteredProducts.map((p) => {
+                      const isSynced = p.zohoSyncStatus === 'synced';
+                      const isPending = p.zohoSyncStatus === 'pending';
+                      const isFailed = p.zohoSyncStatus === 'failed';
 
-                    return (
-                      <tr key={p.id} className="hover:bg-[#FFF8F3]/50 transition-colors">
-                        <td className="py-3 px-4 text-center">
-                          <div className="font-bold text-[#292929]">{p.name}</div>
-                          <span className="font-mono text-xs font-semibold text-[#737373]">{p.sku}</span>
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          {p.zohoItemId ? (
-                            <span className="font-mono text-xs bg-[#FFF8F3] px-2 py-0.5 rounded text-[#292929] font-semibold border border-[#F0E0D5]">
-                              {p.zohoItemId}
-                            </span>
-                          ) : (
-                            <span className="text-[#737373] text-xs italic">Unmapped</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-center font-mono font-bold text-[#292929]">
-                          {p.stockOnHand}
-                        </td>
-                        <td className="py-3 px-4 text-center font-mono font-semibold text-[#E95B2A]">
-                          ₹{(p.dealerPricePaise / 100).toFixed(2)}
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          {isSynced ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]">
-                              Synced
-                            </span>
-                          ) : isPending ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                              Pending
-                            </span>
-                          ) : isFailed ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
-                              Failed
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
-                              Not Synced
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-[#737373] whitespace-nowrap text-center">
-                          {p.zohoLastSyncedAt ? new Date(p.zohoLastSyncedAt).toLocaleString() : 'Never'}
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          <button
-                            type="button"
-                            disabled={syncingId === p.id}
-                            onClick={() => handleSyncSingleProduct(p.id, p.sku)}
-                            className="px-2.5 py-1 text-xs font-semibold text-[#E95B2A] bg-[#FFF1E8] hover:bg-[#F47732] hover:text-white border border-[#F0E0D5] rounded-lg transition-colors inline-flex items-center justify-center gap-1 disabled:opacity-50"
-                          >
-                            {syncingId === p.id ? (
-                              <>
-                                <RefreshCw className="h-3 w-3 animate-spin" />
-                                Syncing...
-                              </>
+                      return (
+                        <tr key={p.id} className="hover:bg-[#FFF8F3]/50 transition-colors">
+                          <td className="py-3 px-4 text-center">
+                            <div className="font-bold text-[#292929]">{p.name}</div>
+                            <span className="font-mono text-xs font-semibold text-[#737373]">{p.sku}</span>
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            {p.zohoItemId ? (
+                              <span className="font-mono text-xs bg-[#FFF8F3] px-2 py-0.5 rounded text-[#292929] font-semibold border border-[#F0E0D5]">
+                                {p.zohoItemId}
+                              </span>
                             ) : (
-                              <>
-                                <Cloud className="h-3 w-3" />
-                                Push to Zoho
-                              </>
+                              <span className="text-[#737373] text-xs italic">Unmapped</span>
                             )}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          </td>
+                          <td className="py-3 px-4 text-center font-mono font-bold text-[#292929]">
+                            {p.stockOnHand}
+                          </td>
+                          <td className="py-3 px-4 text-center font-mono font-semibold text-[#E95B2A]">
+                            ₹{(p.dealerPricePaise / 100).toFixed(2)}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            {isSynced ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]">
+                                Synced
+                              </span>
+                            ) : isPending ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                Pending
+                              </span>
+                            ) : isFailed ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                                Failed
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                                Not Synced
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-[#737373] whitespace-nowrap text-center">
+                            {p.zohoLastSyncedAt ? new Date(p.zohoLastSyncedAt).toLocaleString() : 'Never'}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <button
+                              type="button"
+                              disabled={syncingId === p.id}
+                              onClick={() => handleSyncSingleProduct(p.id, p.sku)}
+                              className="px-2.5 py-1 text-xs font-semibold text-[#E95B2A] bg-[#FFF1E8] hover:bg-[#F47732] hover:text-white border border-[#F0E0D5] rounded-lg transition-colors inline-flex items-center justify-center gap-1 disabled:opacity-50"
+                            >
+                              {syncingId === p.id ? (
+                                <>
+                                  <RefreshCw className="h-3 w-3 animate-spin" />
+                                  Syncing...
+                                </>
+                              ) : (
+                                <>
+                                  <Cloud className="h-3 w-3" />
+                                  Push to Zoho
+                                </>
+                              )}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards View */}
+              <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                {filteredProducts.map((p) => {
+                  const isSynced = p.zohoSyncStatus === 'synced';
+                  const isPending = p.zohoSyncStatus === 'pending';
+                  const isFailed = p.zohoSyncStatus === 'failed';
+
+                  return (
+                    <div key={p.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-sm text-[#292929] truncate">{p.name}</h4>
+                          <p className="font-mono text-xs text-[#737373]">SKU: {p.sku}</p>
+                        </div>
+                        {isSynced ? (
+                          <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5]">
+                            Synced
+                          </span>
+                        ) : isPending ? (
+                          <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                            Pending
+                          </span>
+                        ) : isFailed ? (
+                          <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                            Failed
+                          </span>
+                        ) : (
+                          <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                            Not Synced
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#FFF8F3]/60 border border-[#F0E0D5] text-center text-xs">
+                        <div>
+                          <span className="text-[10px] text-[#737373] block uppercase font-medium">Zoho Item ID</span>
+                          <span className="font-mono text-xs text-[#292929] truncate block">
+                            {p.zohoItemId || '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-[#737373] block uppercase font-medium">Stock</span>
+                          <span className="font-mono font-bold text-[#292929]">{p.stockOnHand}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-[#737373] block uppercase font-medium">Price</span>
+                          <span className="font-mono font-bold text-[#E95B2A]">₹{(p.dealerPricePaise / 100).toFixed(2)}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs pt-1">
+                        <span className="text-[11px] text-[#737373]">
+                          Last synced: {p.zohoLastSyncedAt ? new Date(p.zohoLastSyncedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'Never'}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={syncingId === p.id}
+                          onClick={() => handleSyncSingleProduct(p.id, p.sku)}
+                          className="px-3 py-1.5 text-xs font-semibold text-[#E95B2A] bg-[#FFF1E8] hover:bg-[#F47732] hover:text-white border border-[#F0E0D5] rounded-lg transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
+                        >
+                          {syncingId === p.id ? (
+                            <>
+                              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                              Syncing...
+                            </>
+                          ) : (
+                            <>
+                              <Cloud className="h-3.5 w-3.5" />
+                              Push to Zoho
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       </div>

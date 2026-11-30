@@ -569,15 +569,16 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </h3>
               </div>
               <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
-                <div className="overflow-x-auto touch-scroll">
+                {/* Desktop Table View */}
+                <div className="hidden sm:block overflow-x-auto touch-scroll">
                   <table className="min-w-[680px] w-full border-collapse text-xs">
                     <thead>
                       <tr className="bg-slate-50/90 text-slate-600 border-b border-slate-200 font-semibold text-[11px] uppercase tracking-wider">
                         <th className="py-3 pl-4 pr-3 text-left">Item Details</th>
-                        <th className="py-3 px-3 text-right">Unit Price</th>
+                        <th className="py-3 px-3 text-center">Unit Price</th>
                         <th className="py-3 px-3 text-center">Qty</th>
-                        <th className="py-3 px-3 text-right">Taxable</th>
-                        <th className="py-3 px-3 text-right">GST</th>
+                        <th className="py-3 px-3 text-center">Taxable</th>
+                        <th className="py-3 px-3 text-center">GST</th>
                         <th className="py-3 pl-3 pr-4 text-right">Line Total</th>
                       </tr>
                     </thead>
@@ -608,7 +609,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                                 )}
                               </div>
                             </td>
-                            <td className="py-3.5 px-3 text-right align-top font-medium text-slate-800 text-[13px] whitespace-nowrap">
+                            <td className="py-3.5 px-3 text-center align-top font-medium text-slate-800 text-[13px] whitespace-nowrap">
                               {formatPaiseToINR(item.unitPricePaiseSnapshot)}
                             </td>
                             <td className="py-3.5 px-3 text-center align-top whitespace-nowrap">
@@ -616,10 +617,10 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                                 {item.quantity}
                               </span>
                             </td>
-                            <td className="py-3.5 px-3 text-right align-top font-medium text-slate-800 text-[13px] whitespace-nowrap">
+                            <td className="py-3.5 px-3 text-center align-top font-medium text-slate-800 text-[13px] whitespace-nowrap">
                               {formatPaiseToINR(item.taxableAmountPaise)}
                             </td>
-                            <td className="py-3.5 px-3 text-right align-top text-slate-700 whitespace-nowrap">
+                            <td className="py-3.5 px-3 text-center align-top text-slate-700 whitespace-nowrap">
                               <div className="font-medium text-slate-800 text-[13px]">
                                 {formatPaiseToINR(gstTotal)}
                               </div>
@@ -635,6 +636,42 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                       })}
                     </tbody>
                   </table>
+                </div>
+
+                {/* Mobile Itemized Cards */}
+                <div className="block sm:hidden divide-y divide-slate-100">
+                  {order.items?.map((item: any, idx: number) => {
+                    const gstTotal = (item.cgstPaise || 0) + (item.sgstPaise || 0) + (item.igstPaise || 0);
+                    return (
+                      <div key={idx} className="p-3.5 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-900 text-xs leading-snug">
+                              {item.productNameSnapshot}
+                            </p>
+                            {item.variantNameSnapshot && (
+                              <span className="text-[10px] font-semibold text-[#E0620E] bg-[#FFF1E7] px-1.5 py-0.5 rounded inline-block mt-0.5 border border-[#FDE4D2]">
+                                Variant: {item.variantNameSnapshot}
+                              </span>
+                            )}
+                            <p className="font-mono text-[10px] text-slate-500 mt-0.5">
+                              SKU: {item.variantSkuSnapshot || item.skuSnapshot}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="font-bold text-slate-900 text-xs block">
+                              {formatPaiseToINR(item.lineTotalPaise)}
+                            </span>
+                            <span className="text-[10px] text-slate-500 font-medium">Qty: {item.quantity}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                          <span>Rate: <strong className="text-slate-800">{formatPaiseToINR(item.unitPricePaiseSnapshot)}</strong></span>
+                          <span>GST: <strong className="text-slate-800">{formatPaiseToINR(gstTotal)}</strong> ({item.gstRatePercentSnapshot}%)</span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -734,8 +771,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </div>
 
                 <div className={`rounded-lg p-3 border ${remainingBalancePaise > 0
-                    ? 'bg-rose-50/60 border-rose-200 text-rose-800'
-                    : 'bg-emerald-50/60 border-emerald-200 text-emerald-800'
+                  ? 'bg-rose-50/60 border-rose-200 text-rose-800'
+                  : 'bg-emerald-50/60 border-emerald-200 text-emerald-800'
                   }`}>
                   <span className="text-[10px] font-bold uppercase tracking-wider block">
                     Remaining Balance Due
@@ -758,48 +795,76 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </div>
 
                 {order.payments && order.payments.length > 0 ? (
-                  <div className="overflow-x-auto rounded-lg border border-slate-200">
-                    <table className="w-full text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[11px]">
-                          <th className="py-2 px-3">Date & Time</th>
-                          <th className="py-2 px-3">Method</th>
-                          <th className="py-2 px-3">Reference / UTR</th>
-                          <th className="py-2 px-3 text-right">Amount</th>
-                          <th className="py-2 px-3">Verified By</th>
-                          <th className="py-2 px-3">Notes</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white">
-                        {order.payments.map((pm: any, pIdx: number) => (
-                          <tr key={pIdx} className="hover:bg-slate-50/50">
-                            <td className="py-2.5 px-3 whitespace-nowrap text-slate-700">
-                              {pm.verifiedAt ? new Date(pm.verifiedAt).toLocaleString() : '—'}
-                            </td>
-                            <td className="py-2.5 px-3 whitespace-nowrap">
-                              <span className="font-semibold text-slate-800 uppercase px-1.5 py-0.5 bg-slate-100 rounded text-[10px] border border-slate-200">
-                                {pm.paymentMethod?.replace(/_/g, ' ')}
-                              </span>
-                            </td>
-                            <td className="py-2.5 px-3 font-mono text-slate-900 font-bold whitespace-nowrap">
-                              {pm.referenceNumber}
-                            </td>
-                            <td className="py-2.5 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">
-                              {formatPaiseToINR(pm.amountPaise)}
-                            </td>
-                            <td className="py-2.5 px-3 whitespace-nowrap text-slate-600">
-                              <span className="font-medium text-slate-800">{pm.verifiedByName || 'Staff'}</span>
-                              {pm.verifiedByRole && (
-                                <span className="text-[10px] text-slate-400 block font-mono">({pm.verifiedByRole})</span>
-                              )}
-                            </td>
-                            <td className="py-2.5 px-3 text-slate-500 max-w-[180px] truncate" title={pm.notes}>
-                              {pm.notes || '—'}
-                            </td>
+                  <div className="rounded-lg border border-slate-200 overflow-hidden">
+                    {/* Desktop Payments Table */}
+                    <div className="hidden sm:block overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[11px]">
+                            <th className="py-2 px-3">Date & Time</th>
+                            <th className="py-2 px-3">Method</th>
+                            <th className="py-2 px-3">Reference / UTR</th>
+                            <th className="py-2 px-3 text-right">Amount</th>
+                            <th className="py-2 px-3">Verified By</th>
+                            <th className="py-2 px-3">Notes</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 bg-white">
+                          {order.payments.map((pm: any, pIdx: number) => (
+                            <tr key={pIdx} className="hover:bg-slate-50/50">
+                              <td className="py-2.5 px-3 whitespace-nowrap text-slate-700">
+                                {pm.verifiedAt ? new Date(pm.verifiedAt).toLocaleString() : '—'}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">
+                                <span className="font-semibold text-slate-800 uppercase px-1.5 py-0.5 bg-slate-100 rounded text-[10px] border border-slate-200">
+                                  {pm.paymentMethod?.replace(/_/g, ' ')}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 font-mono text-slate-900 font-bold whitespace-nowrap">
+                                {pm.referenceNumber}
+                              </td>
+                              <td className="py-2.5 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">
+                                {formatPaiseToINR(pm.amountPaise)}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-slate-600">
+                                <span className="font-medium text-slate-800">{pm.verifiedByName || 'Staff'}</span>
+                                {pm.verifiedByRole && (
+                                  <span className="text-[10px] text-slate-400 block font-mono">({pm.verifiedByRole})</span>
+                                )}
+                              </td>
+                              <td className="py-2.5 px-3 text-slate-500 max-w-[180px] truncate" title={pm.notes}>
+                                {pm.notes || '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile Payments Cards */}
+                    <div className="block sm:hidden divide-y divide-slate-100 bg-white">
+                      {order.payments.map((pm: any, pIdx: number) => (
+                        <div key={pIdx} className="p-3 space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-slate-800 uppercase px-1.5 py-0.5 bg-slate-100 rounded text-[10px] border border-slate-200">
+                              {pm.paymentMethod?.replace(/_/g, ' ')}
+                            </span>
+                            <span className="font-extrabold text-emerald-700 text-xs">
+                              {formatPaiseToINR(pm.amountPaise)}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-600">
+                            <span className="font-mono text-slate-800 font-medium">Ref: {pm.referenceNumber}</span>
+                            <span className="text-slate-400 text-[10px]">
+                              {pm.verifiedAt ? new Date(pm.verifiedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—'}
+                            </span>
+                          </div>
+                          {pm.notes && (
+                            <p className="text-[10px] text-slate-500 italic">{pm.notes}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ) : (
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-500">
@@ -871,8 +936,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                       <div
                         key={idx}
                         className={`flex flex-col sm:flex-row sm:items-center justify-between p-2.5 rounded-lg border text-xs gap-2 ${notif.success
-                            ? 'bg-emerald-50/50 border-emerald-200'
-                            : 'bg-rose-50/50 border-rose-200'
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-rose-50/50 border-rose-200'
                           }`}
                       >
                         <div className="flex items-start sm:items-center space-x-2.5">
