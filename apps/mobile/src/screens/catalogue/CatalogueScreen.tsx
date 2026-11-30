@@ -31,7 +31,7 @@ const SORT_OPTIONS = [
 export const CatalogueScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { addToCart } = useCart();
+  const { addToCart, itemCount, items } = useCart();
   const { isPendingApproval, isWholesaler, isDistributor, isRetailer } = useAuth();
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -183,6 +183,13 @@ export const CatalogueScreen: React.FC = () => {
     const isPriceLocked = (item as any).isPriceLocked || isPendingApproval;
     const isAddedJustNow = addedProductId === prodId;
 
+    const cartItem = items.find(
+      (ci) =>
+        (ci.product.id && ci.product.id === prodId) ||
+        ((ci.product as any)._id && (ci.product as any)._id === prodId)
+    );
+    const inCartQty = cartItem ? cartItem.quantity : 0;
+
     const dealerPrice = item.activeDiscount
       ? item.activeDiscount.discountedPricePaise
       : (item as any).effectiveBuyerPricePaise || item.dealerPricePaise;
@@ -215,8 +222,8 @@ export const CatalogueScreen: React.FC = () => {
               isOutOfStock
                 ? styles.outOfStockBadge
                 : isLowStock
-                ? styles.lowStockBadge
-                : styles.inStockBadge,
+                  ? styles.lowStockBadge
+                  : styles.inStockBadge,
             ]}
           >
             <Text
@@ -225,13 +232,21 @@ export const CatalogueScreen: React.FC = () => {
                 isOutOfStock
                   ? styles.outOfStockText
                   : isLowStock
-                  ? styles.lowStockText
-                  : styles.inStockText,
+                    ? styles.lowStockText
+                    : styles.inStockText,
               ]}
             >
               {isOutOfStock ? 'Sold Out' : isLowStock ? `Low: ${availableStock}` : 'In Stock'}
             </Text>
           </View>
+
+          {/* In Cart Badge */}
+          {inCartQty > 0 && (
+            <View style={styles.inCartCornerBadge}>
+              <Icon name="cart" size={10} color={colors.white} strokeWidth={2.5} />
+              <Text style={styles.inCartCornerBadgeText}>{inCartQty}</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.infoBox}>
@@ -302,7 +317,7 @@ export const CatalogueScreen: React.FC = () => {
             style={[
               styles.addBtn,
               (isPriceLocked || isOutOfStock) && styles.disabledAddBtn,
-              isAddedJustNow && styles.addedBtn,
+              (isAddedJustNow || inCartQty > 0) && styles.addedBtn,
             ]}
             disabled={isPriceLocked || isOutOfStock}
             onPress={(e) => {
@@ -311,16 +326,18 @@ export const CatalogueScreen: React.FC = () => {
             }}
             activeOpacity={0.8}
           >
-            <Text style={[styles.addBtnText, isAddedJustNow && styles.addedBtnText]}>
+            <Text style={[styles.addBtnText, (isAddedJustNow || inCartQty > 0) && styles.addedBtnText]}>
               {isAddedJustNow
                 ? '✓ Added'
                 : isPriceLocked
-                ? 'Approval Required'
-                : isOutOfStock
-                ? 'Sold Out'
-                : item.hasVariants && item.variants && item.variants.length > 0
-                ? 'Select Options'
-                : '+ Add to Cart'}
+                  ? 'Approval Required'
+                  : isOutOfStock
+                    ? 'Sold Out'
+                    : inCartQty > 0
+                      ? `✓ In Cart (${inCartQty})`
+                      : item.hasVariants && item.variants && item.variants.length > 0
+                        ? 'Select Options'
+                        : '+ Add to Cart'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -368,6 +385,7 @@ export const CatalogueScreen: React.FC = () => {
             </View>
           )}
         </TouchableOpacity>
+
       </View>
 
       {/* Pricing Verification Status Banner */}
@@ -395,8 +413,8 @@ export const CatalogueScreen: React.FC = () => {
             {isDistributor
               ? 'Distributor Account: Direct supply pricing active'
               : isWholesaler
-              ? 'Wholesaler Account: Bulk volume tier rates active'
-              : 'Verified wholesale rates are active for your account'}
+                ? 'Wholesaler Account: Bulk volume tier rates active'
+                : 'Verified wholesale rates are active for your account'}
           </Text>
         </View>
       )}
@@ -493,6 +511,33 @@ export const CatalogueScreen: React.FC = () => {
         />
       )}
 
+      {/* Floating Bottom Cart Bar */}
+      {itemCount > 0 && (
+        <View style={styles.floatingCartContainer}>
+          <TouchableOpacity
+            style={styles.floatingCartBar}
+            onPress={() => navigation.navigate('CartTab')}
+            activeOpacity={0.9}
+          >
+            <View style={styles.floatingCartLeft}>
+              <View style={styles.floatingCartIconCircle}>
+                <Icon name="cart" size={15} color={colors.white} strokeWidth={2.2} />
+                <View style={styles.floatingCartBadge}>
+                  <Text style={styles.floatingCartBadgeText}>{itemCount}</Text>
+                </View>
+              </View>
+              <Text style={styles.floatingCartText}>
+                {itemCount === 1 ? '1 Product added in Cart' : `${itemCount} Products added in Cart`}
+              </Text>
+            </View>
+            <View style={styles.floatingCartRight}>
+              <Text style={styles.floatingCartAction}>View Cart</Text>
+              <Icon name="chevron-right" size={14} color={colors.white} strokeWidth={2.5} />
+            </View>
+          </TouchableOpacity>
+        </View>
+      )}
+
       {/* Filter Modal */}
       <FilterModal
         visible={isFilterModalVisible}
@@ -524,7 +569,7 @@ export const CatalogueScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.white,
   },
   searchHeader: {
     flexDirection: 'row',
@@ -590,6 +635,131 @@ const styles = StyleSheet.create({
   filterBadgeText: {
     color: colors.white,
     fontSize: 9,
+    fontWeight: '800',
+  },
+  searchCartBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#FFF7ED',
+    borderWidth: 1,
+    borderColor: '#FED7AA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  searchCartBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: colors.primary,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: colors.white,
+  },
+  searchCartBadgeText: {
+    color: colors.white,
+    fontSize: 9,
+    fontWeight: '800',
+  },
+  inCartCornerBadge: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    gap: 3,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 1,
+  },
+  inCartCornerBadgeText: {
+    color: colors.white,
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  floatingCartContainer: {
+    position: 'absolute',
+    bottom: 12,
+    left: 16,
+    right: 16,
+    zIndex: 100,
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+  },
+  floatingCartBar: {
+    backgroundColor: colors.slate900,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: colors.slate800,
+  },
+  floatingCartLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  floatingCartIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  floatingCartBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -6,
+    backgroundColor: colors.white,
+    minWidth: 14,
+    height: 14,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 2,
+  },
+  floatingCartBadgeText: {
+    color: colors.primary,
+    fontSize: 8,
+    fontWeight: '900',
+  },
+  floatingCartText: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  floatingCartRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  floatingCartAction: {
+    color: colors.white,
+    fontSize: 12,
     fontWeight: '800',
   },
   pendingBanner: {

@@ -11,6 +11,7 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  Linking,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -298,6 +299,21 @@ export const AccountScreen: React.FC = () => {
           onPress: logout,
         },
       ]
+    );
+  };
+
+  // --- External Support Links ---
+  const handleCallHelpline = () => {
+    Linking.openURL('tel:9876076067').catch(() => {
+      Alert.alert('Contact Helpline', 'Dial +91 9876076067 for wholesale merchant support.');
+    });
+  };
+
+  const handleEmailSupport = () => {
+    Linking.openURL('mailto:accounts@necessityindia.com?subject=Wholesale%20Merchant%20Inquiry').catch(
+      () => {
+        Alert.alert('Email Support', 'Contact us at accounts@necessityindia.com');
+      }
     );
   };
 
@@ -656,7 +672,7 @@ export const AccountScreen: React.FC = () => {
             <View style={styles.iconPill}>
               <Icon name="bell" size={16} color={colors.primary} />
             </View>
-            <Text style={styles.sectionTitle}>Preferences</Text>
+            <Text style={styles.sectionTitle}>Preferences & Commercial Desk</Text>
           </View>
         </View>
 
@@ -1123,7 +1139,7 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     paddingBottom: 48,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.white,
   },
 
   // 1. Profile Header Card
@@ -1650,6 +1666,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  menuCartBadge: {
+    backgroundColor: colors.primary,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    marginRight: 8,
+  },
+  menuCartBadgeText: {
+    color: colors.white,
+    fontSize: 10,
+    fontWeight: '800',
   },
 
   // Logout Button

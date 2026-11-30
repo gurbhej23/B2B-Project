@@ -64,7 +64,7 @@ export const LoginScreen: React.FC = () => {
             <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
               {/* Existing Logo Card */}
               <div className="inline-flex items-center justify-center bg-transparent rounded-2xl">
-                <img src="/logo-transparent.png" alt="Necessity India" className="h-20 w-auto object-contain pb-2" />
+                <img src="/logo-transparent.png" alt="Necessity India" className="h-32 w-auto object-contain pb-2" />
               </div>
             </div>
             <div>

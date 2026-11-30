@@ -151,22 +151,6 @@ export const OrdersListScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerTextContainer}>
-          <Text style={styles.title}>Commercial Order History</Text>
-          <Text style={styles.subtitle}>Track wholesale dispatch status & GST invoices</Text>
-        </View>
-        <TouchableOpacity
-          style={styles.refreshBtn}
-          onPress={onRefresh}
-          disabled={isRefreshing}
-          activeOpacity={0.7}
-        >
-          <Icon name="refresh" size={13} color={colors.primary} />
-          <Text style={styles.refreshBtnText}>Refresh</Text>
-        </TouchableOpacity>
-      </View>
-
       {isLoading ? (
         <View style={styles.centerBox}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -217,7 +201,7 @@ export const OrdersListScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.white,
   },
   header: {
     backgroundColor: colors.white,

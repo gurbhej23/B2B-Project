@@ -57,7 +57,7 @@ export const SplashScreen: React.FC = () => {
           ]}
         >
           <Image
-            source={require('../../assets/img.jpeg')}
+            source={require('../../assets/img.png')}
             style={styles.logo}
             resizeMode="contain"
           />
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     width: width * 0.8,
-    height: 150,
+    height: 250,
     maxWidth: 320,
   },
   taglineContainer: {

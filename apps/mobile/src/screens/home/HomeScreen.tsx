@@ -111,7 +111,7 @@ export const HomeScreen: React.FC = () => {
           <Image
             source={require('../../../assets/img.png')}
             style={styles.headerLogo}
-            resizeMode="contain"
+            resizeMode="cover"
           />
           <View style={styles.brandTextGroup}>
             <Text style={styles.brandName}>NECESSITY INDIA</Text>
@@ -206,7 +206,7 @@ export const HomeScreen: React.FC = () => {
             <Image
               source={require('../../../assets/img.png')}
               style={styles.promoImage}
-              resizeMode="contain"
+              resizeMode="cover"
             />
           </View>
         </View>
@@ -475,8 +475,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerLogo: {
-    width: 68,
-    height: 36,
+    width: 78,
+    height: 46,
     marginRight: 8,
   },
   brandTextGroup: {
@@ -637,7 +637,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.primaryBorder,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 2 },

@@ -262,7 +262,7 @@ export const AdminDashboard: React.FC = () => {
               <UserRoundCheck className="h-6 w-6 text-[#F47732]" />
               Welcome back, Admin
             </h1>
-            <p className="text-sm text-[#292929]">
+            <p className="text-sm text-[#737373] mt-0.5">
               Monitor orders, approvals, and inventory performance.</p>
           </div>
         </div>

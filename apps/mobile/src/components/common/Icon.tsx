@@ -20,6 +20,7 @@ export type IconName =
   | 'chevron-down'
   | 'chevron-up'
   | 'arrow-right'
+  | 'arrow-left'
   | 'trash'
   | 'box'
   | 'lock'
@@ -690,6 +691,35 @@ export const Icon: React.FC<IconProps> = ({
                 borderColor: color,
                 transform: [{ rotate: '45deg' }],
                 marginLeft: -strokeWidth,
+              }}
+            />
+          </View>
+        </View>
+      );
+    }
+
+    case 'arrow-left': {
+      const headSize = size * 0.28;
+      return (
+        <View style={containerStyle}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View
+              style={{
+                width: headSize,
+                height: headSize,
+                borderBottomWidth: strokeWidth,
+                borderLeftWidth: strokeWidth,
+                borderColor: color,
+                transform: [{ rotate: '45deg' }],
+                marginRight: -strokeWidth,
+              }}
+            />
+            <View
+              style={{
+                width: size * 0.45,
+                height: strokeWidth,
+                backgroundColor: color,
+                borderRadius: strokeWidth / 2,
               }}
             />
           </View>

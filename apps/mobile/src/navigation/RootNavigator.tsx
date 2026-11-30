@@ -12,6 +12,7 @@ import { AccountDisabledScreen } from '../screens/auth/AccountDisabledScreen';
 import { ProductDetailsScreen } from '../screens/catalogue/ProductDetailsScreen';
 import { CheckoutScreen } from '../screens/cart/CheckoutScreen';
 import { OrderDetailsScreen } from '../screens/orders/OrderDetailsScreen';
+import { CustomStackHeader } from '../components/common/CustomStackHeader';
 import { colors } from '../theme/colors';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -56,9 +57,7 @@ export const RootNavigator: React.FC = () => {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: colors.white },
-        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: colors.slate900 },
-        headerTintColor: colors.primaryDark,
+        header: (props) => <CustomStackHeader {...props} />,
       }}
     >
       {!isAuthenticated ? (

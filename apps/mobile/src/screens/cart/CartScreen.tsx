@@ -139,8 +139,8 @@ export const CartScreen: React.FC = () => {
             const effectiveUnitPrice = calculatedItem
               ? calculatedItem.unitPricePaiseSnapshot
               : variant?.dealerPricePaise !== undefined
-              ? variant.dealerPricePaise
-              : product.dealerPricePaise;
+                ? variant.dealerPricePaise
+                : product.dealerPricePaise;
 
             const lineTotal = calculatedItem
               ? calculatedItem.lineTotalPaise
@@ -158,7 +158,7 @@ export const CartScreen: React.FC = () => {
                         resizeMode="cover"
                       />
                     ) : (
-                      <Icon name="box" size={26} color={colors.textSecondary} strokeWidth={1.5} />
+                      <Icon name="box" size={20} color={colors.textSecondary} strokeWidth={1.5} />
                     )}
                   </View>
 
@@ -360,7 +360,7 @@ export const CartScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.white,
   },
   scrollContent: {
     padding: 16,

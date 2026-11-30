@@ -11,6 +11,7 @@ import {
   Modal,
   Pressable,
   Linking,
+  Platform,
 } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { mobileApi, extractErrorMessage, getMediaUrl } from '../../../lib/api';
@@ -24,7 +25,7 @@ import { Icon } from '../../components/common/Icon';
 export const ProductDetailsScreen: React.FC = () => {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
-  const { addToCart } = useCart();
+  const { addToCart, itemCount, items } = useCart();
   const { isPendingApproval, isWholesaler, isDistributor, isRetailer, customerType } = useAuth();
   const productId = route.params?.productId;
 
@@ -36,6 +37,13 @@ export const ProductDetailsScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAddedSuccess, setIsAddedSuccess] = useState(false);
+
+  const currentCartItem = items.find(
+    (ci) =>
+      (ci.product.id && ci.product.id === productId) ||
+      ((ci.product as any)._id && (ci.product as any)._id === productId)
+  );
+  const inCartQty = currentCartItem ? currentCartItem.quantity : 0;
 
   useEffect(() => {
     async function loadProduct() {
@@ -121,12 +129,12 @@ export const ProductDetailsScreen: React.FC = () => {
   // Active Quantity Tier Pricing
   const activeTiers: TierPrice[] =
     selectedVariant?.isTierPricingEnabled &&
-    selectedVariant.tierPricing &&
-    selectedVariant.tierPricing.length > 0
+      selectedVariant.tierPricing &&
+      selectedVariant.tierPricing.length > 0
       ? selectedVariant.tierPricing
       : product.isTierPricingEnabled && product.tierPricing && product.tierPricing.length > 0
-      ? product.tierPricing
-      : [];
+        ? product.tierPricing
+        : [];
 
   const tierResolution =
     activeTiers.length > 0
@@ -203,30 +211,64 @@ export const ProductDetailsScreen: React.FC = () => {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Main Image Display with Tap for Enlarged Preview */}
-        <TouchableOpacity
-          style={styles.galleryContainer}
-          activeOpacity={0.9}
-          onPress={() => currentImage?.url && setIsImagePreviewOpen(true)}
-        >
-          {currentImage?.url ? (
-            <Image
-              source={{ uri: getMediaUrl(currentImage.url) }}
-              style={styles.mainImage}
-              resizeMode="contain"
-            />
-          ) : (
-            <View style={styles.noImageBox}>
-              <Icon name="box" size={36} color={colors.textSecondary} strokeWidth={1.5} />
-              <Text style={styles.noImageText}>Wholesale Institutional Packaging</Text>
-            </View>
+        <View style={styles.galleryContainer}>
+          <TouchableOpacity
+            style={styles.galleryImageTouchable}
+            activeOpacity={0.9}
+            onPress={() => currentImage?.url && setIsImagePreviewOpen(true)}
+          >
+            {currentImage?.url ? (
+              <Image
+                source={{ uri: getMediaUrl(currentImage.url) }}
+                style={styles.mainImage}
+                resizeMode="contain"
+              />
+            ) : (
+              <View style={styles.noImageBox}>
+                <Icon name="box" size={36} color={colors.textSecondary} strokeWidth={1.5} />
+                <Text style={styles.noImageText}>Wholesale Institutional Packaging</Text>
+              </View>
+            )}
+
+            {/* Zoom Indicator */}
+            {currentImage?.url && (
+              <View style={styles.zoomHint}>
+                <Icon name="search" size={12} color={colors.white} strokeWidth={2} style={{ marginRight: 4 }} />
+                <Text style={styles.zoomHintText}>Tap to Enlarge</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+
+          {/* Main Gallery Prev Arrow */}
+          {images.length > 1 && (
+            <TouchableOpacity
+              style={[styles.galleryNavBtn, styles.galleryNavBtnLeft]}
+              onPress={() => {
+                setSelectedImageIndex((prev) =>
+                  prev === 0 ? images.length - 1 : prev - 1
+                );
+              }}
+              activeOpacity={0.8}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityLabel="Previous image"
+            >
+              <Icon name="chevron-left" size={20} color="#1F2937" strokeWidth={2.5} />
+            </TouchableOpacity>
           )}
 
-          {/* Zoom Indicator */}
-          {currentImage?.url && (
-            <View style={styles.zoomHint}>
-              <Icon name="search" size={12} color={colors.white} strokeWidth={2} style={{ marginRight: 4 }} />
-              <Text style={styles.zoomHintText}>Tap to Enlarge</Text>
-            </View>
+          {/* Main Gallery Next Arrow */}
+          {images.length > 1 && (
+            <TouchableOpacity
+              style={[styles.galleryNavBtn, styles.galleryNavBtnRight]}
+              onPress={() => {
+                setSelectedImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              activeOpacity={0.8}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityLabel="Next image"
+            >
+              <Icon name="chevron-right" size={20} color="#1F2937" strokeWidth={2.5} />
+            </TouchableOpacity>
           )}
 
           {/* Stock Tag */}
@@ -257,7 +299,7 @@ export const ProductDetailsScreen: React.FC = () => {
                   : `In Stock (${availableStock} available)`}
             </Text>
           </View>
-        </TouchableOpacity>
+        </View>
 
         {/* Thumbnails row if multiple images or videos */}
         {(images.length > 1 || videos.length > 0) && (
@@ -647,16 +689,21 @@ export const ProductDetailsScreen: React.FC = () => {
           style={styles.modalOverlay}
           onPress={() => setIsImagePreviewOpen(false)}
         >
-          <View style={styles.modalContent}>
+          <Pressable
+            style={styles.modalContent}
+            onPress={(e) => e.stopPropagation()}
+          >
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>
+              <Text style={styles.modalTitle} numberOfLines={2}>
                 {product.name} {selectedVariant ? `(${selectedVariant.name || selectedVariant.sku})` : ''}
               </Text>
               <TouchableOpacity
                 style={styles.modalCloseBtn}
                 onPress={() => setIsImagePreviewOpen(false)}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                accessibilityLabel="Close preview"
               >
-                <Icon name="close" size={16} color={colors.white} strokeWidth={2} />
+                <Icon name="close" size={18} color="#1F2937" strokeWidth={2.5} />
               </TouchableOpacity>
             </View>
 
@@ -667,6 +714,47 @@ export const ProductDetailsScreen: React.FC = () => {
                   style={styles.modalImage}
                   resizeMode="contain"
                 />
+              )}
+
+              {/* Prev Image Arrow Button */}
+              {images.length > 1 && (
+                <TouchableOpacity
+                  style={[styles.modalNavBtn, styles.modalNavBtnLeft]}
+                  onPress={() => {
+                    setSelectedImageIndex((prev) =>
+                      prev === 0 ? images.length - 1 : prev - 1
+                    );
+                  }}
+                  activeOpacity={0.8}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityLabel="Previous image"
+                >
+                  <Icon name="chevron-left" size={22} color="#1F2937" strokeWidth={2.5} />
+                </TouchableOpacity>
+              )}
+
+              {/* Next Image Arrow Button */}
+              {images.length > 1 && (
+                <TouchableOpacity
+                  style={[styles.modalNavBtn, styles.modalNavBtnRight]}
+                  onPress={() => {
+                    setSelectedImageIndex((prev) => (prev + 1) % images.length);
+                  }}
+                  activeOpacity={0.8}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityLabel="Next image"
+                >
+                  <Icon name="chevron-right" size={22} color="#1F2937" strokeWidth={2.5} />
+                </TouchableOpacity>
+              )}
+
+              {/* Image Counter Badge */}
+              {images.length > 1 && (
+                <View style={styles.modalIndexPill}>
+                  <Text style={styles.modalIndexPillText}>
+                    {selectedImageIndex + 1} / {images.length}
+                  </Text>
+                </View>
               )}
             </View>
 
@@ -691,7 +779,7 @@ export const ProductDetailsScreen: React.FC = () => {
                 ))}
               </ScrollView>
             )}
-          </View>
+          </Pressable>
         </Pressable>
       </Modal>
 
@@ -712,68 +800,99 @@ export const ProductDetailsScreen: React.FC = () => {
           </TouchableOpacity>
         ) : (
           <>
-            <View style={styles.qtyContainer}>
-              <Text style={styles.qtyLabel}>Quantity ({formatPaiseToINR(currentUnitPricePaise)}/pc)</Text>
-              
-              {/* Quick Bulk Adder Pills for Wholesalers & Distributors */}
-              {(isWholesaler || isDistributor) && (
-                <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
-                  {(isWholesaler ? [10, 50, 100] : [50, 100, 500]).map((addAmt) => (
-                    <TouchableOpacity
-                      key={addAmt}
-                      onPress={() => {
-                        const next = quantity + addAmt;
-                        if (availableStock > 0 && next > availableStock) {
-                          Alert.alert('Stock Limit', `Only ${availableStock} units available.`);
-                          return;
-                        }
-                        setQuantity(next);
-                      }}
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 2.5,
-                        borderRadius: 6,
-                        backgroundColor: '#FFF8F3',
-                        borderWidth: 1,
-                        borderColor: '#F0E0D5',
-                      }}
-                    >
-                      <Text style={{ fontSize: 10, fontWeight: '700', color: '#F47732' }}>
-                        +{addAmt}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-
-              <View style={styles.qtySelector}>
-                <TouchableOpacity
-                  style={[styles.qtyBtn, quantity <= moq && styles.disabledQtyBtn]}
-                  onPress={handleDecrease}
-                  disabled={quantity <= moq}
-                >
-                  <Text style={styles.qtyBtnText}>−</Text>
-                </TouchableOpacity>
-                <Text style={styles.qtyDisplay}>{quantity}</Text>
-                <TouchableOpacity style={styles.qtyBtn} onPress={handleIncrease}>
-                  <Text style={styles.qtyBtnText}>+</Text>
-                </TouchableOpacity>
+            {inCartQty > 0 && (
+              <View style={styles.inCartPill}>
+                <Icon name="check" size={12} color="#15803D" strokeWidth={2.5} />
+                <Text style={styles.inCartPillText}>
+                  {inCartQty} {inCartQty === 1 ? 'unit' : 'units'} already in your wholesale cart
+                </Text>
               </View>
-              <Text style={styles.calculatedSubtotal}>
-                Total: {formatPaiseToINR(lineSubtotalPaise)}
-              </Text>
-            </View>
+            )}
 
-            <TouchableOpacity
-              style={[styles.cartSubmitBtn, isOutOfStock && styles.disabledCartBtn]}
-              disabled={isOutOfStock}
-              onPress={handleAddToCart}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.cartSubmitText}>
-                {isOutOfStock ? 'Sold Out' : isAddedSuccess ? '✓ Added to Cart!' : '+ Add to Order'}
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.bottomBarRow}>
+              <View style={styles.qtyContainer}>
+                <Text style={styles.qtyLabel}>Quantity ({formatPaiseToINR(currentUnitPricePaise)}/pc)</Text>
+
+                {/* Quick Bulk Adder Pills for Wholesalers & Distributors */}
+                {(isWholesaler || isDistributor) && (
+                  <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
+                    {(isWholesaler ? [10, 50, 100] : [50, 100, 500]).map((addAmt) => (
+                      <TouchableOpacity
+                        key={addAmt}
+                        onPress={() => {
+                          const next = quantity + addAmt;
+                          if (availableStock > 0 && next > availableStock) {
+                            Alert.alert('Stock Limit', `Only ${availableStock} units available.`);
+                            return;
+                          }
+                          setQuantity(next);
+                        }}
+                        style={{
+                          paddingHorizontal: 8,
+                          paddingVertical: 2.5,
+                          borderRadius: 6,
+                          backgroundColor: '#FFF8F3',
+                          borderWidth: 1,
+                          borderColor: '#F0E0D5',
+                        }}
+                      >
+                        <Text style={{ fontSize: 10, fontWeight: '700', color: '#F47732' }}>
+                          +{addAmt}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+
+                <View style={styles.qtySelector}>
+                  <TouchableOpacity
+                    style={[styles.qtyBtn, quantity <= moq && styles.disabledQtyBtn]}
+                    onPress={handleDecrease}
+                    disabled={quantity <= moq}
+                  >
+                    <Text style={styles.qtyBtnText}>−</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.qtyDisplay}>{quantity}</Text>
+                  <TouchableOpacity style={styles.qtyBtn} onPress={handleIncrease}>
+                    <Text style={styles.qtyBtnText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+                <Text style={styles.calculatedSubtotal}>
+                  Total: {formatPaiseToINR(lineSubtotalPaise)}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={[styles.cartSubmitBtn, isOutOfStock && styles.disabledCartBtn]}
+                disabled={isOutOfStock}
+                onPress={handleAddToCart}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.cartSubmitText}>
+                  {isOutOfStock
+                    ? 'Sold Out'
+                    : isAddedSuccess
+                      ? '✓ Added to Cart!'
+                      : inCartQty > 0
+                        ? `+ Add More (${quantity})`
+                        : '+ Add to Order'}
+                </Text>
+              </TouchableOpacity>
+
+              {itemCount > 0 && (
+                <TouchableOpacity
+                  style={styles.viewCartActionBtn}
+                  onPress={() => navigation.navigate('Main', { screen: 'CartTab' })}
+                  activeOpacity={0.85}
+                  accessibilityLabel={`View Cart with ${itemCount} products`}
+                >
+                  <Icon name="cart" size={20} color={colors.primary} strokeWidth={2} />
+                  <View style={styles.viewCartBadge}>
+                    <Text style={styles.viewCartBadgeText}>{itemCount > 99 ? '99+' : itemCount}</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+            </View>
           </>
         )}
       </View>
@@ -784,10 +903,10 @@ export const ProductDetailsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.slate50,
+    backgroundColor: colors.white,
   },
   scrollContent: {
-    paddingBottom: 110,
+    paddingBottom: 135,
   },
   centerBox: {
     flex: 1,
@@ -825,9 +944,41 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.slate200,
   },
+  galleryImageTouchable: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  galleryNavBtn: {
+    position: 'absolute',
+    top: '50%',
+    marginTop: -18,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.16,
+    shadowRadius: 3,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.08)',
+    zIndex: 10,
+  },
+  galleryNavBtnLeft: {
+    left: 10,
+  },
+  galleryNavBtnRight: {
+    right: 10,
+  },
   mainImage: {
     width: '90%',
     height: '90%',
+
   },
   noImageBox: {
     alignItems: 'center',
@@ -913,14 +1064,14 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.slate200,
   },
   brandTag: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '800',
     color: colors.primary,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
   productName: {
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: '800',
     color: colors.slate900,
     marginTop: 4,
@@ -951,7 +1102,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   dealerPrice: {
-    fontSize: 22,
+    fontSize: 15,
     fontWeight: '900',
     color: colors.slate900,
     marginTop: 2,
@@ -1025,7 +1176,7 @@ const styles = StyleSheet.create({
   },
   taxSub: {
     color: colors.primaryDark,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   sectionCard: {
     backgroundColor: colors.white,
@@ -1102,11 +1253,10 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: colors.white,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 10,
+    paddingBottom: Platform.OS === 'android' ? 14 : 24,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    flexDirection: 'row',
-    alignItems: 'center',
     elevation: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -3 },
@@ -1114,7 +1264,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   qtyContainer: {
-    marginRight: 14,
+    marginRight: 0,
   },
   qtyLabel: {
     fontSize: 10,
@@ -1167,24 +1317,76 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     elevation: 2,
   },
+  bottomBarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    width: '100%',
+  },
+  inCartPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    marginBottom: 8,
+    gap: 6,
+    alignSelf: 'flex-start',
+  },
+  inCartPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#15803D',
+  },
+  viewCartActionBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: '#FFF7ED',
+    borderWidth: 1.5,
+    borderColor: '#FED7AA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  viewCartBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    backgroundColor: colors.primary,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: colors.white,
+  },
+  viewCartBadgeText: {
+    color: colors.white,
+    fontSize: 9,
+    fontWeight: '900',
+  },
   disabledCartBtn: {
     backgroundColor: colors.slate300,
   },
   cartSubmitText: {
     color: colors.white,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
+    textAlign: 'center',
   },
   zoomHint: {
     position: 'absolute',
     bottom: 12,
     left: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    paddingHorizontal: 8,
+    backgroundColor: colors.white,
+    paddingHorizontal: 5,
     paddingVertical: 4,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   zoomHintText: {
     fontSize: 10,
@@ -1418,22 +1620,63 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.slate900,
     flex: 1,
+    marginRight: 10,
   },
   modalCloseBtn: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: colors.slate100,
-  },
-  modalCloseText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: colors.slate600,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalImageContainer: {
     height: 340,
     backgroundColor: colors.slate50,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
+  },
+  modalNavBtn: {
+    position: 'absolute',
+    top: '50%',
+    marginTop: -20,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.1)',
+    zIndex: 10,
+  },
+  modalNavBtnLeft: {
+    left: 10,
+  },
+  modalNavBtnRight: {
+    right: 10,
+  },
+  modalIndexPill: {
+    position: 'absolute',
+    bottom: 12,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  modalIndexPillText: {
+    color: colors.white,
+    fontSize: 11,
+    fontWeight: '700',
   },
   modalImage: {
     width: '95%',

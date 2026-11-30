@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../types/navigation';
 import { HomeScreen } from '../screens/home/HomeScreen';
@@ -10,27 +10,60 @@ import { AccountScreen } from '../screens/account/AccountScreen';
 import { useCart } from '../context/CartContext';
 import { colors } from '../theme/colors';
 import { Icon } from '../components/common/Icon';
+import { CommonHeader } from '../components/common/CommonHeader';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
+
+const TAB_HEADER_CONFIG: Record<
+  string,
+  { title: string; subtitle: string; showCart: boolean }
+> = {
+  HomeTab: {
+    title: 'NECESSITY INDIA',
+    subtitle: 'Wholesale B2B Marketplace',
+    showCart: true,
+  },
+  CatalogueTab: {
+    title: 'WHOLESALE CATALOGUE',
+    subtitle: 'Commercial B2B Inventory',
+    showCart: true,
+  },
+  CartTab: {
+    title: 'WHOLESALE CART',
+    subtitle: 'Commercial Order Review',
+    showCart: false,
+  },
+  OrdersTab: {
+    title: 'WHOLESALE ORDERS',
+    subtitle: 'Commercial Order History',
+    showCart: true,
+  },
+  AccountTab: {
+    title: 'CUSTOMER ACCOUNT',
+    subtitle: 'Verified Wholesale Profile',
+    showCart: false,
+  },
+};
 
 export const MainTabNavigator: React.FC = () => {
   const { itemCount } = useCart();
 
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerStyle: {
-          backgroundColor: colors.white,
-          elevation: 0,
-          shadowOpacity: 0,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
-        },
-        headerTitleStyle: {
-          fontSize: 16,
-          fontWeight: '700',
-          color: colors.textPrimary,
-          letterSpacing: -0.2,
+      screenOptions={({ route }) => ({
+        header: () => {
+          const config = TAB_HEADER_CONFIG[route.name] || {
+            title: 'NECESSITY INDIA',
+            subtitle: 'Wholesale B2B Marketplace',
+            showCart: true,
+          };
+          return (
+            <CommonHeader
+              title={config.title}
+              subtitle={config.subtitle}
+              showCart={config.showCart}
+            />
+          );
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
@@ -52,7 +85,7 @@ export const MainTabNavigator: React.FC = () => {
           fontWeight: '600',
           marginTop: 2,
         },
-      }}
+      })}
     >
       <Tab.Screen
         name="HomeTab"
@@ -69,7 +102,6 @@ export const MainTabNavigator: React.FC = () => {
         name="CatalogueTab"
         component={CatalogueScreen}
         options={{
-          title: 'Wholesale Catalogue',
           tabBarLabel: 'Catalogue',
           tabBarIcon: ({ color }) => (
             <Icon name="catalogue" size={20} color={color} strokeWidth={2} />
@@ -80,7 +112,6 @@ export const MainTabNavigator: React.FC = () => {
         name="CartTab"
         component={CartScreen}
         options={{
-          title: 'Wholesale Cart',
           tabBarLabel: 'Cart',
           tabBarBadge: itemCount > 0 ? itemCount : undefined,
           tabBarBadgeStyle: {
@@ -102,7 +133,6 @@ export const MainTabNavigator: React.FC = () => {
         name="OrdersTab"
         component={OrdersListScreen}
         options={{
-          title: 'Wholesale Orders',
           tabBarLabel: 'Orders',
           tabBarIcon: ({ color }) => (
             <Icon name="orders" size={20} color={color} strokeWidth={2} />
@@ -113,7 +143,6 @@ export const MainTabNavigator: React.FC = () => {
         name="AccountTab"
         component={AccountScreen}
         options={{
-          title: 'Customer Account',
           tabBarLabel: 'Account',
           tabBarIcon: ({ color }) => (
             <Icon name="account" size={20} color={color} strokeWidth={2} />

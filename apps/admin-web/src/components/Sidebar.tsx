@@ -101,7 +101,7 @@ export const Sidebar: React.FC = () => {
         <div className="flex flex-col h-full bg-white">
           {/* Top Section: Brand Logo (Only Logo, No Text) & Mobile Close Button */}
           <div className="flex-shrink-0 mb-2 border-b border-[#F0E0D5]">
-            <div className='flex justify-between items-start'>
+            <div className='flex justify-center'>
               <Link to={isAdmin ? '/admin' : '/retailer'} onClick={handleNavClick} className="block py-0.5">
                 <img
                   src="/logo-transparent.png"

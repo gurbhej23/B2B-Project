@@ -21,8 +21,8 @@ export const AccountDisabledScreen: React.FC = () => {
 
         <View style={styles.supportBox}>
           <Text style={styles.supportTitle}>Need Assistance?</Text>
-          <Text style={[styles.supportText, { marginBottom: 0 }]}>
-            If you believe this is in error or wish to reactivate your trade account, please reach out to platform administration.
+          <Text style={styles.supportText}>
+            If you believe this is in error or wish to reactivate your trade account, please contact our commercial accounts team:
           </Text>
         </View>
 

@@ -181,7 +181,7 @@ export const OrdersListScreen: React.FC = () => {
             {isStaff ? 'Orders & Shipments' : 'My Orders'}
           </h1>
 
-          <p className="text-xs text-[#737373] mt-0.5">
+          <p className="text-sm text-[#737373] mt-0.5">
             {isStaff
               ? 'Review dealer orders, track shipments, and manage fulfillment.'
               : 'Track current order fulfillment, shipment statuses, and historical invoices.'}

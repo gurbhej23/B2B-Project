@@ -1,4 +1,4 @@
- import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -153,7 +153,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
         {/* Brand Logo Card */}
         <View style={styles.logoSection}>
           <Image
-            source={require('../../assets/img.jpeg')}
+            source={require('../../assets/img.png')}
             style={styles.logo}
             resizeMode="contain"
           />
@@ -389,18 +389,17 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     paddingHorizontal: 24,
-    paddingTop: 36,
-    paddingBottom: 36,
+    paddingTop: 16,
+    paddingBottom: 26,
     justifyContent: 'center',
   },
   logoSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
   },
   logo: {
     width: 250,
-    height: 80,
+    height: 140,
     maxWidth: '85%',
   },
   headerTextSection: {

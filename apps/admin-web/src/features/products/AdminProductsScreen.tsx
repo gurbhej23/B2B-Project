@@ -282,7 +282,7 @@ export const AdminProductsScreen: React.FC = () => {
             <Package className="h-6 w-6 text-[#F47732]" />
             Products & Stock Catalogue
           </h1>
-          <p className="text-sm text-[#292929]">
+          <p className="text-sm text-[#737373] mt-0.5">
             Manage products, monitor stock levels, and keep your product catalogue organized in one place.</p>
         </div>
 
