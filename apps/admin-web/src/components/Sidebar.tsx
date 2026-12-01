@@ -100,19 +100,19 @@ export const Sidebar: React.FC = () => {
       >
         <div className="flex flex-col h-full min-h-0 bg-white">
           {/* Top Section: Brand Logo & Mobile Close Button */}
-          <div className="flex-shrink-0 px-1 py-2.5 mb-2 border-b border-[#F0E0D5] flex items-center justify-between gap-2">
+          <div className="flex-shrink-0 px-1 py-2.5 mb-2 border-b border-[#F0E0D5] flex items-start justify-between lg:justify-center gap-2">
             <Link to={isAdmin ? '/admin' : '/retailer'} onClick={handleNavClick} className="flex items-center min-w-0">
               <img
                 src="/logo-transparent.png"
                 alt="Necessity India"
-                className="h-10 lg:h-11 w-auto object-contain drop-shadow-xs"
+                className="h-50 w-auto object-contain drop-shadow-xs"
               />
             </Link>
             <button
               type="button"
               onClick={closeMobileOnly}
               aria-label="Close sidebar"
-              className="lg:hidden p-2 rounded-xl text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] border border-[#F0E0D5]/70 focus:outline-none focus:ring-2 focus:ring-[#F47732] transition-colors flex-shrink-0"
+              className="lg:hidden p-2 text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] focus:outline-none focus:ring-2 focus:ring-[#F47732] transition-colors flex-shrink-0"
             >
               <X className="h-5 w-5" />
             </button>
