@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 import { Modal } from '../../components/Modal';
 import { CustomSelect, DatePicker, toast } from '../../components/ui';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import {
   FileText,
   Search,
@@ -370,10 +371,15 @@ export const InvoicesZohoScreen: React.FC = () => {
 
   const isZohoActive = Boolean(zohoStatus?.isConfigured);
 
+  useNavbarRefresh(() => {
+    if (activeTab === 'invoices') fetchInvoices();
+    else fetchZohoStatus();
+  }, isLoading);
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
+      {/* Top Header (Desktop only) */}
+      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
         <div className="hidden lg:flex items-center space-x-3">
           <div className="p-2.5 bg-[#FFF1E8] border border-[#F0E0D5] rounded-xl text-[#F47732] shadow-xs">
             <Receipt className="h-6 w-6" />

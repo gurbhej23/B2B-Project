@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import { Modal } from '../../components/Modal';
 import { CustomSelect, toast } from '../../components/ui';
 import {
@@ -861,10 +862,12 @@ export const CustomerManagementScreen: React.FC = () => {
     }
   };
 
+  useNavbarRefresh(() => fetchCustomers(debouncedSearch, statusFilter, page), isLoading);
+
   return (
     <div className="space-y-6">
       {/* Page Title (Desktop only, mobile shows in Navbar) */}
-      <div className="lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
+      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
         <div>
           <h1 className="text-xl font-bold text-[#292929] tracking-tight flex items-center gap-2">
             <Users className="h-6 w-6 text-[#F47732]" />
@@ -887,7 +890,7 @@ export const CustomerManagementScreen: React.FC = () => {
       </div>
 
       {/* Search Bar, Filter & Refresh */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full ">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full !m-0 lg:pt-4">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#737373]" />
           <input
@@ -933,17 +936,6 @@ export const CustomerManagementScreen: React.FC = () => {
               title="Filter customers by user account status"
             />
           </div>
-
-          {/* Refresh Button (Mobile) */}
-          <button
-            type="button"
-            onClick={() => fetchCustomers(debouncedSearch, statusFilter, page)}
-            disabled={isLoading}
-            className="lg:hidden inline-flex items-center justify-center p-2 text-xs font-semibold text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] hover:border-[#F47732] rounded-lg shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-[#F47732] disabled:opacity-50 flex-shrink-0"
-            title="Refresh customer list"
-          >
-            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin text-[#F47732]' : 'text-[#737373]'}`} />
-          </button>
         </div>
       </div>
 

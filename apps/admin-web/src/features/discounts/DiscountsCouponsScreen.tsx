@@ -574,7 +574,7 @@ export const DiscountsCouponsScreen: React.FC = () => {
         </div>
 
         {/* 4 Metric KPI Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 ">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 !m-0 lg:pt-4">
           {/* Card 1: Active Discounts */}
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center space-x-4">
             <div className="w-12 h-12 rounded-xl bg-[#FFF8F3] border border-[#F0E0D5] flex items-center justify-center text-[#F47732] shrink-0">
@@ -749,16 +749,16 @@ export const DiscountsCouponsScreen: React.FC = () => {
               <>
                 {/* Desktop Product Discounts Table */}
                 <div className="hidden lg:block overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-center text-xs">
                     <thead className="bg-[#FFF8F3] text-slate-700 font-bold tracking-wider uppercase border-b border-[#F0E0D5]">
                       <tr>
-                        <th className="py-3 px-4 text-left">NAME</th>
-                        <th className="py-3 px-4 text-left">VALUE</th>
-                        <th className="py-3 px-4 text-left">APPLIES TO</th>
-                        <th className="py-3 px-4 text-left">VALIDITY</th>
-                        <th className="py-3 px-4 text-left">USAGE</th>
+                        <th className="py-3 px-4 text-center">NAME</th>
+                        <th className="py-3 px-4 text-center">VALUE</th>
+                        <th className="py-3 px-4 text-center">APPLIES TO</th>
+                        <th className="py-3 px-4 text-center">VALIDITY</th>
+                        <th className="py-3 px-4 text-center">USAGE</th>
                         <th className="py-3 px-4 text-center">STATUS</th>
-                        <th className="py-3 px-4 text-right">ACTIVE</th>
+                        <th className="py-3 px-4 text-center"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F0E0D5]">
@@ -807,37 +807,24 @@ export const DiscountsCouponsScreen: React.FC = () => {
                               {d.minQuantity || 1} units min
                             </td>
                             <td className="py-3 px-4 text-center">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusInfo.color}`}>
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={d.isActive}
+                                onClick={() => handleToggleProductDiscount(d)}
+                                className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${d.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                                  }`}
+                                title={d.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
+                              >
                                 <span
-                                  className={`w-1.5 h-1.5 rounded-full mr-1.5 ${statusInfo.label === 'Active'
-                                    ? 'bg-emerald-500'
-                                    : statusInfo.label === 'Scheduled'
-                                      ? 'bg-blue-500'
-                                      : statusInfo.label === 'Draft'
-                                        ? 'bg-amber-500'
-                                        : 'bg-slate-400'
+                                  aria-hidden="true"
+                                  className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${d.isActive ? 'translate-x-5' : 'translate-x-0'
                                     }`}
                                 />
-                                {statusInfo.label}
-                              </span>
+                              </button>
                             </td>
-                            <td className="py-3 px-4 text-right">
-                              <div className="inline-flex items-center space-x-2">
-                                <button
-                                  type="button"
-                                  role="switch"
-                                  aria-checked={d.isActive}
-                                  onClick={() => handleToggleProductDiscount(d)}
-                                  className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${d.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                                    }`}
-                                  title={d.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${d.isActive ? 'translate-x-5' : 'translate-x-0'
-                                      }`}
-                                  />
-                                </button>
+                            <td className="py-3 px-4 text-center">
+                              <div className="inline-flex items-center justify-center space-x-2">
                                 <button
                                   onClick={() => openProductDiscountModal(d)}
                                   title="Edit"
@@ -883,12 +870,12 @@ export const DiscountsCouponsScreen: React.FC = () => {
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${statusInfo.color}`}>
                             <span
                               className={`w-1.5 h-1.5 rounded-full mr-1.5 ${statusInfo.label === 'Active'
-                                  ? 'bg-emerald-500'
-                                  : statusInfo.label === 'Scheduled'
-                                    ? 'bg-blue-500'
-                                    : statusInfo.label === 'Draft'
-                                      ? 'bg-amber-500'
-                                      : 'bg-slate-400'
+                                ? 'bg-emerald-500'
+                                : statusInfo.label === 'Scheduled'
+                                  ? 'bg-blue-500'
+                                  : statusInfo.label === 'Draft'
+                                    ? 'bg-amber-500'
+                                    : 'bg-slate-400'
                                 }`}
                             />
                             {statusInfo.label}
@@ -1101,292 +1088,292 @@ export const DiscountsCouponsScreen: React.FC = () => {
             style={{ backgroundColor: '#FFFFFF' }}
           >
             <div className="modal-scroll overflow-y-auto p-6 sm:p-7 flex-1">
-            {/* Header */}
-            <div className="flex items-start justify-between pb-4 border-b border-[#F0E0D5] mb-5">
-              <div>
-                <h2 className="text-xl font-bold text-[#292929] tracking-tight">
-                  {editingDiscount ? 'Edit Discount' : 'Create Discount'}
-                </h2>
-                <p className="text-xs text-[#737373] mt-0.5">
-                  Set up B2B discount schemes and order incentives
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsDiscountModalOpen(false)}
-                className="p-1.5 text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] rounded-xl transition-colors border border-transparent hover:border-[#F0E0D5]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {formError && (
-              <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center space-x-2.5">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
-                <span className="font-medium">{formError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveProductDiscount} className="space-y-4">
-              {/* Discount Name */}
-              <div>
-                <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                  <span>Discount Name</span> <span className="text-[#F47732]">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Summer Sale"
-                  value={pDiscountName}
-                  onChange={(e) => setPDiscountName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                />
-              </div>
-
-              {/* Discount Type & Discount Value */}
-              <div className="grid grid-cols-2 gap-3.5">
+              {/* Header */}
+              <div className="flex items-start justify-between pb-4 border-b border-[#F0E0D5] mb-5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    <span>Discount Type</span> <span className="text-[#F47732]">*</span>
-                  </label>
-                  <select
-                    value={pDiscountType}
-                    onChange={(e) => setPDiscountType(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#F0E0D5] hover:border-[#F47732] rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs"
-                  >
-                    <option value={DiscountType.PERCENTAGE}>Percentage (%)</option>
-                    <option value={DiscountType.FIXED_AMOUNT}>Fixed Amount (₹)</option>
-                  </select>
+                  <h2 className="text-xl font-bold text-[#292929] tracking-tight">
+                    {editingDiscount ? 'Edit Discount' : 'Create Discount'}
+                  </h2>
+                  <p className="text-xs text-[#737373] mt-0.5">
+                    Set up B2B discount schemes and order incentives
+                  </p>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    <span>Discount Value {pDiscountType === DiscountType.PERCENTAGE ? '(%)' : '(₹)'}</span>{' '}
-                    <span className="text-[#F47732]">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    max={pDiscountType === DiscountType.PERCENTAGE ? 100 : undefined}
-                    placeholder="10"
-                    value={pDiscountValue}
-                    onChange={(e) =>
-                      setPDiscountValue(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Applies To */}
-              <div>
-                <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                  Applies To
-                </label>
-                <select
-                  value={pDiscountScope}
-                  onChange={(e) => setPDiscountScope(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#F0E0D5] hover:border-[#F47732] rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs"
-                >
-                  <option value={DiscountScope.ALL_PRODUCTS}>All Products</option>
-                  <option value={DiscountScope.CATEGORIES}>Specific Categories</option>
-                  <option value={DiscountScope.PRODUCTS}>Specific Products</option>
-                </select>
-              </div>
-
-              {/* Specific Categories Picker */}
-              {pDiscountScope === DiscountScope.CATEGORIES && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1">
-                    Select Categories
-                  </label>
-                  <div className="max-h-36 overflow-y-auto border border-[#F0E0D5] rounded-xl p-2.5 space-y-1.5 bg-[#FFF8F3]/40">
-                    {categories.length === 0 ? (
-                      <div className="text-xs text-[#737373] p-1">No categories found</div>
-                    ) : (
-                      categories.map((cat) => {
-                        const isSelected = pSelectedCategoryIds.includes(cat.id);
-                        return (
-                          <label
-                            key={cat.id}
-                            className="flex items-center space-x-2 text-xs text-[#292929] cursor-pointer hover:bg-white p-1.5 rounded-lg transition-colors"
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={(e) => {
-                                if (e.target.checked) setPSelectedCategoryIds([...pSelectedCategoryIds, cat.id]);
-                                else setPSelectedCategoryIds(pSelectedCategoryIds.filter((id) => id !== cat.id));
-                              }}
-                              className="rounded text-[#F47732] focus:ring-[#F47732] accent-[#F47732]"
-                            />
-                            <span className="font-medium">{cat.name}</span>
-                          </label>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Specific Products Picker */}
-              {pDiscountScope === DiscountScope.PRODUCTS && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1">
-                    Select Products
-                  </label>
-                  <div className="max-h-36 overflow-y-auto border border-[#F0E0D5] rounded-xl p-2.5 space-y-1.5 bg-[#FFF8F3]/40">
-                    {productsList.length === 0 ? (
-                      <div className="text-xs text-[#737373] p-1">No products found</div>
-                    ) : (
-                      productsList.map((prod) => {
-                        const isSelected = pSelectedProductIds.includes(prod.id);
-                        return (
-                          <label
-                            key={prod.id}
-                            className="flex items-center space-x-2 text-xs text-[#292929] cursor-pointer hover:bg-white p-1.5 rounded-lg transition-colors"
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={(e) => {
-                                if (e.target.checked) setPSelectedProductIds([...pSelectedProductIds, prod.id]);
-                                else setPSelectedProductIds(pSelectedProductIds.filter((id) => id !== prod.id));
-                              }}
-                              className="rounded text-[#F47732] focus:ring-[#F47732] accent-[#F47732]"
-                            />
-                            <span className="font-medium">{prod.name} ({prod.sku})</span>
-                          </label>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Min Order Value & Max Discount */}
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    Min Order Value (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    value={pMinOrderINR}
-                    onChange={(e) =>
-                      setPMinOrderINR(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    Max Discount (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="No limit"
-                    value={pMaxDiscountINR}
-                    onChange={(e) =>
-                      setPMaxDiscountINR(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Start Date & End Date */}
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    <span>Start Date</span> <span className="text-[#F47732]">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={pStartDate}
-                    onChange={(e) => setPStartDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    End Date
-                  </label>
-                  <input
-                    type="date"
-                    value={pEndDate}
-                    onChange={(e) => setPEndDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Total Usage Limit */}
-              <div>
-                <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                  Total Usage Limit
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="Unlimited"
-                  value={pTotalLimit}
-                  onChange={(e) =>
-                    setPTotalLimit(e.target.value === '' ? '' : Number(e.target.value))
-                  }
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                />
-              </div>
-
-              {/* Enable Discount Toggle Box */}
-              <div className="flex items-center justify-between p-3.5 bg-[#FFF8F3] border border-[#F0E0D5] rounded-xl">
-                <div>
-                  <div className="text-sm font-bold text-[#292929]">Enable Discount</div>
-                  <div className="text-xs text-[#737373] mt-0.5">
-                    Discount will be visible to customers if enabled
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={pIsActive}
-                  onClick={() => setPIsActive(!pIsActive)}
-                  className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${pIsActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                    }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${pIsActive ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                  />
-                </button>
-              </div>
-
-              {/* Footer Actions */}
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-[#F0E0D5] mt-6">
                 <button
                   type="button"
                   onClick={() => setIsDiscountModalOpen(false)}
-                  className="px-5 py-2.5 border border-[#E2E8F0] text-[#737373] hover:text-[#292929] hover:bg-slate-50 rounded-xl text-sm font-semibold transition-all"
+                  className="p-1.5 text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] rounded-xl transition-colors border border-transparent hover:border-[#F0E0D5]"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-6 py-2.5 bg-[#F47732] text-white hover:bg-[#E95B2A] rounded-xl text-sm font-semibold transition-all shadow-xs hover:shadow-md hover:shadow-[#F47732]/25 disabled:opacity-50"
-                >
-                  {isSubmitting ? 'Saving...' : editingDiscount ? 'Update Discount' : 'Create Discount'}
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-            </form>
+
+              {formError && (
+                <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center space-x-2.5">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                  <span className="font-medium">{formError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveProductDiscount} className="space-y-4">
+                {/* Discount Name */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                    <span>Discount Name</span> <span className="text-[#F47732]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Summer Sale"
+                    value={pDiscountName}
+                    onChange={(e) => setPDiscountName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                  />
+                </div>
+
+                {/* Discount Type & Discount Value */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      <span>Discount Type</span> <span className="text-[#F47732]">*</span>
+                    </label>
+                    <select
+                      value={pDiscountType}
+                      onChange={(e) => setPDiscountType(e.target.value as any)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#F0E0D5] hover:border-[#F47732] rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs"
+                    >
+                      <option value={DiscountType.PERCENTAGE}>Percentage (%)</option>
+                      <option value={DiscountType.FIXED_AMOUNT}>Fixed Amount (₹)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      <span>Discount Value {pDiscountType === DiscountType.PERCENTAGE ? '(%)' : '(₹)'}</span>{' '}
+                      <span className="text-[#F47732]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      max={pDiscountType === DiscountType.PERCENTAGE ? 100 : undefined}
+                      placeholder="10"
+                      value={pDiscountValue}
+                      onChange={(e) =>
+                        setPDiscountValue(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Applies To */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                    Applies To
+                  </label>
+                  <select
+                    value={pDiscountScope}
+                    onChange={(e) => setPDiscountScope(e.target.value as any)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#F0E0D5] hover:border-[#F47732] rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs"
+                  >
+                    <option value={DiscountScope.ALL_PRODUCTS}>All Products</option>
+                    <option value={DiscountScope.CATEGORIES}>Specific Categories</option>
+                    <option value={DiscountScope.PRODUCTS}>Specific Products</option>
+                  </select>
+                </div>
+
+                {/* Specific Categories Picker */}
+                {pDiscountScope === DiscountScope.CATEGORIES && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1">
+                      Select Categories
+                    </label>
+                    <div className="max-h-36 overflow-y-auto border border-[#F0E0D5] rounded-xl p-2.5 space-y-1.5 bg-[#FFF8F3]/40">
+                      {categories.length === 0 ? (
+                        <div className="text-xs text-[#737373] p-1">No categories found</div>
+                      ) : (
+                        categories.map((cat) => {
+                          const isSelected = pSelectedCategoryIds.includes(cat.id);
+                          return (
+                            <label
+                              key={cat.id}
+                              className="flex items-center space-x-2 text-xs text-[#292929] cursor-pointer hover:bg-white p-1.5 rounded-lg transition-colors"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  if (e.target.checked) setPSelectedCategoryIds([...pSelectedCategoryIds, cat.id]);
+                                  else setPSelectedCategoryIds(pSelectedCategoryIds.filter((id) => id !== cat.id));
+                                }}
+                                className="rounded text-[#F47732] focus:ring-[#F47732] accent-[#F47732]"
+                              />
+                              <span className="font-medium">{cat.name}</span>
+                            </label>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Specific Products Picker */}
+                {pDiscountScope === DiscountScope.PRODUCTS && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1">
+                      Select Products
+                    </label>
+                    <div className="max-h-36 overflow-y-auto border border-[#F0E0D5] rounded-xl p-2.5 space-y-1.5 bg-[#FFF8F3]/40">
+                      {productsList.length === 0 ? (
+                        <div className="text-xs text-[#737373] p-1">No products found</div>
+                      ) : (
+                        productsList.map((prod) => {
+                          const isSelected = pSelectedProductIds.includes(prod.id);
+                          return (
+                            <label
+                              key={prod.id}
+                              className="flex items-center space-x-2 text-xs text-[#292929] cursor-pointer hover:bg-white p-1.5 rounded-lg transition-colors"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  if (e.target.checked) setPSelectedProductIds([...pSelectedProductIds, prod.id]);
+                                  else setPSelectedProductIds(pSelectedProductIds.filter((id) => id !== prod.id));
+                                }}
+                                className="rounded text-[#F47732] focus:ring-[#F47732] accent-[#F47732]"
+                              />
+                              <span className="font-medium">{prod.name} ({prod.sku})</span>
+                            </label>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Min Order Value & Max Discount */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      Min Order Value (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value={pMinOrderINR}
+                      onChange={(e) =>
+                        setPMinOrderINR(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      Max Discount (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="No limit"
+                      value={pMaxDiscountINR}
+                      onChange={(e) =>
+                        setPMaxDiscountINR(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Start Date & End Date */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      <span>Start Date</span> <span className="text-[#F47732]">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={pStartDate}
+                      onChange={(e) => setPStartDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      value={pEndDate}
+                      onChange={(e) => setPEndDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Total Usage Limit */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                    Total Usage Limit
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    placeholder="Unlimited"
+                    value={pTotalLimit}
+                    onChange={(e) =>
+                      setPTotalLimit(e.target.value === '' ? '' : Number(e.target.value))
+                    }
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                  />
+                </div>
+
+                {/* Enable Discount Toggle Box */}
+                <div className="flex items-center justify-between p-3.5 bg-[#FFF8F3] border border-[#F0E0D5] rounded-xl">
+                  <div>
+                    <div className="text-sm font-bold text-[#292929]">Enable Discount</div>
+                    <div className="text-xs text-[#737373] mt-0.5">
+                      Discount will be visible to customers if enabled
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={pIsActive}
+                    onClick={() => setPIsActive(!pIsActive)}
+                    className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${pIsActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                      }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${pIsActive ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Footer Actions */}
+                <div className="flex items-center justify-end space-x-3 pt-4 border-t border-[#F0E0D5] mt-6">
+                  <button
+                    type="button"
+                    onClick={() => setIsDiscountModalOpen(false)}
+                    className="px-5 py-2.5 border border-[#E2E8F0] text-[#737373] hover:text-[#292929] hover:bg-slate-50 rounded-xl text-sm font-semibold transition-all"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="px-6 py-2.5 bg-[#F47732] text-white hover:bg-[#E95B2A] rounded-xl text-sm font-semibold transition-all shadow-xs hover:shadow-md hover:shadow-[#F47732]/25 disabled:opacity-50"
+                  >
+                    {isSubmitting ? 'Saving...' : editingDiscount ? 'Update Discount' : 'Create Discount'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>
@@ -1400,238 +1387,238 @@ export const DiscountsCouponsScreen: React.FC = () => {
             style={{ backgroundColor: '#FFFFFF' }}
           >
             <div className="modal-scroll overflow-y-auto p-6 sm:p-7 flex-1">
-            {/* Header */}
-            <div className="flex items-start justify-between pb-4 border-b border-[#F0E0D5] mb-5">
-              <div>
-                <h2 className="text-xl font-bold text-[#292929] tracking-tight">
-                  {editingCoupon ? 'Edit Coupon' : 'Create Coupon'}
-                </h2>
-                <p className="text-xs text-[#737373] mt-0.5">
-                  Set up shareable promo codes for orders and campaigns
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsCouponModalOpen(false)}
-                className="p-1.5 text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] rounded-xl transition-colors border border-transparent hover:border-[#F0E0D5]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {formError && (
-              <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center space-x-2.5">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
-                <span className="font-medium">{formError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveCoupon} className="space-y-4">
-              {/* Coupon Code */}
-              <div>
-                <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                  <span>Coupon Code</span> <span className="text-[#F47732]">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. SUMMER20"
-                  value={cCode}
-                  onChange={(e) => setCCode(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                />
-              </div>
-
-              {/* Description */}
-              <div>
-                <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                  Description
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. 20% off on bulk seasonal orders"
-                  value={cDescription}
-                  onChange={(e) => setCDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                />
-              </div>
-
-              {/* Discount Type & Discount Value */}
-              <div className="grid grid-cols-2 gap-3.5">
+              {/* Header */}
+              <div className="flex items-start justify-between pb-4 border-b border-[#F0E0D5] mb-5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    <span>Discount Type</span> <span className="text-[#F47732]">*</span>
-                  </label>
-                  <select
-                    value={cDiscountType}
-                    onChange={(e) => setCDiscountType(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#F0E0D5] hover:border-[#F47732] rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs"
-                  >
-                    <option value={DiscountType.PERCENTAGE}>Percentage (%)</option>
-                    <option value={DiscountType.FIXED_AMOUNT}>Fixed Amount (₹)</option>
-                  </select>
+                  <h2 className="text-xl font-bold text-[#292929] tracking-tight">
+                    {editingCoupon ? 'Edit Coupon' : 'Create Coupon'}
+                  </h2>
+                  <p className="text-xs text-[#737373] mt-0.5">
+                    Set up shareable promo codes for orders and campaigns
+                  </p>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    <span>Discount Value {cDiscountType === DiscountType.PERCENTAGE ? '(%)' : '(₹)'}</span>{' '}
-                    <span className="text-[#F47732]">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    max={cDiscountType === DiscountType.PERCENTAGE ? 100 : undefined}
-                    placeholder="10"
-                    value={cDiscountValue}
-                    onChange={(e) =>
-                      setCDiscountValue(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Min Order Value & Max Discount */}
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    Min Order Value (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    value={cMinOrderINR}
-                    onChange={(e) =>
-                      setCMinOrderINR(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    Max Discount (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="No limit"
-                    value={cMaxDiscountINR}
-                    onChange={(e) =>
-                      setCMaxDiscountINR(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Start Date & End Date */}
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    <span>Start Date</span> <span className="text-[#F47732]">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={cStartDate}
-                    onChange={(e) => setCStartDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    End Date
-                  </label>
-                  <input
-                    type="date"
-                    value={cEndDate}
-                    onChange={(e) => setCEndDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Usage Limits */}
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    Total Usage Limit
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="Unlimited"
-                    value={cTotalLimit}
-                    onChange={(e) =>
-                      setCTotalLimit(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
-                    Per Customer Limit
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="1"
-                    value={cPerCustomerLimit}
-                    onChange={(e) =>
-                      setCPerCustomerLimit(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Enable Coupon Toggle Box */}
-              <div className="flex items-center justify-between p-3.5 bg-[#FFF8F3] border border-[#F0E0D5] rounded-xl">
-                <div>
-                  <div className="text-sm font-bold text-[#292929]">Enable Coupon</div>
-                  <div className="text-xs text-[#737373] mt-0.5">
-                    Coupon will be active for checkout if enabled
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={cIsActive}
-                  onClick={() => setCIsActive(!cIsActive)}
-                  className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${cIsActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                    }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${cIsActive ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                  />
-                </button>
-              </div>
-
-              {/* Footer Actions */}
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-[#F0E0D5] mt-6">
                 <button
                   type="button"
                   onClick={() => setIsCouponModalOpen(false)}
-                  className="px-5 py-2.5 border border-[#E2E8F0] text-[#737373] hover:text-[#292929] hover:bg-slate-50 rounded-xl text-sm font-semibold transition-all"
+                  className="p-1.5 text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] rounded-xl transition-colors border border-transparent hover:border-[#F0E0D5]"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-6 py-2.5 bg-[#F47732] text-white hover:bg-[#E95B2A] rounded-xl text-sm font-semibold transition-all shadow-xs hover:shadow-md hover:shadow-[#F47732]/25 disabled:opacity-50"
-                >
-                  {isSubmitting ? 'Saving...' : editingCoupon ? 'Update Coupon' : 'Create Coupon'}
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-            </form>
+
+              {formError && (
+                <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center space-x-2.5">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                  <span className="font-medium">{formError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveCoupon} className="space-y-4">
+                {/* Coupon Code */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                    <span>Coupon Code</span> <span className="text-[#F47732]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. SUMMER20"
+                    value={cCode}
+                    onChange={(e) => setCCode(e.target.value.toUpperCase())}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                  />
+                </div>
+
+                {/* Description */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                    Description
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 20% off on bulk seasonal orders"
+                    value={cDescription}
+                    onChange={(e) => setCDescription(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                  />
+                </div>
+
+                {/* Discount Type & Discount Value */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      <span>Discount Type</span> <span className="text-[#F47732]">*</span>
+                    </label>
+                    <select
+                      value={cDiscountType}
+                      onChange={(e) => setCDiscountType(e.target.value as any)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#F0E0D5] hover:border-[#F47732] rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs"
+                    >
+                      <option value={DiscountType.PERCENTAGE}>Percentage (%)</option>
+                      <option value={DiscountType.FIXED_AMOUNT}>Fixed Amount (₹)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      <span>Discount Value {cDiscountType === DiscountType.PERCENTAGE ? '(%)' : '(₹)'}</span>{' '}
+                      <span className="text-[#F47732]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      max={cDiscountType === DiscountType.PERCENTAGE ? 100 : undefined}
+                      placeholder="10"
+                      value={cDiscountValue}
+                      onChange={(e) =>
+                        setCDiscountValue(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Min Order Value & Max Discount */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      Min Order Value (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value={cMinOrderINR}
+                      onChange={(e) =>
+                        setCMinOrderINR(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      Max Discount (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="No limit"
+                      value={cMaxDiscountINR}
+                      onChange={(e) =>
+                        setCMaxDiscountINR(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Start Date & End Date */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      <span>Start Date</span> <span className="text-[#F47732]">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={cStartDate}
+                      onChange={(e) => setCStartDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      value={cEndDate}
+                      onChange={(e) => setCEndDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] transition-all cursor-pointer shadow-2xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Usage Limits */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      Total Usage Limit
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="Unlimited"
+                      value={cTotalLimit}
+                      onChange={(e) =>
+                        setCTotalLimit(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292929] mb-1.5">
+                      Per Customer Limit
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="1"
+                      value={cPerCustomerLimit}
+                      onChange={(e) =>
+                        setCPerCustomerLimit(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E8F0] hover:border-[#F47732]/60 focus:border-[#F47732] focus:ring-2 focus:ring-[#F47732]/20 rounded-xl text-[#292929] placeholder-[#9CA3AF] transition-all shadow-2xs outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Enable Coupon Toggle Box */}
+                <div className="flex items-center justify-between p-3.5 bg-[#FFF8F3] border border-[#F0E0D5] rounded-xl">
+                  <div>
+                    <div className="text-sm font-bold text-[#292929]">Enable Coupon</div>
+                    <div className="text-xs text-[#737373] mt-0.5">
+                      Coupon will be active for checkout if enabled
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={cIsActive}
+                    onClick={() => setCIsActive(!cIsActive)}
+                    className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${cIsActive ? 'bg-[#F47732]' : 'bg-slate-300'
+                      }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${cIsActive ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Footer Actions */}
+                <div className="flex items-center justify-end space-x-3 pt-4 border-t border-[#F0E0D5] mt-6">
+                  <button
+                    type="button"
+                    onClick={() => setIsCouponModalOpen(false)}
+                    className="px-5 py-2.5 border border-[#E2E8F0] text-[#737373] hover:text-[#292929] hover:bg-slate-50 rounded-xl text-sm font-semibold transition-all"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="px-6 py-2.5 bg-[#F47732] text-white hover:bg-[#E95B2A] rounded-xl text-sm font-semibold transition-all shadow-xs hover:shadow-md hover:shadow-[#F47732]/25 disabled:opacity-50"
+                  >
+                    {isSubmitting ? 'Saving...' : editingCoupon ? 'Update Coupon' : 'Create Coupon'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

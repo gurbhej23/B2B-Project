@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient, getMediaUrl } from '../../lib/api';
 import { CustomSelect } from '../../components/ui';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import {
   Boxes,
   Package,
@@ -176,10 +177,12 @@ export const StockManagementScreen: React.FC = () => {
     }
   };
 
+  useNavbarRefresh(() => fetchProducts(), isLoadingProducts);
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
+      {/* Header (Desktop only) */}
+      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
         <div className="hidden lg:block">
           <h1 className="text-xl font-black text-[#292929] tracking-tight flex items-center gap-2">
             <Boxes className="h-6 w-6 text-[#F47732]" />

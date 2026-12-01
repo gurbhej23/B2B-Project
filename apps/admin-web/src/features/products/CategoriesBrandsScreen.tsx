@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../lib/api';
 import { CustomSelect } from '../../components/ui';
+import { useNavbarAction } from '../../lib/sidebar-context';
 import {
   Tag,
   Plus,
@@ -332,10 +333,16 @@ export const CategoriesBrandsScreen: React.FC = () => {
     return matchesSearch && matchesStatus;
   });
 
+  useNavbarAction(
+    activeTab === 'categories' ? 'Add Category' : 'Add Brand',
+    () => (activeTab === 'categories' ? handleOpenCategoryModal() : handleOpenBrandModal()),
+    'Add'
+  );
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
+      {/* Top Header (Desktop only) */}
+      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
         <div className="hidden lg:block">
           <h1 className="text-xl font-black text-[#292929] tracking-tight flex items-center gap-2">
             <FolderTree className="h-6 w-6 text-[#F47732]" />

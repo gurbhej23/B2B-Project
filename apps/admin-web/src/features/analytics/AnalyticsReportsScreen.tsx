@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import {
   TrendingUp,
   FileText,
@@ -93,6 +94,8 @@ export const AnalyticsReportsScreen: React.FC = () => {
     fetchAnalytics();
   }, [datePreset]);
 
+  useNavbarRefresh(() => fetchAnalytics(true), isRefreshing);
+
   const handleExportCsv = async (type: 'sales' | 'customers' | 'invoices' | 'payments') => {
     setIsExporting(type);
     try {
@@ -153,7 +156,7 @@ export const AnalyticsReportsScreen: React.FC = () => {
     <div className="space-y-6">
       {/* Top Header Card */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
+        <div className="hidden lg:block">
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
             Reports & Business Analytics
           </h1>
@@ -188,7 +191,7 @@ export const AnalyticsReportsScreen: React.FC = () => {
           <button
             onClick={() => fetchAnalytics(true)}
             disabled={isRefreshing}
-            className="inline-flex items-center px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-xs transition"
+            className="hidden lg:inline-flex items-center px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-xs transition"
           >
             <RefreshCw className={`h-3.5 w-3.5 mr-1.5 text-slate-500 ${isRefreshing ? 'animate-spin' : ''}`} />
             Refresh

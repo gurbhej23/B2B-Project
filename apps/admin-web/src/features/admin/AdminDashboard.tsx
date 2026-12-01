@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { Modal } from '../../components/Modal';
 import { OrderDetailModal } from '../orders/OrderDetailModal';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import {
   Users,
   Clock,
@@ -304,13 +305,15 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  useNavbarRefresh(() => fetchDashboardData(true), isLoading);
+
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="text-[#292929]">
+      {/* Header Banner (Desktop only) */}
+      <div className="hidden lg:block text-[#292929]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-3xl">
-            <h1 className="text-xl font-bold tracking-tight text-[#292929] flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-[#292929] flex items-center justify-center lg:justify-start gap-2">
               <UserRoundCheck className="h-6 w-6 text-[#F47732]" />
               Welcome back, Admin
             </h1>
@@ -337,7 +340,7 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* SECTION 1: Four Primary Executive KPI Boxes */}
-      <div className="space-y-3">
+      <div className="space-y-3 !m-0 lg:pt-4">
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Box 1: Total users */}
           <Link

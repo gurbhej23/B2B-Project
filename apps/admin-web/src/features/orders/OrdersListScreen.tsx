@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import { OrderDetailScreen } from './OrderDetailScreen';
 import { CustomSelect } from '../../components/ui';
 import {
@@ -171,10 +172,12 @@ export const OrdersListScreen: React.FC = () => {
     }
   };
 
+  useNavbarRefresh(() => refetch(), isFetching);
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-[#F0E0D5]">
+      {/* Header (Desktop only) */}
+      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-[#F0E0D5]">
         <div className="hidden lg:block">
           <h1 className="text-xl font-black text-[#292929] tracking-tight flex items-center gap-2">
             <ShoppingBag className="w-6 h-6 text-[#F47732]" />
@@ -194,7 +197,7 @@ export const OrdersListScreen: React.FC = () => {
             onClick={() => refetch()}
             disabled={isFetching}
             title="Refresh Orders"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#F0E0D5] text-[#292929] hover:text-[#F47732] hover:border-[#F47732] rounded-xl text-xs font-semibold shadow-sm transition-all duration-200 active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#F0E0D5] text-[#292929] hover:text-[#F47732] hover:border-[#F47732] rounded-xl text-xs font-semibold shadow-sm transition-all duration-200 active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-[#F47732] ${isFetching ? 'animate-spin' : ''}`} />
             <span>{isFetching ? 'Refreshing...' : 'Refresh'}</span>
@@ -208,7 +211,7 @@ export const OrdersListScreen: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-xl space-y-4 relative z-30">
+      <div className="bg-white rounded-xl space-y-4 relative z-30 !m-0 lg:pt-4">
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between relative z-30">
           {/* Search */}
           <div className="relative w-full">
@@ -223,63 +226,70 @@ export const OrdersListScreen: React.FC = () => {
             />
           </div>
 
-          {/* Custom Status Dropdown */}
-          <div className={`relative w-full sm:w-60 ${statusDropdownOpen ? 'z-50' : 'z-20'}`} ref={statusDropdownRef}>
-            <button
-              id="order-status-filter"
-              type="button"
-              onClick={() => setStatusDropdownOpen((open) => !open)}
-              aria-haspopup="listbox"
-              aria-expanded={statusDropdownOpen}
-              className={`flex w-full items-center justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-[13px] font-semibold transition-all duration-200 ${statusDropdownOpen
-                ? 'border-[#F47732] ring-4 ring-[#F47732]/10 shadow-sm'
-                : 'border-[#F0E0D5] shadow-sm hover:border-[#F47732]'
-                }`}
-            >
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-[#404040]">
-                  <Filter size={14} />
-                </span>
-                <span className="truncate text-[#404040]">{selectedOption.label}</span>
-              </span>
-
-              <ChevronDown
-                size={16}
-                className={`shrink-0 text-[#F47732] transition-transform duration-200 ${statusDropdownOpen ? 'rotate-180' : ''
+          {/* Custom Status Dropdown + Mobile Total Orders */}
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <div className={`relative flex-1 sm:w-60 ${statusDropdownOpen ? 'z-50' : 'z-20'}`} ref={statusDropdownRef}>
+              <button
+                id="order-status-filter"
+                type="button"
+                onClick={() => setStatusDropdownOpen((open) => !open)}
+                aria-haspopup="listbox"
+                aria-expanded={statusDropdownOpen}
+                className={`flex w-full items-center justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-[13px] font-semibold transition-all duration-200 ${statusDropdownOpen
+                  ? 'border-[#F47732] ring-4 ring-[#F47732]/10 shadow-sm'
+                  : 'border-[#F0E0D5] shadow-sm hover:border-[#F47732]'
                   }`}
-              />
-            </button>
-
-            {statusDropdownOpen && (
-              <div
-                role="listbox"
-                aria-label="Filter orders by status"
-                className="absolute left-0 right-0 top-full z-[100] mt-1.5 rounded-xl border border-[#F0E0D5] bg-white p-1.5"
               >
-                {statusOptions.map((opt) => {
-                  const isSelected = selectedStatus === opt.value;
-                  return (
-                    <button
-                      key={opt.label}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => {
-                        handleStatusChange(opt.value);
-                        setStatusDropdownOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors duration-150 ${isSelected
-                        ? 'bg-[#FFF1E7] font-semibold text-[#E96825]'
-                        : 'text-[#525252] hover:bg-[#FFF8F3] hover:text-[#E96825]'
-                        }`}
-                    >
-                      <span>{opt.label}</span>
-                      {isSelected && <Check size={14} className="shrink-0 text-[#F47732]" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center text-[#404040]">
+                    <Filter size={14} />
+                  </span>
+                  <span className="truncate text-[#404040]">{selectedOption.label}</span>
+                </span>
+
+                <ChevronDown
+                  size={16}
+                  className={`shrink-0 text-[#F47732] transition-transform duration-200 ${statusDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                />
+              </button>
+
+              {statusDropdownOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Filter orders by status"
+                  className="absolute left-0 right-0 top-full z-[100] mt-1.5 rounded-xl border border-[#F0E0D5] bg-white p-1.5"
+                >
+                  {statusOptions.map((opt) => {
+                    const isSelected = selectedStatus === opt.value;
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          handleStatusChange(opt.value);
+                          setStatusDropdownOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors duration-150 ${isSelected
+                          ? 'bg-[#FFF1E7] font-semibold text-[#E96825]'
+                          : 'text-[#525252] hover:bg-[#FFF8F3] hover:text-[#E96825]'
+                          }`}
+                      >
+                        <span>{opt.label}</span>
+                        {isSelected && <Check size={14} className="shrink-0 text-[#F47732]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <span className="lg:hidden text-xs font-semibold px-3 py-2 bg-[#FFF8F3] border border-[#F0E0D5] text-[#292929] rounded-xl shadow-sm whitespace-nowrap flex-shrink-0">
+              Total Orders:{' '}
+              <strong className="text-[#E95B2A]">{orders.length}</strong>
+            </span>
           </div>
         </div>
       </div>
@@ -517,8 +527,8 @@ export const OrdersListScreen: React.FC = () => {
                         {formatPaiseToINR(order.grandTotalPaise)}
                       </div>
                       <span className={`inline-flex px-1.5 py-0.2 rounded text-[9px] font-bold ${isPaid
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}>
                         {isPaid ? 'PAID' : 'PAYMENT PENDING'}
                       </span>

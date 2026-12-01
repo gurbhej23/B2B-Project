@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../../lib/api';
 import { Modal } from '../../components/Modal';
 import { CustomSelect } from '../../components/ui';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import {
   Tag,
   Search,
@@ -434,11 +435,13 @@ export const PricingOffersScreen: React.FC = () => {
     }
   };
 
+  useNavbarRefresh(() => fetchProducts(), false);
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
-        <div>
+        <div className="hidden lg:block">
           <div className="flex items-center space-x-2 text-xs font-semibold text-[#F47732] uppercase tracking-wider mb-1">
             <Link to="/admin/products" className="hover:underline">
               Products
@@ -458,7 +461,7 @@ export const PricingOffersScreen: React.FC = () => {
           <button
             type="button"
             onClick={fetchProducts}
-            className="p-2 text-[#737373] bg-white hover:bg-[#FFF8F3] hover:text-[#F47732] border border-[#F0E0D5] rounded-xl shadow-sm transition-all"
+            className="hidden lg:inline-flex p-2 text-[#737373] bg-white hover:bg-[#FFF8F3] hover:text-[#F47732] border border-[#F0E0D5] rounded-xl shadow-sm transition-all"
             title="Refresh Pricing"
           >
             <RefreshCw className="h-4 w-4" />

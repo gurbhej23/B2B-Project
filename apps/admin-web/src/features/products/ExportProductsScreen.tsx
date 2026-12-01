@@ -199,8 +199,8 @@ export const ExportProductsScreen: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
+      {/* Top Header (Desktop only) */}
+      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
         <div>
           <div className="flex items-center space-x-2 text-xs font-semibold text-[#F47732] uppercase tracking-wider mb-1">
             <Link to="/admin/products" className="hover:underline flex items-center gap-1">
@@ -219,7 +219,7 @@ export const ExportProductsScreen: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 !m-0 lg:pt-4">
         {/* Left Column: Filter and Target Criteria */}
         <div className="lg:col-span-2 space-y-6">
           {/* Filter Configuration Card */}

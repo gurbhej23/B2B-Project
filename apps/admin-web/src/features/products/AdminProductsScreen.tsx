@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { apiClient, getMediaUrl } from '../../lib/api';
 import { IProduct, formatPaiseToINR } from '@necessity/shared';
 import { CustomSelect, toast } from '../../components/ui';
+import { useNavbarRefresh } from '../../lib/sidebar-context';
 import {
   Search,
   Filter,
@@ -276,11 +277,13 @@ export const AdminProductsScreen: React.FC = () => {
     });
   };
 
+  useNavbarRefresh(() => refetch(), isLoading);
+
   return (
     <div className="space-y-6">
       {/* Top Header & Quick Action Buttons */}
-      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#F0E0D5]">
-        <div className="max-w-3xl">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 lg:pb-4 border-b border-[#F0E0D5]">
+        <div className="hidden lg:block max-w-3xl">
           <h1 className="text-xl font-bold tracking-tight text-[#292929] flex items-center gap-2">
             <Package className="h-6 w-6 text-[#F47732]" />
             Products Catalogue
@@ -289,36 +292,42 @@ export const AdminProductsScreen: React.FC = () => {
             Manage products, monitor stock levels, and keep your product catalogue organized in one place.</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Link
             to="/admin/products/import"
-            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-[#292929] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-all"
+            title="Import CSV"
+            aria-label="Import CSV"
+            className="inline-flex items-center justify-center gap-1.5 p-2.5 lg:px-5 lg:py-2 text-xs font-bold text-[#292929] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-all"
           >
-            <Upload className="h-3.5 w-3.5 text-[#737373]" />
-            <span>Import CSV</span>
+            <Upload className="h-4 w-4 lg:h-3.5 lg:w-3.5 text-[#737373]" />
+            <span className="">Import</span>
           </Link>
 
           <Link
             to="/admin/products/export"
-            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-[#292929] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-all"
+            title="Export"
+            aria-label="Export"
+            className="inline-flex items-center justify-center gap-1.5 p-2.5 lg:px-5 lg:py-2 text-xs font-bold text-[#292929] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] rounded-lg shadow-xs transition-all"
           >
-            <Download className="h-3.5 w-3.5 text-[#737373]" />
-            <span>Export</span>
+            <Download className="h-4 w-4 lg:h-3.5 lg:w-3.5 text-[#737373]" />
+            <span className="">Export</span>
           </Link>
 
           <Link
             to="/admin/products/new"
-            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] rounded-lg shadow-xs transition-all"
+            title="Add Products"
+            aria-label="Add Products"
+            className="inline-flex items-center justify-center gap-1.5 p-2.5 lg:px-5 lg:py-2 text-xs font-bold text-white bg-[#F47732] hover:bg-[#E95B2A] rounded-lg shadow-xs transition-all"
           >
             <Plus className="h-4 w-4" />
-            <span>Add Products</span>
+            <span className="">Add Products</span>
           </Link>
         </div>
       </div>
 
       {/* Search Bar, Filter & Refresh */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 gap-4 lg:flex lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative flex-1">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 !mt-4 lg:!mt-0 lg:pt-4">
+        <div className="relative w-full lg:flex-1">
           <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#737373]" />
           <input
             type="text"
@@ -345,10 +354,10 @@ export const AdminProductsScreen: React.FC = () => {
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 ">
+        <div className="flex items-center gap-2.5 w-full lg:w-auto">
 
           {/* Status Filter */}
-          <div className="w-36 sm:w-40">
+          <div className="w-full lg:w-44">
             <CustomSelect
               id="product-status-filter"
               value={statusFilter}
@@ -366,12 +375,12 @@ export const AdminProductsScreen: React.FC = () => {
             />
           </div>
 
-          {/* Refresh Button */}
+          {/* Refresh Button (Desktop only - mobile uses Navbar) */}
           <button
             type="button"
             onClick={() => refetch()}
             disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] hover:border-[#F47732] rounded-lg shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-[#F47732] disabled:opacity-50 flex-shrink-0"
+            className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#292929] hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] border border-[#F0E0D5] hover:border-[#F47732] rounded-lg shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-[#F47732] disabled:opacity-50 flex-shrink-0"
             title="Refresh catalogue"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin text-[#F47732]' : 'text-[#737373]'}`} />

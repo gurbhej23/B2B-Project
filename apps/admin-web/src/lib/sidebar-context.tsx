@@ -1,4 +1,15 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+
+export interface NavbarRefreshState {
+  handler: () => void;
+  isRefreshing: boolean;
+}
+
+export interface NavbarActionState {
+  label: string;
+  shortLabel?: string;
+  handler: () => void;
+}
 
 interface SidebarContextType {
   isOpen: boolean;
@@ -9,6 +20,10 @@ interface SidebarContextType {
   openSidebar: () => void;
   closeSidebar: () => void;
   closeMobileOnly: () => void;
+  navbarRefresh: NavbarRefreshState | null;
+  setNavbarRefresh: React.Dispatch<React.SetStateAction<NavbarRefreshState | null>>;
+  navbarAction: NavbarActionState | null;
+  setNavbarAction: React.Dispatch<React.SetStateAction<NavbarActionState | null>>;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
@@ -24,6 +39,8 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
 
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [navbarRefresh, setNavbarRefresh] = useState<NavbarRefreshState | null>(null);
+  const [navbarAction, setNavbarAction] = useState<NavbarActionState | null>(null);
 
   const [isDesktopOpen, setIsDesktopOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -128,6 +145,10 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ child
         openSidebar,
         closeSidebar,
         closeMobileOnly,
+        navbarRefresh,
+        setNavbarRefresh,
+        navbarAction,
+        setNavbarAction,
       }}
     >
       {children}
@@ -141,4 +162,35 @@ export const useSidebar = (): SidebarContextType => {
     throw new Error('useSidebar must be used within a SidebarProvider');
   }
   return context;
+};
+
+/** Registers a page-level refresh action for the mobile Navbar's right-side button. */
+export const useNavbarRefresh = (onRefresh: () => void, isRefreshing = false) => {
+  const { setNavbarRefresh } = useSidebar();
+  const refreshRef = useRef(onRefresh);
+  refreshRef.current = onRefresh;
+
+  useEffect(() => {
+    setNavbarRefresh({
+      handler: () => refreshRef.current(),
+      isRefreshing,
+    });
+    return () => setNavbarRefresh(null);
+  }, [isRefreshing, setNavbarRefresh]);
+};
+
+/** Registers a primary action button (e.g. "+ Add") for the mobile Navbar's right side. */
+export const useNavbarAction = (label: string, onAction: () => void, shortLabel?: string) => {
+  const { setNavbarAction } = useSidebar();
+  const actionRef = useRef(onAction);
+  actionRef.current = onAction;
+
+  useEffect(() => {
+    setNavbarAction({
+      label,
+      shortLabel,
+      handler: () => actionRef.current(),
+    });
+    return () => setNavbarAction(null);
+  }, [label, shortLabel, setNavbarAction]);
 };
