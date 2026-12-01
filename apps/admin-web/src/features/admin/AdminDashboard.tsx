@@ -807,23 +807,11 @@ export const AdminDashboard: React.FC = () => {
                   <CreditCard className="h-3.5 w-3.5" />
                   Commercial & Credit Profile
                 </h5>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
-                  <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">
-                    <span className="text-[11px] text-[#737373] block">Pricing Group</span>
-                    <span className="font-bold text-[#292929]">
-                      {selectedCustomer.pricingGroupName || selectedCustomer.pricingGroupId?.name || 'Default Tier'}
-                    </span>
-                  </div>
+                <div className="grid grid-cols-2 gap-3 text-xs pt-1">
                   <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">
                     <span className="text-[11px] text-[#737373] block">Discount Group</span>
                     <span className="font-bold text-[#292929]">
                       {selectedCustomer.discountGroupName || selectedCustomer.discountGroupId?.name || 'Standard'}
-                    </span>
-                  </div>
-                  <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">
-                    <span className="text-[11px] text-[#737373] block">Credit Limit</span>
-                    <span className="font-bold text-[#E95B2A]">
-                      {formatPaiseToINR(selectedCustomer.creditLimitPaise || 0)}
                     </span>
                   </div>
                   <div className="bg-[#FFF8F3] p-2.5 rounded-lg border border-[#F0E0D5]">

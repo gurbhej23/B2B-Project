@@ -790,7 +790,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-bold text-[#737373] uppercase tracking-wider text-[10px]">
-                    Payment Transactions Ledger ({order.payments?.length || 0})
+                    Payment Transactions ({order.payments?.length || 0})
                   </span>
                 </div>
 

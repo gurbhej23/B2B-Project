@@ -154,7 +154,7 @@ export const OrdersListScreen: React.FC = () => {
       {isLoading ? (
         <View style={styles.centerBox}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Fetching order ledger...</Text>
+          <Text style={styles.loadingText}>Fetching orders...</Text>
         </View>
       ) : error ? (
         <View style={styles.centerBox}>

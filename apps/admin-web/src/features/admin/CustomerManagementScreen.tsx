@@ -569,15 +569,12 @@ export const CustomerManagementScreen: React.FC = () => {
     setIsSubmitting(true);
     setActionNotice(null);
 
-    const limitRupees = parseFloat(approvalCreditLimit) || 0;
-    const creditLimitPaise = Math.max(0, Math.round(limitRupees * 100));
-
     try {
       const res = await api.patch(`/customers/${selectedCustomer.id || selectedCustomer._id || selectedCustomer.retailerId}/approve`, {
         customerType: approvalCustomerType,
         pricingGroupId: approvalPricingGroupId || undefined,
         discountGroupId: approvalDiscountGroupId || undefined,
-        creditLimitPaise,
+        creditLimitPaise: 0,
         paymentTermsDays: approvalPaymentTerms || 15,
         creditStatus: CreditStatus.NORMAL,
       });
@@ -1752,13 +1749,7 @@ export const CustomerManagementScreen: React.FC = () => {
             {detailsTab === 'info' ? (
               <>
                 {/* Quick Status Bar */}
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div>
-                    <span className="text-slate-400 block font-medium">Customer Type</span>
-                    <span className="font-bold text-slate-800 capitalize">
-                      {selectedCustomer.customerType || 'Retailer'}
-                    </span>
-                  </div>
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div>
                     <span className="text-slate-400 block font-medium">Approval Status</span>
                     <span className="font-bold capitalize text-slate-800">
@@ -1810,12 +1801,6 @@ export const CustomerManagementScreen: React.FC = () => {
                     <div>
                       <span className="text-slate-400 block">PAN:</span>
                       <span className="font-mono font-semibold text-slate-800">{selectedCustomer.pan || 'N/A'}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block">Assigned Pricing Group:</span>
-                      <span className="font-semibold text-[#F47732]">
-                        {selectedCustomer.pricingGroupId?.name || selectedCustomer.pricingGroupName || 'Default Group'}
-                      </span>
                     </div>
                     <div>
                       <span className="text-slate-400 block">Assigned Discount Group:</span>
@@ -2150,92 +2135,6 @@ export const CustomerManagementScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* =================================================================== */}
-          {/* APPROVAL & TIER / PRICING / CREDIT ASSIGNMENT SECTION */}
-          {/* =================================================================== */}
-          <div className="bg-[#FFF8F3] border border-[#F0E0D5] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-1.5 border-b border-[#F0E0D5] pb-2">
-              <Sliders className="h-4 w-4 text-[#F47732]" />
-              <h4 className="text-xs font-bold text-[#292929] uppercase tracking-wider">
-                Business Account Configuration & Tier Assignment
-              </h4>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {/* 1. Customer Type */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Customer Type <span className="text-rose-500">*</span>
-                </label>
-                <CustomSelect
-                  value={approvalCustomerType}
-                  onChange={(val) => setApprovalCustomerType(val as CustomerType)}
-                  options={[
-                    { value: CustomerType.RETAILER, label: 'Retailer (Store / Shop)' },
-                    { value: CustomerType.WHOLESALER, label: 'Bulk Buyer (Bulk Buyer)' },
-                    { value: CustomerType.DISTRIBUTOR, label: 'Distributor (Regional)' },
-                  ]}
-                />
-              </div>
-
-              {/* 2. Assigned Pricing Group */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Pricing Group
-                </label>
-                <CustomSelect
-                  value={approvalPricingGroupId}
-                  onChange={(val) => setApprovalPricingGroupId(val)}
-                  options={[
-                    { value: '', label: `Default (${approvalCustomerType} base pricing)` },
-                    ...pricingGroups.map((pg: any) => ({
-                      value: pg.id || pg._id,
-                      label: `${pg.name} ${pg.isDefault ? '(Default)' : ''}`,
-                    })),
-                  ]}
-                />
-              </div>
-
-              {/* 3. Assigned Discount Group */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Discount Group
-                </label>
-                <CustomSelect
-                  value={approvalDiscountGroupId}
-                  onChange={(val) => setApprovalDiscountGroupId(val)}
-                  options={[
-                    { value: '', label: `Default (${approvalCustomerType} discounts)` },
-                    ...discountGroups.map((dg: any) => ({
-                      value: dg.id || dg._id,
-                      label: `${dg.name} ${dg.defaultDiscountPercent ? `(${dg.defaultDiscountPercent}%)` : ''}`,
-                    })),
-                  ]}
-                />
-              </div>
-
-              {/* 4. Credit Limit */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Credit Limit (₹)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">₹</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="500"
-                    value={approvalCreditLimit}
-                    onChange={(e) => setApprovalCreditLimit(e.target.value)}
-                    placeholder="0"
-                    className="w-full pl-7 pr-3 py-1.5 text-xs font-bold border border-[#F0E0D5] rounded-lg focus:ring-2 focus:ring-[#F47732] focus:border-[#F47732] bg-white"
-                  />
-                </div>
-                <span className="text-[10px] text-slate-400 mt-0.5 block">0 = Prepaid / Advance orders only</span>
-              </div>
-            </div>
-          </div>
-
           {/* Modal Action Buttons */}
           <div className="pt-3 border-t border-[#F0E0D5] flex items-center justify-between">
             <p className="text-[11px] text-slate-500 hidden sm:block">
@@ -2526,7 +2425,7 @@ export const CustomerManagementScreen: React.FC = () => {
                 Unsuspend "{customerToUnsuspend?.businessName}"?
               </span>
               <p className="text-xs leading-relaxed text-emerald-800">
-                Reactivating this account will restore access to the B2B marketplace, re-enable account login permissions, and retain all previous orders, invoices, registration details, and credit history.
+                Reactivating this account will restore access to the B2B marketplace, re-enable account login permissions, and retain all previous orders, invoices, and registration details.
               </p>
             </div>
           </div>
@@ -2646,7 +2545,7 @@ export const CustomerManagementScreen: React.FC = () => {
               rows={2}
               value={suspendReason}
               onChange={(e) => setSuspendReason(e.target.value)}
-              placeholder="e.g., Credit limit overdue, compliance verification required..."
+              placeholder="e.g., Compliance verification required, incomplete documentation..."
               className="w-full border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-[#F47732] focus:border-[#F47732] outline-none"
             />
           </div>

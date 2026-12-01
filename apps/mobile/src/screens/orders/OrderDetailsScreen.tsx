@@ -446,7 +446,7 @@ export const OrderDetailsScreen: React.FC = () => {
         {order.payments && order.payments.length > 0 && (
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>
-              Payment History Ledger ({order.payments.length})
+              Payment History ({order.payments.length})
             </Text>
             {order.payments.map((pm, pIdx) => (
               <View key={pIdx} style={styles.paymentTxRow}>
