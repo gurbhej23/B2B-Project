@@ -161,7 +161,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Heading & Supporting Text */}
         <View style={styles.headerTextSection}>
-          <Text style={styles.title}>Welcome Back</Text>
+          <Text style={styles.title}>Welcome</Text>
           <Text style={styles.subtitle}>Sign in to manage your business orders</Text>
         </View>
 
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     width: 250,
-    height: 140,
+    height: 240,
     maxWidth: '85%',
   },
   headerTextSection: {

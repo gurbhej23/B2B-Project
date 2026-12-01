@@ -58,7 +58,7 @@ export const Sidebar: React.FC = () => {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center space-x-3 px-3 m-1 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 group ${isActive
+    `flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group ${isActive
       ? 'bg-[#F47732] text-white font-semibold shadow-sm'
       : 'text-[#292929] hover:bg-[#FFF8F3] hover:text-[#F47732]'
     }`;
@@ -88,41 +88,39 @@ export const Sidebar: React.FC = () => {
           bg-white text-[#292929] border-r border-[#F0E0D5]
           transition-transform duration-300 ease-in-out select-none flex flex-col
           
-          /* Mobile Drawer Positioning */
-          fixed top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] shadow-2xl p-2 h-screen overflow-hidden
+          /* Mobile Drawer Positioning (100dvh keeps Sign Out visible above mobile browser bars) */
+          fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] shadow-2xl px-3 py-2 h-dvh overflow-hidden
           ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
 
           /* Desktop Permanent Fixed-Width Sidebar */
           lg:sticky lg:top-0 lg:bottom-auto lg:left-auto lg:z-20
-          lg:w-64 lg:h-screen lg:pl-4 lg:pr-4 lg:shadow-none lg:translate-x-0
+          lg:w-64 lg:h-screen lg:px-4 lg:py-3 lg:shadow-none lg:translate-x-0
           lg:flex-shrink-0 lg:opacity-100 lg:overflow-hidden
         `}
       >
-        <div className="flex flex-col h-full bg-white">
-          {/* Top Section: Brand Logo (Only Logo, No Text) & Mobile Close Button */}
-          <div className="flex-shrink-0 mb-2 border-b border-[#F0E0D5]">
-            <div className='flex items-start justify-center'>
-              <Link to={isAdmin ? '/admin' : '/retailer'} onClick={handleNavClick} className="block py-0.5">
-                <img
-                  src="/logo-transparent.png"
-                  alt="Necessity India"
-                  className="pt-3 pb-6 w-auto max-w-[200px] object-contain drop-shadow-xs"
-                />
-              </Link>
-              <button
-                type="button"
-                onClick={closeMobileOnly}
-                aria-label="Close sidebar"
-                className="lg:hidden p-1.5 rounded-lg text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] focus:outline-none focus:ring-2 focus:ring-[#F47732] transition-colors flex-shrink-0"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <div className="flex flex-col h-full min-h-0 bg-white">
+          {/* Top Section: Brand Logo & Mobile Close Button */}
+          <div className="flex-shrink-0 px-1 py-2.5 mb-2 border-b border-[#F0E0D5] flex items-center justify-between gap-2">
+            <Link to={isAdmin ? '/admin' : '/retailer'} onClick={handleNavClick} className="flex items-center min-w-0">
+              <img
+                src="/logo-transparent.png"
+                alt="Necessity India"
+                className="h-10 lg:h-11 w-auto object-contain drop-shadow-xs"
+              />
+            </Link>
+            <button
+              type="button"
+              onClick={closeMobileOnly}
+              aria-label="Close sidebar"
+              className="lg:hidden p-2 rounded-xl text-[#737373] hover:text-[#292929] hover:bg-[#FFF8F3] border border-[#F0E0D5]/70 focus:outline-none focus:ring-2 focus:ring-[#F47732] transition-colors flex-shrink-0"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
           {/* Middle Section: Scrollable Navigation Only */}
-          <div className="flex-1 overflow-y-auto min-h-50 pr-1 -mr-1 touch-scroll overscroll-contain">
-            <div className="px-3 py-2 mb-2 text-[13px] lg:text-[11px] font-bold text-[#737373] uppercase tracking-widest !m-0">
+          <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 touch-scroll overscroll-contain">
+            <div className="px-3 py-1.5 mb-1 text-[11px] font-bold text-[#737373] uppercase tracking-widest">
               {isAdmin ? 'Administration' : 'Retailer Portal'}
             </div>
 
@@ -133,10 +131,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <LayoutDashboard
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Dashboard</span>
+                        <span className="truncate">Dashboard</span>
                       </>
                     )}
                   </NavLink>
@@ -145,10 +143,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <Users
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Customers</span>
+                        <span className="truncate">Customers</span>
                       </>
                     )}
                   </NavLink>
@@ -156,7 +154,7 @@ export const Sidebar: React.FC = () => {
                   {/* Products Section with Submenus */}
                   <div className="space-y-1">
                     <div
-                      className={`flex items-center justify-between rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 group ${isProductsActive
+                      className={`flex items-center justify-between rounded-xl text-sm font-medium transition-all duration-150 group ${isProductsActive
                         ? 'bg-[#FFF8F3] text-[#F47732] font-semibold border border-[#F0E0D5]'
                         : 'text-[#292929] hover:bg-[#FFF8F3] hover:text-[#F47732]'
                         }`}
@@ -170,10 +168,10 @@ export const Sidebar: React.FC = () => {
                         className="flex-1 flex items-center space-x-3 px-3 py-2.5 min-w-0"
                       >
                         <ShoppingBag
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isProductsActive ? 'text-[#F47732]' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isProductsActive ? 'text-[#F47732]' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Products</span>
+                        <span className="truncate">Products</span>
                       </NavLink>
                       <button
                         type="button"
@@ -186,7 +184,7 @@ export const Sidebar: React.FC = () => {
                         className="px-3 py-2.5 text-[#737373] hover:text-[#F47732] focus:outline-none rounded-r-xl transition-colors flex items-center justify-center"
                       >
                         <ChevronDown
-                          className={`h-6 lg:h-4 lg:w-4 w-6 transition-transform duration-200 ${isProductsExpanded
+                          className={`h-4 w-4 transition-transform duration-200 ${isProductsExpanded
                             ? 'rotate-180 text-[#F47732]'
                             : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
@@ -238,10 +236,10 @@ export const Sidebar: React.FC = () => {
                       {({ isActive }) => (
                         <>
                           <Boxes
-                            className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                            className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                               }`}
                           />
-                          <span className="truncate text-lg lg:text-sm">Inventory</span>
+                          <span className="truncate">Inventory</span>
                         </>
                       )}
                     </NavLink>
@@ -253,10 +251,10 @@ export const Sidebar: React.FC = () => {
                       {({ isActive }) => (
                         <>
                           <FolderTree
-                            className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                            className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                               }`}
                           />
-                          <span className="truncate text-lg lg:text-sm">Categories & Brands</span>
+                          <span className="truncate">Categories & Brands</span>
                         </>
                       )}
                     </NavLink>
@@ -266,10 +264,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <FileText
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Orders & Shipments</span>
+                        <span className="truncate">Orders & Shipments</span>
                       </>
                     )}
                   </NavLink>
@@ -278,10 +276,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <Tag
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Discounts & Coupons</span>
+                        <span className="truncate">Discounts & Coupons</span>
                       </>
                     )}
                   </NavLink>
@@ -292,10 +290,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <LayoutDashboard
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Dashboard</span>
+                        <span className="truncate">Dashboard</span>
                       </>
                     )}
                   </NavLink>
@@ -304,10 +302,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <ShoppingBag
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Product Catalogue</span>
+                        <span className="truncate">Product Catalogue</span>
                       </>
                     )}
                   </NavLink>
@@ -316,10 +314,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <FileText
-                          className={`h-6 lg:h-4 lg:w-4 w-6 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">My Orders</span>
+                        <span className="truncate">My Orders</span>
                       </>
                     )}
                   </NavLink>
@@ -329,8 +327,8 @@ export const Sidebar: React.FC = () => {
 
             {/* Financial & Integrations Group (Admin Only) */}
             {isAdmin && (
-              <div className="mt-5 pt-4 border-t border-[#F0E0D5]">
-                <div className="px-3 mb-2 text-[13px] lg:text-[11px] font-bold text-[#737373] uppercase tracking-widest">
+              <div className="mt-4 pt-3 border-t border-[#F0E0D5]">
+                <div className="px-3 mb-1.5 text-[11px] font-bold text-[#737373] uppercase tracking-widest">
                   Financial & Integrations
                 </div>
                 <div className="space-y-1">
@@ -338,10 +336,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <FileText
-                          className={`h-6 w-6 lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Invoices & Zoho Sync</span>
+                        <span className="truncate">Invoices & Zoho Sync</span>
                       </>
                     )}
                   </NavLink>
@@ -350,10 +348,10 @@ export const Sidebar: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <BarChart3
-                          className={`h-6 w-6 lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
+                          className={`h-[18px] w-[18px] lg:h-4 lg:w-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#F47732]'
                             }`}
                         />
-                        <span className="truncate text-lg lg:text-sm">Reports & Analytics</span>
+                        <span className="truncate">Reports & Analytics</span>
                       </>
                     )}
                   </NavLink>
@@ -362,19 +360,19 @@ export const Sidebar: React.FC = () => {
             )}
           </div>
 
-          {/* Bottom Section: Quick Cart & Sign Out */}
-          <div className="pt-3 mt-2 border-t border-[#F0E0D5] flex-shrink-0">
+          {/* Bottom Section: Quick Cart & Sign Out (Always Pinned & Visible) */}
+          <div className="pt-2.5 pb-1 mt-2 border-t border-[#F0E0D5] flex-shrink-0 bg-white">
 
             {/* Order Cart Drawer trigger if Retailer / Salesman or items in cart */}
             {user && (user.role === UserRole.RETAILER || user.role === UserRole.SALESMAN || itemCount > 0) && (
               <button
                 type="button"
                 onClick={openCart}
-                className="w-full mb-2 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#292929] hover:text-[#F47732] bg-[#FFF8F3] hover:bg-[#FFF1E8] border border-[#F0E0D5] transition-all group"
+                className="w-full mb-2 flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#292929] hover:text-[#F47732] bg-[#FFF8F3] hover:bg-[#FFF1E8] border border-[#F0E0D5] transition-all group"
                 title="Open Order Cart"
               >
                 <div className="flex items-center space-x-2.5">
-                  <ShoppingCart className="h-4 w-4 text-[#F47732] group-hover:scale-105 transition-transform" />
+                  <ShoppingCart className="h-[18px] w-[18px] lg:h-4 lg:w-4 text-[#F47732] group-hover:scale-105 transition-transform" />
                   <span>Order Cart</span>
                 </div>
                 {itemCount > 0 ? (
@@ -382,7 +380,7 @@ export const Sidebar: React.FC = () => {
                     {itemCount}
                   </span>
                 ) : (
-                  <span className="text-[10px] text-[#737373]">Empty</span>
+                  <span className="text-[11px] text-[#737373]">Empty</span>
                 )}
               </button>
             )}
@@ -391,14 +389,14 @@ export const Sidebar: React.FC = () => {
             <button
               type="button"
               onClick={() => logout()}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-[#737373] hover:text-[#E95B2A] hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all duration-150 group"
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-[#525252] hover:text-[#E95B2A] bg-[#FAFAFA] hover:bg-rose-50 border border-[#F0E0D5]/60 hover:border-rose-200 transition-all duration-150 group"
               title="Sign out of your account"
             >
               <div className="flex items-center space-x-2.5">
-                <LogOut className="h-4 w-4 text-[#737373] group-hover:text-[#E95B2A] transition-colors" />
+                <LogOut className="h-[18px] w-[18px] lg:h-4 lg:w-4 text-[#737373] group-hover:text-[#E95B2A] transition-colors" />
                 <span className="font-semibold">Sign Out</span>
               </div>
-              <span className="text-[10px] text-[#737373] group-hover:text-[#E95B2A] font-mono">
+              <span className="text-[11px] text-[#737373] group-hover:text-[#E95B2A] font-mono">
                 Exit
               </span>
             </button>

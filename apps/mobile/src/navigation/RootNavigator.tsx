@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, Image, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { NativeModules, Platform, StyleSheet } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RootStackParamList, AuthStackParamList } from '../types/navigation';
 import { useAuth } from '../context/AuthContext';
@@ -31,16 +31,22 @@ const AuthNavigator: React.FC = () => {
 
 export const RootNavigator: React.FC = () => {
   const { isLoading, isAuthenticated, isPendingApproval, isDisabled } = useAuth();
-  const [showSplash, setShowSplash] = useState(true);
+  const [minSplashDone, setMinSplashDone] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setShowSplash(false);
+      setMinSplashDone(true);
     }, 2500);
     return () => clearTimeout(timer);
   }, []);
 
-  if (isLoading || showSplash) {
+  useEffect(() => {
+    if (!isLoading && minSplashDone && Platform.OS === 'android') {
+      NativeModules.SplashBridge?.markReady?.();
+    }
+  }, [isLoading, minSplashDone]);
+
+  if (isLoading || !minSplashDone) {
     return <SplashScreen />;
   }
 

@@ -5,6 +5,11 @@
         <!-- Customize your theme here. -->
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
+
+    <!-- Pre-Android 12 Launch Theme: directly uses AppTheme (@drawable/launch_background) to avoid logo-only or blank screens -->
+    <style name="Theme.App.Starting" parent="AppTheme" />
 
 </resources>

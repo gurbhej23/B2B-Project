@@ -109,9 +109,8 @@ const ToastCard: React.FC<{
       aria-live="polite"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`pointer-events-auto relative overflow-hidden flex items-start gap-2.5 w-full rounded-xl border ${config.borderColor} bg-white !bg-white px-3.5 py-3 shadow-lg shadow-black/10 transition-all duration-300 ${
-        item.exiting ? 'toast-exit' : 'toast-enter'
-      }`}
+      className={`pointer-events-auto relative overflow-hidden flex items-start gap-2.5 w-full rounded-xl border ${config.borderColor} bg-white !bg-white px-3.5 py-3 shadow-lg shadow-black/10 transition-all duration-300 ${item.exiting ? 'toast-exit' : 'toast-enter'
+        }`}
       style={{ backgroundColor: '#FFFFFF', opacity: item.exiting ? 0 : 1 }}
     >
       {/* Left accent stripe */}
@@ -210,7 +209,7 @@ export const useToast = (): ToastContextValue => {
       error: (msg, dur) => toast.error(msg, dur),
       warning: (msg, dur) => toast.warning(msg, dur),
       info: (msg, dur) => toast.info(msg, dur),
-      dismiss: () => {},
+      dismiss: () => { },
     };
   }
   return ctx;

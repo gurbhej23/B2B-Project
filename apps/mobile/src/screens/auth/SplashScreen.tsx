@@ -1,48 +1,39 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import {
   View,
   Text,
   Image,
   StyleSheet,
   Dimensions,
-  StatusBar,
-  Animated,
   ActivityIndicator,
+  NativeModules,
+  Platform,
 } from 'react-native';
 import { colors } from '../../theme/colors';
 
 const { width, height } = Dimensions.get('window');
 
 export const SplashScreen: React.FC = () => {
-  const fadeAnim = useRef(new Animated.Value(1)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-  const taglineFade = useRef(new Animated.Value(1)).current;
+  const hasNotifiedNative = useRef(false);
 
-  useEffect(() => {
-    // Keep logo immediately visible at full opacity so there is no second fade-in blink
-  }, []);
+  const handleLayout = () => {
+    if (!hasNotifiedNative.current && Platform.OS === 'android') {
+      hasNotifiedNative.current = true;
+      NativeModules.SplashBridge?.markReady?.();
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.white} />
+    <View style={styles.container} onLayout={handleLayout}>
+      {/* <StatusBar barStyle="dark-content" backgroundColor={colors.white} /> */}
 
       {/* Main Centered Content */}
       <View style={styles.centerContent}>
-        <Animated.View
-          style={[
-            styles.logoContainer,
-            {
-              opacity: fadeAnim,
-              transform: [{ scale: scaleAnim }],
-            },
-          ]}
-        >
-          <Image
-            source={require('../../assets/img.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-        </Animated.View>
+        <Image
+          source={require('../../assets/img.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
       </View>
 
       {/* Subtle Bottom Loader & Security Tag */}
@@ -82,9 +73,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logo: {
-    width: width * 0.8,
-    height: 250,
-    maxWidth: 320,
+    width: 280,
+    height: 280,
   },
   taglineContainer: {
     alignItems: 'center',

@@ -1,12 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Pure White Background -->
     <item android:drawable="@android:color/white" />
+
+    <!-- Bottom Organic Warm Brand Waves (matching SplashScreen.tsx) -->
+    <item
+        android:width="720dp"
+        android:height="320dp"
+        android:bottom="-130dp"
+        android:gravity="bottom|center_horizontal">
+        <shape android:shape="oval">
+            <solid android:color="#FFF8F3" />
+        </shape>
+    </item>
+
+    <item
+        android:width="660dp"
+        android:height="270dp"
+        android:bottom="-140dp"
+        android:gravity="bottom|center_horizontal">
+        <shape android:shape="oval">
+            <solid android:color="#FFF1E8" />
+        </shape>
+    </item>
+
+    <item
+        android:width="600dp"
+        android:height="210dp"
+        android:bottom="-135dp"
+        android:gravity="bottom|center_horizontal">
+        <shape android:shape="oval">
+            <solid android:color="#FFEDE0" />
+        </shape>
+    </item>
+
+    <!-- Centered Necessity Logo (matching 280x280, marginTop: -40) -->
     <item
         android:width="280dp"
         android:height="280dp"
-        android:gravity="center">
-        <bitmap
-            android:src="@drawable/splash_logo"
-            android:gravity="fill" />
-    </item>
+        android:bottom="40dp"
+        android:drawable="@drawable/splash_logo"
+        android:gravity="center" />
 </layer-list>
