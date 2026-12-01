@@ -2664,7 +2664,7 @@ export const AddProductScreen: React.FC = () => {
                                   <div className="flex items-center gap-2.5">
                                     {vThumb ? (
                                       <img
-                                        src={vThumb}
+                                        src={getMediaUrl(vThumb)}
                                         alt={v.name || v.sku}
                                         className="w-9 h-9 rounded-lg object-cover border border-[#F0E0D5] flex-shrink-0"
                                       />
@@ -3271,7 +3271,7 @@ export const AddProductScreen: React.FC = () => {
                   <div className="flex flex-wrap gap-2">
                     {varImages.map((img, iIdx) => (
                       <div key={iIdx} className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#F0E0D5] bg-white">
-                        <img src={img.url} alt="" className="w-full h-full object-cover" />
+                        <img src={getMediaUrl(img.url)} alt="" className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => setVarImages((prev) => prev.filter((_, idx) => idx !== iIdx))}

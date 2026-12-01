@@ -107,6 +107,8 @@ export const OrdersListScreen: React.FC = () => {
 
   const orders = ordersData?.data || [];
 
+  useNavbarRefresh(() => refetch(), isFetching);
+
   // If user selected an order to view, render the dedicated OrderDetailScreen!
   if (selectedOrder) {
     return (
@@ -171,8 +173,6 @@ export const OrdersListScreen: React.FC = () => {
         );
     }
   };
-
-  useNavbarRefresh(() => refetch(), isFetching);
 
   return (
     <div className="space-y-6">
