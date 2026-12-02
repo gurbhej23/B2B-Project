@@ -253,6 +253,14 @@ describe('Section 12: Production Security & Master Regression Test Suite', () =>
       expect(legitimateVercelRes.headers['access-control-allow-origin']).toBe(
         'https://b2-b-project-seven.vercel.app'
       );
+
+      const necessityVercelRes = await request(app)
+        .get('/api/v1/health')
+        .set('Origin', 'https://necessityindia.vercel.app');
+      expect(necessityVercelRes.status).toBe(200);
+      expect(necessityVercelRes.headers['access-control-allow-origin']).toBe(
+        'https://necessityindia.vercel.app'
+      );
     });
   });
 
@@ -697,6 +705,132 @@ describe('Section 12: Production Security & Master Regression Test Suite', () =>
         }
       }
       expect(hit429).toBe(true);
+    });
+
+    it('H3: should sanitize NoSQL operator injection and prototype pollution keys from incoming requests', async () => {
+      const nosqlLoginRes = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          identifier: { $ne: '' },
+          password: { $ne: '' },
+        });
+
+      expect([400, 422]).toContain(nosqlLoginRes.status);
+      expect(nosqlLoginRes.body.success).toBe(false);
+
+      const nosqlCartRes = await request(app)
+        .post('/api/v1/orders/calculate-cart')
+        .set('Authorization', `Bearer ${retailer1Token}`)
+        .send({
+          items: [{ productId: { $ne: '' }, quantity: 10 }],
+        });
+
+      expect([400, 422, 500]).toContain(nosqlCartRes.status);
+      expect(nosqlCartRes.body.success).toBe(false);
+    });
+
+    it('H4: should enforce retailer ownership on /payments/verify and disable mock bypass in production', async () => {
+      const r2Tx = await PaymentTransaction.create({
+        orderId: new mongoose.Types.ObjectId(),
+        retailerId: retailer2Doc._id,
+        paymentMethod: PaymentMethod.PAYMENT_GATEWAY,
+        provider: 'razorpay',
+        amountPaise: 150000,
+        currency: 'INR',
+        status: PaymentStatus.INITIATED,
+        providerOrderId: `order_r2_${Date.now()}`,
+      });
+
+      // 1. Retailer 1 cannot verify Retailer 2's payment
+      const idorRes = await request(app)
+        .post('/api/v1/payments/verify')
+        .set('Authorization', `Bearer ${retailer1Token}`)
+        .send({
+          providerOrderId: r2Tx.providerOrderId,
+          providerPaymentId: 'pay_test_idor',
+          signature: 'fake_sig',
+        });
+      expect(idorRes.status).toBe(403);
+
+      // 2. Mock order bypass is rejected when NODE_ENV === 'production'
+      const mockTx = await PaymentTransaction.create({
+        orderId: new mongoose.Types.ObjectId(),
+        retailerId: retailer1Doc._id,
+        paymentMethod: PaymentMethod.PAYMENT_GATEWAY,
+        provider: 'razorpay',
+        amountPaise: 150000,
+        currency: 'INR',
+        status: PaymentStatus.INITIATED,
+        providerOrderId: `order_mock_prod_${Date.now()}`,
+      });
+
+      const originalNodeEnv = ENV.NODE_ENV;
+      const originalProvider = ENV.PAYMENT_PROVIDER;
+      try {
+        (ENV as any).NODE_ENV = 'production';
+
+        const mockVerifyRes = await request(app)
+          .post('/api/v1/payments/verify')
+          .set('Authorization', `Bearer ${retailer1Token}`)
+          .send({
+            providerOrderId: mockTx.providerOrderId,
+            providerPaymentId: 'pay_mock_123',
+            signature: 'mock_sig',
+          });
+        expect(mockVerifyRes.status).toBe(403);
+
+        (ENV as any).PAYMENT_PROVIDER = 'mock_gateway';
+        const r1Order = await Order.create({
+          orderNumber: `ORD-H4-${Date.now()}`,
+          retailerId: retailer1Doc._id,
+          retailerName: 'Retailer One',
+          placedByUserId: retailer1Doc.userId,
+          placedByName: 'Retailer One',
+          items: [
+            {
+              productId: testProduct._id,
+              productName: testProduct.name,
+              productNameSnapshot: testProduct.name,
+              sku: testProduct.sku,
+              skuSnapshot: testProduct.sku,
+              quantity: 1,
+              unitPricePaise: 10000,
+              unitPricePaiseSnapshot: 10000,
+              gstRate: 18,
+              gstRatePercentSnapshot: 18,
+              taxableAmountPaise: 10000,
+              cgstPaise: 900,
+              sgstPaise: 900,
+              igstPaise: 0,
+              lineTotalPaise: 11800,
+            },
+          ],
+          subtotalPaise: 10000,
+          taxableAmountPaise: 10000,
+          totalGstPaise: 1800,
+          deliveryFeePaise: 0,
+          grandTotalPaise: 11800,
+          paymentMethod: PaymentMethod.PAYMENT_GATEWAY,
+          paymentStatus: PaymentStatus.PENDING,
+          status: OrderStatus.PENDING,
+          deliveryAddress: {
+            street: 'South Road',
+            city: 'Pune',
+            state: 'Maharashtra',
+            pincode: '411001',
+            stateCode: '27',
+          },
+        });
+
+        const mockIntentRes = await request(app)
+          .post('/api/v1/payments/intent')
+          .set('Authorization', `Bearer ${retailer1Token}`)
+          .send({ orderId: r1Order._id.toString() });
+        expect(mockIntentRes.status).toBe(400);
+      } finally {
+        (ENV as any).NODE_ENV = originalNodeEnv;
+        (ENV as any).PAYMENT_PROVIDER = originalProvider;
+      }
     });
   });
 });

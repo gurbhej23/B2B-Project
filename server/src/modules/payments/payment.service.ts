@@ -70,8 +70,14 @@ export class PaymentService {
 
     let providerOrderId: string | undefined;
 
+    if (ENV.NODE_ENV === 'production' && ENV.PAYMENT_PROVIDER === 'mock_gateway') {
+      throw ApiError.badRequest('Mock payment gateway is disabled in production');
+    }
+
     // Call Razorpay API if live gateway is selected and credentials configured
-    const isMock = ENV.PAYMENT_PROVIDER === 'mock_gateway' || !ENV.RAZORPAY_KEY_ID || !ENV.RAZORPAY_KEY_SECRET;
+    const isMock =
+      ENV.NODE_ENV !== 'production' &&
+      (ENV.PAYMENT_PROVIDER === 'mock_gateway' || !ENV.RAZORPAY_KEY_ID || !ENV.RAZORPAY_KEY_SECRET);
     if (!isMock && ENV.RAZORPAY_KEY_ID && ENV.RAZORPAY_KEY_SECRET) {
       try {
         const authHeader = Buffer.from(
@@ -154,31 +160,69 @@ export class PaymentService {
    * Validates Razorpay client signature using HMAC-SHA256 with server secret.
    * NEVER trust client without signature validation!
    */
-  async verifyPaymentSignature(input: {
-    providerOrderId: string;
-    providerPaymentId: string;
-    signature: string;
-  }): Promise<{ success: boolean; transaction: IPaymentTransactionDocument }> {
+  async verifyPaymentSignature(
+    input: {
+      providerOrderId: string;
+      providerPaymentId: string;
+      signature: string;
+    },
+    currentUser?: any
+  ): Promise<{ success: boolean; transaction: IPaymentTransactionDocument }> {
     const { providerOrderId, providerPaymentId, signature } = input;
+
+    if (!providerOrderId || !providerPaymentId) {
+      throw ApiError.badRequest('providerOrderId and providerPaymentId are required');
+    }
 
     const tx = await PaymentTransaction.findOne({ providerOrderId });
     if (!tx) {
       throw ApiError.notFound('Payment transaction record not found');
     }
 
+    // Enforce retailer ownership on payment verification (prevent IDOR)
+    if (currentUser?.role === UserRole.RETAILER) {
+      if (
+        !currentUser.retailerProfileId ||
+        tx.retailerId.toString() !== currentUser.retailerProfileId.toString()
+      ) {
+        throw ApiError.forbidden('You do not have permission to verify this payment');
+      }
+    }
+
     if (tx.status === PaymentStatus.SUCCESSFUL) {
       return { success: true, transaction: tx };
     }
 
-    // Verify cryptographic signature if not mock mode
-    const isMock = ENV.PAYMENT_PROVIDER === 'mock_gateway' || providerOrderId.startsWith('order_mock_') || providerOrderId.startsWith('order_sim_');
-    if (!isMock && ENV.RAZORPAY_KEY_SECRET) {
+    const isProd = ENV.NODE_ENV === 'production';
+    const isMockOrder =
+      providerOrderId.startsWith('order_mock_') || providerOrderId.startsWith('order_sim_');
+
+    // Never allow mock/simulated order bypass in production
+    if (isProd && (ENV.PAYMENT_PROVIDER === 'mock_gateway' || isMockOrder)) {
+      throw ApiError.forbidden('Mock payment verification is disabled in production');
+    }
+
+    // Verify cryptographic signature if not mock mode in non-production
+    const isMock = !isProd && (ENV.PAYMENT_PROVIDER === 'mock_gateway' || isMockOrder);
+    if (!isMock) {
+      if (!ENV.RAZORPAY_KEY_SECRET) {
+        throw ApiError.internal('Payment gateway secret is not configured');
+      }
+      if (!signature || typeof signature !== 'string') {
+        throw ApiError.badRequest('Payment signature is required');
+      }
+
       const generatedSignature = crypto
         .createHmac('sha256', ENV.RAZORPAY_KEY_SECRET)
         .update(`${providerOrderId}|${providerPaymentId}`)
         .digest('hex');
 
-      if (generatedSignature !== signature) {
+      const sigBuf = Buffer.from(signature, 'utf8');
+      const genBuf = Buffer.from(generatedSignature, 'utf8');
+      const isValidSignature =
+        sigBuf.length === genBuf.length && crypto.timingSafeEqual(sigBuf, genBuf);
+
+      if (!isValidSignature) {
         tx.status = PaymentStatus.FAILED;
         tx.failureReason = 'Cryptographic signature mismatch';
         await tx.save();

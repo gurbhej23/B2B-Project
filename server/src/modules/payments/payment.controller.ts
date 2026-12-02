@@ -17,11 +17,14 @@ export class PaymentController {
   static async verify(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { providerOrderId, providerPaymentId, signature } = req.body;
-      const result = await paymentService.verifyPaymentSignature({
-        providerOrderId,
-        providerPaymentId,
-        signature,
-      });
+      const result = await paymentService.verifyPaymentSignature(
+        {
+          providerOrderId,
+          providerPaymentId,
+          signature,
+        },
+        req.user
+      );
       sendSuccess(res, result, 'Payment signature verified successfully');
     } catch (err) {
       next(err);

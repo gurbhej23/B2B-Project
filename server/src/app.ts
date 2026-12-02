@@ -55,6 +55,7 @@ export function createApp(): express.Application {
     ENV.CLIENT_WEB_URL,
     ...(Array.isArray(ENV.CORS_ALLOWED_ORIGINS) ? ENV.CORS_ALLOWED_ORIGINS : []),
     'https://b2-b-project-seven.vercel.app',
+    'https://necessityindia.vercel.app',
     ...devOrigins,
   ]
     .map((s) => s?.trim().replace(/\/+$/, ''))
@@ -102,6 +103,37 @@ export function createApp(): express.Application {
   );
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(cookieParser(ENV.COOKIE_SECRET));
+
+  // Sanitize incoming user inputs against NoSQL operator & prototype pollution keys
+  const sanitizeInput = (value: any): any => {
+    if (Array.isArray(value)) {
+      return value.map(sanitizeInput);
+    }
+    if (value && typeof value === 'object' && !Buffer.isBuffer(value)) {
+      const clean: Record<string, any> = {};
+      for (const key of Object.keys(value)) {
+        if (key.startsWith('$') || key === '__proto__' || key === 'constructor' || key === 'prototype') {
+          continue;
+        }
+        clean[key] = sanitizeInput(value[key]);
+      }
+      return clean;
+    }
+    return value;
+  };
+
+  app.use((req, _res, next) => {
+    if (req.body && typeof req.body === 'object') {
+      req.body = sanitizeInput(req.body);
+    }
+    if (req.query && typeof req.query === 'object') {
+      req.query = sanitizeInput(req.query);
+    }
+    if (req.params && typeof req.params === 'object') {
+      req.params = sanitizeInput(req.params);
+    }
+    next();
+  });
 
   // Static uploads directory for product images
   const uploadsDir = path.join(process.cwd(), 'uploads');
