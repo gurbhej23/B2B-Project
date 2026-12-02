@@ -391,6 +391,10 @@ export class PaymentService {
     utr: string,
     currentUser: any
   ): Promise<IPaymentTransactionDocument> {
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+      throw ApiError.badRequest('Invalid order ID');
+    }
+
     if (!utr || utr.trim().length < 6) {
       throw ApiError.badRequest('Valid bank UTR / reference number is required');
     }
@@ -398,6 +402,23 @@ export class PaymentService {
     const order = await Order.findById(orderId);
     if (!order) {
       throw ApiError.notFound('Order not found');
+    }
+
+    // Enforce order ownership for retailer callers (prevent IDOR)
+    if (currentUser?.role === UserRole.RETAILER) {
+      if (
+        !currentUser.retailerProfileId ||
+        order.retailerId.toString() !== currentUser.retailerProfileId.toString()
+      ) {
+        throw ApiError.forbidden('You do not have permission to submit payment details for this order');
+      }
+    }
+
+    if (
+      order.paymentStatus === PaymentStatus.SUCCESSFUL ||
+      order.paymentStatus === PaymentStatus.PAID
+    ) {
+      throw ApiError.badRequest('Order has already been paid');
     }
 
     const tx = await PaymentTransaction.create({

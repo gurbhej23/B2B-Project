@@ -229,6 +229,31 @@ describe('Section 12: Production Security & Master Regression Test Suite', () =>
       expect(res.status).toBe(200);
       expect(res.body.data.status).toBe('healthy');
     });
+
+    it('H1: should reject arbitrary .vercel.app and spoofed localhost origins with 403', async () => {
+      const evilVercelRes = await request(app)
+        .get('/api/v1/health')
+        .set('Origin', 'https://evil-attacker.vercel.app');
+      expect(evilVercelRes.status).toBe(403);
+
+      const spoofedLocalhostRes = await request(app)
+        .get('/api/v1/health')
+        .set('Origin', 'https://localhost.attacker.com');
+      expect(spoofedLocalhostRes.status).toBe(403);
+
+      const spoofedLoopbackRes = await request(app)
+        .get('/api/v1/health')
+        .set('Origin', 'https://127.0.0.1.attacker.com');
+      expect(spoofedLoopbackRes.status).toBe(403);
+
+      const legitimateVercelRes = await request(app)
+        .get('/api/v1/health')
+        .set('Origin', 'https://b2-b-project-seven.vercel.app');
+      expect(legitimateVercelRes.status).toBe(200);
+      expect(legitimateVercelRes.headers['access-control-allow-origin']).toBe(
+        'https://b2-b-project-seven.vercel.app'
+      );
+    });
   });
 
   // 2. Retailer IDOR & Ownership Protection
@@ -599,6 +624,79 @@ describe('Section 12: Production Security & Master Regression Test Suite', () =>
       if (!ENV.ZOHO_CLIENT_ID || !ENV.ZOHO_CLIENT_SECRET) {
         expect(res.body.data.status).toBe('UNCONFIGURED_MISSING_CREDENTIALS');
       }
+    });
+  });
+
+  // 11. Critical Security Fixes Verification (C1, C2, C3)
+  describe('Critical Security Fixes (C1, C2, C3)', () => {
+    it('C1: should not have hardcoded Razorpay credentials in env.ts defaults', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const envSource = fs.readFileSync(path.resolve(__dirname, '../config/env.ts'), 'utf8');
+      expect(envSource).not.toContain('SMFjzK6DklpXSJFSu3zSGYVy');
+      expect(envSource).not.toContain('B@Ur55hqwsw_E38');
+      expect(envSource).not.toContain('rzp_test_SXUfbjxip94Wxf');
+    });
+
+    it('C2: should forbid Retailer 1 from submitting a bank transfer UTR for Retailer 2 order (IDOR)', async () => {
+      const checkoutRes = await request(app)
+        .post('/api/v1/orders/checkout')
+        .set('Authorization', `Bearer ${retailer2Token}`)
+        .send({
+          items: [{ productId: testProduct._id.toString(), quantity: 10 }],
+          paymentMethod: PaymentMethod.BANK_TRANSFER,
+          deliveryAddress: {
+            street: 'North Road',
+            city: 'Nashik',
+            state: 'Maharashtra',
+            pincode: '422001',
+            stateCode: '27',
+          },
+          idempotencyKey: `c2-test-${Date.now()}`,
+        });
+
+      expect(checkoutRes.status).toBe(201);
+      const r2OrderId = checkoutRes.body.data._id || checkoutRes.body.data.id;
+
+      const forbiddenRes = await request(app)
+        .post('/api/v1/payments/bank-transfer')
+        .set('Authorization', `Bearer ${retailer1Token}`)
+        .send({ orderId: r2OrderId, utr: 'UTR999888777' });
+
+      expect(forbiddenRes.status).toBe(403);
+
+      const allowedRes = await request(app)
+        .post('/api/v1/payments/bank-transfer')
+        .set('Authorization', `Bearer ${retailer2Token}`)
+        .send({ orderId: r2OrderId, utr: 'UTR111222333' });
+
+      expect(allowedRes.status).toBe(200);
+    });
+
+    it('C3: should NOT expose customer PII on /auth/check-status and should rate-limit repeated requests', async () => {
+      const res = await request(app)
+        .get('/api/v1/auth/check-status')
+        .query({ identifier: '+919822200001' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toHaveProperty('accountStatus');
+      expect(res.body.data).toHaveProperty('isApproved');
+      expect(res.body.data.name).toBeUndefined();
+      expect(res.body.data.email).toBeUndefined();
+      expect(res.body.data.phone).toBeUndefined();
+      expect(res.body.data.businessName).toBeUndefined();
+
+      let hit429 = false;
+      for (let i = 0; i < 20; i++) {
+        const rateRes = await request(app)
+          .get('/api/v1/auth/check-status')
+          .query({ identifier: '+919822200001' });
+        if (rateRes.status === 429) {
+          hit429 = true;
+          break;
+        }
+      }
+      expect(hit429).toBe(true);
     });
   });
 });

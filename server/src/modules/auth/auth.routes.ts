@@ -37,10 +37,24 @@ const registerLimiter = rateLimit({
   },
 });
 
+const checkStatusLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: process.env.NODE_ENV === 'development' ? 1000 : 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many status check attempts. Please try again in 15 minutes.',
+    },
+  },
+});
+
 authRouter.post('/register', registerLimiter, AuthController.register);
 authRouter.post('/login', loginLimiter, validateBody(loginSchema), AuthController.login);
-authRouter.get('/check-status', AuthController.checkStatus);
-authRouter.post('/check-status', AuthController.checkStatus);
+authRouter.get('/check-status', checkStatusLimiter, AuthController.checkStatus);
+authRouter.post('/check-status', checkStatusLimiter, AuthController.checkStatus);
 authRouter.post('/refresh', AuthController.refreshToken);
 authRouter.post('/refresh-token', AuthController.refreshToken);
 authRouter.post('/logout', authenticate, AuthController.logout);

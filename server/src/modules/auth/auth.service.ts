@@ -547,13 +547,12 @@ export class AuthService {
     const isApproved = user.accountStatus === AccountStatus.ACTIVE;
 
     return {
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      businessName: retailer?.businessName || '',
       accountStatus: user.accountStatus,
       isApproved,
-      rejectionReason: retailer?.rejectionReason || null,
+      rejectionReason:
+        user.accountStatus === AccountStatus.REJECTED
+          ? retailer?.rejectionReason || null
+          : null,
       message: isApproved
         ? 'Your account has been approved by the administrator. You can now login.'
         : user.accountStatus === AccountStatus.PENDING
