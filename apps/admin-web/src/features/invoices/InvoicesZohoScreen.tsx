@@ -723,12 +723,14 @@ export const InvoicesZohoScreen: React.FC = () => {
                                   year: 'numeric',
                                 })}
                               </div>
-                              <div className={`text-[11px] mt-0.5 ${isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-400'}`}>
-                                Due: {new Date(inv.dueDate).toLocaleDateString('en-GB', {
-                                  day: 'numeric',
-                                  month: 'short',
-                                  year: 'numeric',
-                                })}
+                              <div className={`text-[11px] mt-0.5 ${inv.outstandingAmountPaise === 0 ? 'text-emerald-600 font-semibold' : isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-400'}`}>
+                                {inv.outstandingAmountPaise === 0
+                                  ? 'Paid'
+                                  : `Due: ${new Date(inv.dueDate).toLocaleDateString('en-GB', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
+                                  })}`}
                               </div>
                             </td>
 
@@ -866,12 +868,14 @@ export const InvoicesZohoScreen: React.FC = () => {
                             >
                               {formatPaiseToINR(inv.outstandingAmountPaise)}
                             </span>
-                            <span className={`text-[10px] block mt-0.5 ${isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-500'}`}>
-                              Due: {new Date(inv.dueDate).toLocaleDateString('en-GB', {
-                                day: 'numeric',
-                                month: 'short',
-                                year: 'numeric',
-                              })}
+                            <span className={`text-[10px] block mt-0.5 ${inv.outstandingAmountPaise === 0 ? 'text-emerald-600 font-semibold' : isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-500'}`}>
+                              {inv.outstandingAmountPaise === 0
+                                ? 'Paid'
+                                : `Due: ${new Date(inv.dueDate).toLocaleDateString('en-GB', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                })}`}
                             </span>
                           </div>
                         </div>
@@ -1063,14 +1067,23 @@ export const InvoicesZohoScreen: React.FC = () => {
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#737373] block">Payment Due Date</span>
-                  <span className="font-semibold text-[#292929]">
-                    {new Date(selectedInvoice.dueDate).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </span>
+                  {selectedInvoice.outstandingAmountPaise === 0 || selectedInvoice.status === InvoiceStatus.PAID ? (
+                    <>
+                      <span className="text-[#737373] block">Payment Status</span>
+                      <span className="font-semibold text-emerald-600">Paid</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[#737373] block">Payment Due Date</span>
+                      <span className="font-semibold text-[#292929]">
+                        {new Date(selectedInvoice.dueDate).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -1401,10 +1414,10 @@ export const InvoicesZohoScreen: React.FC = () => {
                   <table className="w-full text-xs min-w-[480px]">
                     <thead className="bg-[#FFF8F3] text-[#292929] font-bold uppercase text-[10px] tracking-wider border-b border-[#F0E0D5]">
                       <tr className="h-8">
-                        <th className="py-2 px-3 text-left">Date</th>
-                        <th className="py-2 px-3 text-left">Method</th>
-                        <th className="py-2 px-3 text-left">Reference / UTR</th>
-                        <th className="py-2 px-3 text-right">Amount</th>
+                        <th className="py-2 px-3 text-left w-[15%]">Date</th>
+                        <th className="py-2 px-3 text-center">Method</th>
+                        <th className="py-2 px-3 text-center">Reference / UTR</th>
+                        <th className="py-2 px-3 text-center">Amount</th>
                         <th className="py-2 px-3 text-center">Status</th>
                       </tr>
                     </thead>
@@ -1418,19 +1431,25 @@ export const InvoicesZohoScreen: React.FC = () => {
                               year: 'numeric',
                             })}
                           </td>
-                          <td className="py-2.5 px-3 text-left font-medium capitalize text-[#292929]">
+                          <td className="py-2.5 px-3 text-center font-medium capitalize text-[#292929]">
                             {String(p.paymentMethod || 'bank_transfer').replace(/_/g, ' ')}
                           </td>
-                          <td className="py-2.5 px-3 text-left font-mono text-[#737373]">
+                          <td className="py-2.5 px-3 text-center font-mono text-[#737373]">
                             {p.bankReferenceUtr || '—'}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-600">
+                          <td className="py-2.5 px-3 text-center font-mono font-bold text-emerald-600">
                             {formatPaiseToINR(p.amountPaise)}
                           </td>
                           <td className="py-2.5 px-3 text-center">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              Verified
-                            </span>
+                            {p.status === 'successful' || p.status === 'verified' ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Verified
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 capitalize">
+                                {String(p.status || 'pending').replace(/_/g, ' ')}
+                              </span>
+                            )}
                           </td>
                         </tr>
                       ))}

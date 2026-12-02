@@ -261,11 +261,11 @@ export const StockManagementScreen: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs min-w-[850px] table-fixed">
             <thead>
               <tr className="bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] font-bold uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-4 text-center w-[25%]">Products</th>
-                <th className="py-3 px-4 text-center w-[16%]">SKU Code</th>
+                <th className="py-3 px-4 text-left w-[20%]">Products</th>
+                <th className="py-3 px-4 text-center w-[15%]">SKU Code</th>
                 <th className="py-3 px-4 text-center w-[18%]">Category</th>
-                <th className="py-3 px-4 text-center w-[11%]">Status</th>
-                <th className="py-3 px-4 text-center w-[13%]">Available</th>
+                <th className="py-3 px-4 text-center w-[12%]">Status</th>
+                <th className="py-3 px-4 text-center w-[20%]">Available</th>
                 <th></th>
               </tr>
             </thead>

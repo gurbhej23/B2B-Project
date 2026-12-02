@@ -499,7 +499,7 @@ export const CategoriesBrandsScreen: React.FC = () => {
                   <table className="w-full min-w-[700px] table-fixed divide-y divide-[#F1E7E1] text-xs sm:text-sm">
                     <thead>
                       <tr className="bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] font-bold uppercase tracking-wider text-[10px]">
-                        <th className="py-3 px-4 text-center w-[25%]">Category Name</th>
+                        <th className="py-3 px-4 text-left w-[20%]">Category Name</th>
                         <th className="py-3 px-4 text-center w-[16%]">Slug Identifier</th>
                         <th className="py-3 px-4 text-center w-[18%]">Total Quantity</th>
                         <th className="py-3 px-4 text-center w-[11%]">Status</th>
@@ -513,7 +513,7 @@ export const CategoriesBrandsScreen: React.FC = () => {
                         return (
                           <tr key={cat._id} className="hover:bg-slate-50/80 transition-colors">
                             <td className="py-3.5 px-4 text-center font-semibold whitespace-nowrap">
-                              <div className="flex items-center justify-center gap-3">
+                              <div className="flex items-center justify-start gap-3">
                                 <FolderTree className="h-4 w-4 text-[#F47732] shrink-0" />
                                 <span className="truncate">{cat.name}</span>
                               </div>
@@ -522,7 +522,7 @@ export const CategoriesBrandsScreen: React.FC = () => {
                               {cat.slug}
                             </td>
                             <td className="w-[15%] px-4 text-center align-middle font-mono font-bold">
-                              <span className="inline-flex items-center justify-center bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full text-xs">
+                              <span className="inline-flex items-center justify-start bg-[#FFF1E8] text-[#E95B2A] border border-[#F0E0D5] px-2.5 py-0.5 rounded-full text-xs">
                                 {cat.tquantity ?? cat.totalQuantity ?? 0}
                               </span>
                             </td>
@@ -540,7 +540,7 @@ export const CategoriesBrandsScreen: React.FC = () => {
                                 <span className="sr-only">{isActive ? 'Deactivate category' : 'Activate category'}</span>
                                 <span
                                   aria-hidden="true"
-                                  className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
+                                  className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex items-center justify-start h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
                                     }`}
                                 />
                               </button>

@@ -982,10 +982,10 @@ export const CustomerManagementScreen: React.FC = () => {
           <table className="w-full text-left border-collapse min-w-[850px]">
             <thead>
               <tr className="bg-[#FFF8F3] border-b border-[#F0E0D5] text-[#292929] font-bold uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-4 text-center">
+                <th className="py-3 px-4 text-left w-[15%]">
                   Customer
                 </th>
-                <th className="py-3 px-4 text-center">
+                <th className="py-3 px-4 text-center w-[14%]">
                   Contact
                 </th>
                 <th className="py-3 px-4 text-center">
@@ -1000,7 +1000,7 @@ export const CustomerManagementScreen: React.FC = () => {
                 <th className="py-3 px-4 text-center">
                   Status
                 </th>
-                <th className="">
+                <th className="py-3 px-4 text-center">
                 </th>
               </tr>
             </thead>
@@ -1040,7 +1040,7 @@ export const CustomerManagementScreen: React.FC = () => {
                   return (
                     <tr key={cust.id || cust._id} className="hover:bg-slate-50/80 transition-colors">
                       {/* Customer */}
-                      <td className="py-3.5 px-4 text-center">
+                      <td className="py-3.5 px-4 text-left">
                         <div className="flex items-left gap-3">
                           <div className="min-w-0">
                             <div className="font-bold text-[#292929] text-xs truncate">

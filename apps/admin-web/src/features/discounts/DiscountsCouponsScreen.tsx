@@ -807,21 +807,28 @@ export const DiscountsCouponsScreen: React.FC = () => {
                               {d.minQuantity || 1} units min
                             </td>
                             <td className="py-3 px-4 text-center">
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={d.isActive}
-                                onClick={() => handleToggleProductDiscount(d)}
-                                className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${d.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
-                                  }`}
-                                title={d.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${d.isActive ? 'translate-x-5' : 'translate-x-0'
+                              {statusInfo.label === 'Expired' ? (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-200">
+                                  <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-rose-500" />
+                                  Expired
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={d.isActive}
+                                  onClick={() => handleToggleProductDiscount(d)}
+                                  className={`relative inline-block h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F47732] focus:ring-offset-1 ${d.isActive ? 'bg-[#F47732]' : 'bg-slate-300'
                                     }`}
-                                />
-                              </button>
+                                  title={d.isActive ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={`pointer-events-none absolute top-0.5 left-0.5 inline-flex h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${d.isActive ? 'translate-x-5' : 'translate-x-0'
+                                      }`}
+                                  />
+                                </button>
+                              )}
                             </td>
                             <td className="py-3 px-4 text-center">
                               <div className="inline-flex items-center justify-center space-x-2">

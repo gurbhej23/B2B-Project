@@ -540,7 +540,7 @@ export const AdminProductsScreen: React.FC = () => {
                     className="rounded border-[#F0E0D5] text-[#F47732] focus:ring-[#F47732]"
                   />
                 </th>
-                <th className="py-3 px-4 text-center w-[25%]">Product Details</th>
+                <th className="py-3 px-4 text-left w-[25%]">Product Details</th>
                 <th className="py-3 px-4 text-center w-[15%]">SKU Code</th>
                 <th className="py-3 px-4 text-center w-[16%]">Category & Brand</th>
                 <th className="py-3 px-4 text-center w-[14%]">Price</th>

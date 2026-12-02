@@ -301,13 +301,13 @@ export const OrdersListScreen: React.FC = () => {
           <table className="w-full border-collapse text-xs min-w-[850px]">
             <thead>
               <tr className="bg-[#FFF8F3] backdrop-blur-sm border-b border-slate-200 text-slate-900 font-bold text-[11px] uppercase tracking-wider">
-                <th className="py-3 px-6 text-center w-[20%]">ORDER</th>
-                <th className="py-3 px-6 text-center">CUSTOMER</th>
-                <th className="py-3 px-6 text-center">ITEMS</th>
-                <th className="py-3 px-6 text-center">TOTAL</th>
-                <th className="py-3 px-6 text-center">DATE</th>
-                <th className="py-3 px-6 text-center">STATUS</th>
-                <th className="py-3 px-6 text-right"></th>
+                <th className="py-3 px-6 text-left w-[18%]">ORDER</th>
+                <th className="py-3 px-6 text-center w-[12%]">CUSTOMER</th>
+                <th className="py-3 px-6 text-center w-[15%]">ITEMS</th>
+                <th className="py-3 px-6 text-center w-[10%]">TOTAL</th>
+                <th className="py-3 px-6 text-center w-[14%]">DATE</th>
+                <th className="py-3 px-6 text-center w-[12%]">STATUS</th>
+                <th className="py-3 px-6 text-right w-[20%]"></th>
               </tr>
             </thead>
 
@@ -379,8 +379,8 @@ export const OrdersListScreen: React.FC = () => {
                       onClick={() => setSelectedOrder(order)}
                     >
                       {/* ORDER: Number + Time */}
-                      <td className="py-3 px-6 text-center whitespace-nowrap">
-                        <div className="font-semibold text-slate-900 text-sm">
+                      <td className="py-3 px-6 text-left whitespace-nowrap">
+                        <div className="font-semibold text-slate-900 text-xs">
                           {order.orderNumber}
                         </div>
                       </td>

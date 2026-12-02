@@ -256,13 +256,14 @@ export class InvoiceService {
         .lean();
     }
 
-    // Populate payment transactions history
+    // Populate completed / active payment transactions history (exclude abandoned initiated/failed attempts)
     const payments = await PaymentTransaction.find({
       $or: [
         { invoiceId: invoice._id },
         { invoiceNumber: invoice.invoiceNumber },
         ...(invoice.orderId ? [{ orderId: invoice.orderId }] : []),
       ],
+      status: { $nin: [PaymentStatus.INITIATED, PaymentStatus.FAILED] },
     })
       .sort({ createdAt: -1 })
       .lean();
@@ -373,7 +374,6 @@ export class InvoiceService {
 
     // Due date calculated from paymentTermsDays
     const paymentTermsDays = retailer.paymentTermsDays || 15;
-    const dueDate = new Date(now.getTime() + paymentTermsDays * 24 * 60 * 60 * 1000);
 
     // Map order items to invoice items with tax splits
     const invoiceItems = (order.items || []).map((item) => ({
@@ -405,6 +405,9 @@ export class InvoiceService {
     }).lean();
     const verifiedPaidPaise = existingPayments.reduce((sum, p) => sum + (p.amountPaise || 0), 0);
     const isPaid = order.paymentStatus === PaymentStatus.SUCCESSFUL || verifiedPaidPaise >= totalPaise;
+    const dueDate = isPaid
+      ? now
+      : new Date(now.getTime() + paymentTermsDays * 24 * 60 * 60 * 1000);
     const paidAmountPaise = isPaid ? totalPaise : verifiedPaidPaise;
     const outstandingAmountPaise = Math.max(0, totalPaise - paidAmountPaise);
 
