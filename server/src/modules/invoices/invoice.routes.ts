@@ -6,6 +6,20 @@ import { UserRole } from '@necessity/shared';
 
 export const invoiceRouter = Router();
 
+// Allow mobile browser PDF downloads (Linking.openURL) to pass the access token via ?token=
+invoiceRouter.use((req, _res, next) => {
+  if (
+    req.method === 'GET' &&
+    req.path.endsWith('/pdf') &&
+    !req.headers.authorization &&
+    typeof req.query.token === 'string' &&
+    req.query.token.trim()
+  ) {
+    req.headers.authorization = `Bearer ${req.query.token.trim()}`;
+  }
+  next();
+});
+
 invoiceRouter.use(authenticate);
 
 const STAFF_ROLES = [

@@ -570,7 +570,7 @@ export const ProductDetailsScreen: React.FC = () => {
                       : isDistributor
                         ? 'DISTRIBUTOR CONTRACT RATE'
                         : (product as any).buyerCustomerType
-                          ? `WHOLESALE (${String((product as any).buyerCustomerType).toUpperCase()})`
+                          ? `B2B (${String((product as any).buyerCustomerType).toUpperCase()})`
                           : 'B2B RATE APPLIED'}
                   </Text>
                   {product.activeDiscount && (

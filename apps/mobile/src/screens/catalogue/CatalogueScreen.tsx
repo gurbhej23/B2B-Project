@@ -273,8 +273,8 @@ export const CatalogueScreen: React.FC = () => {
               <View>
                 <Text style={styles.priceLabel}>
                   {(item as any).buyerCustomerType
-                    ? `WHOLESALE (${String((item as any).buyerCustomerType).toUpperCase()})`
-                    : 'WHOLESALE RATE'}
+                    ? `B2B (${String((item as any).buyerCustomerType).toUpperCase()})`
+                    : 'B2B RATE'}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
                   <Text style={styles.dealerPrice}>{formatPaiseToINR(dealerPrice)}</Text>

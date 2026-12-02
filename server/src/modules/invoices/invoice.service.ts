@@ -51,6 +51,40 @@ export class InvoiceService {
       limit = 20,
     } = query;
 
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.max(1, Number(limit) || 20);
+
+    // Backfill invoices for existing active orders that do not have an invoice record yet
+    if (!orderId && (!retailerId || mongoose.Types.ObjectId.isValid(retailerId))) {
+      try {
+        const existingOrderIds = await Invoice.distinct('orderId', {
+          orderId: { $ne: null },
+        });
+        const backfillFilter: any = {
+          _id: { $nin: existingOrderIds },
+          status: { $nin: ['cancelled', 'rejected'] },
+        };
+        if (currentUser.role === UserRole.RETAILER && currentUser.retailerProfileId) {
+          backfillFilter.retailerId = new mongoose.Types.ObjectId(currentUser.retailerProfileId);
+        } else if (retailerId && mongoose.Types.ObjectId.isValid(retailerId)) {
+          backfillFilter.retailerId = new mongoose.Types.ObjectId(retailerId);
+        }
+        const missingOrders = await Order.find(backfillFilter)
+          .select('_id')
+          .limit(50)
+          .lean();
+        for (const ord of missingOrders) {
+          try {
+            await this.generateFromOrder(ord._id.toString(), currentUser);
+          } catch (syncErr: any) {
+            logger.warn(`[InvoiceService] Auto-backfill skipped for order ${ord._id}: ${syncErr.message}`);
+          }
+        }
+      } catch (backfillErr: any) {
+        logger.warn(`[InvoiceService] Order invoice backfill check failed: ${backfillErr.message}`);
+      }
+    }
+
     const andConditions: any[] = [];
 
     // Role-based scoping: Retailers only see their own invoices
@@ -110,7 +144,7 @@ export class InvoiceService {
     }
 
     const filter = andConditions.length > 0 ? { $and: andConditions } : {};
-    const skip = (page - 1) * limit;
+    const skip = (pageNum - 1) * limitNum;
 
     // Check and update overdue status dynamically
     const now = new Date();
@@ -127,7 +161,7 @@ export class InvoiceService {
       Invoice.find(filter)
         .sort({ issueDate: -1, createdAt: -1 })
         .skip(skip)
-        .limit(limit)
+        .limit(limitNum)
         .lean(),
       Invoice.countDocuments(filter),
       Invoice.aggregate([

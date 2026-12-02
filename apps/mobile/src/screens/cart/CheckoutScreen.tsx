@@ -151,6 +151,15 @@ export const CheckoutScreen: React.FC = () => {
                   name: user?.name || retailer?.businessName || '',
                 },
                 theme: { color: colors.primary },
+                method: {
+                  emi: false,
+                  paylater: false,
+                },
+                config: {
+                  display: {
+                    hide: [{ method: 'emi' }, { method: 'paylater' }],
+                  },
+                },
               };
 
               const paymentData = await RazorpayCheckout.open(options);

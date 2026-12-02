@@ -903,7 +903,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             </View>
             <ScrollView style={styles.termsScroll}>
               <Text style={styles.termsPara}>
-                1. <Text style={styles.reviewBold}>B2B Eligibility:</Text> Accounts on Necessity India are intended exclusively for commercial business entities, licensed retailers, wholesalers, and institutional buyers.
+                1. <Text style={styles.reviewBold}>B2B Eligibility:</Text> Accounts on Necessity India are intended exclusively for commercial business entities, licensed retailers, bulk buyers, and institutional buyers.
               </Text>
               <Text style={styles.termsPara}>
                 2. <Text style={styles.reviewBold}>Minimum Order Quantities (MOQ):</Text> All products are supplied in manufacturer-sealed master cartons. Orders must meet individual SKU MOQs.

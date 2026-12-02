@@ -9,6 +9,7 @@ import { discountService } from '../discounts/discount.service';
 import { auditLogger } from '../audit/audit.service';
 import { orderNotificationService } from './order-notification.service';
 import { paymentService } from '../payments/payment.service';
+import { invoiceService } from '../invoices/invoice.service';
 import { logger } from '../../config/logger';
 import { ApiError } from '../../utils/api-error';
 import { escapeRegex } from '../../utils/security';
@@ -331,7 +332,16 @@ export class OrderService {
         },
       });
 
-      // 11. Customer Email Notification (Order Placed - Pending)
+      // 11. Auto-generate invoice for the placed order (non-fatal)
+      try {
+        await invoiceService.generateFromOrder(order.id, currentUser);
+      } catch (invErr: any) {
+        logger.error(
+          `[OrderService] Non-fatal invoice generation failure on checkout for order ${order.orderNumber}: ${invErr.message}`
+        );
+      }
+
+      // 12. Customer Email Notification (Order Placed - Pending)
       try {
         await orderNotificationService.sendOrderStatusNotification(order.id, OrderStatus.PENDING);
       } catch (notifyErr: any) {
@@ -713,6 +723,25 @@ export class OrderService {
         reason,
       },
     });
+
+    // Ensure invoice exists when order progresses
+    if (
+      [
+        OrderStatus.APPROVED,
+        OrderStatus.PROCESSING,
+        OrderStatus.DISPATCHED,
+        OrderStatus.PICKED_UP,
+        OrderStatus.DELIVERED,
+      ].includes(newStatus)
+    ) {
+      try {
+        await invoiceService.generateFromOrder(order.id, currentUser);
+      } catch (invErr: any) {
+        logger.error(
+          `[OrderService] Non-fatal invoice generation failure on status update for order ${order.orderNumber}: ${invErr.message}`
+        );
+      }
+    }
 
     // Send Customer Email Notification for Order Status transitions
     try {

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { mobileApi, extractErrorMessage, getBaseUrl } from '../../../lib/api';
+import { SecureSession } from '../../../lib/secure-store';
 import { formatPaiseToINR, OrderStatus } from '@necessity/shared';
 import { Order } from '../../types/models';
 import { colors } from '../../theme/colors';
@@ -46,13 +47,10 @@ export const OrderDetailsScreen: React.FC = () => {
   const handleDownloadPdf = async () => {
     if (!invoice) return;
     try {
-      const pdfUrl = `${getBaseUrl()}/invoices/${invoice.id || invoice._id}/pdf`;
-      const supported = await Linking.canOpenURL(pdfUrl);
-      if (supported) {
-        await Linking.openURL(pdfUrl);
-      } else {
-        Alert.alert('PDF Viewer', 'Please open this URL in your device browser: ' + pdfUrl);
-      }
+      const token = await SecureSession.getItem('necessity_access_token');
+      const basePdfUrl = `${getBaseUrl()}/invoices/${invoice.id || invoice._id}/pdf`;
+      const pdfUrl = token ? `${basePdfUrl}?token=${encodeURIComponent(token)}` : basePdfUrl;
+      await Linking.openURL(pdfUrl);
     } catch (err: any) {
       Alert.alert('Download Error', extractErrorMessage(err) || 'Could not open invoice PDF.');
     }
@@ -149,6 +147,15 @@ export const OrderDetailsScreen: React.FC = () => {
           name: user?.name || retailer?.businessName || order.retailerName || '',
         },
         theme: { color: colors.primary },
+        method: {
+          emi: false,
+          paylater: false,
+        },
+        config: {
+          display: {
+            hide: [{ method: 'emi' }, { method: 'paylater' }],
+          },
+        },
       };
 
       const paymentData = await RazorpayCheckout.open(options);
