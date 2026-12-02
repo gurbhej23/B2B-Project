@@ -155,13 +155,13 @@ export class InvoicePdfGenerator {
     // Total width = 545.28
     const cols = [
       { id: 'sn', label: 'S.N.', x: margin, w: 22, align: 'center' },
-      { id: 'item', label: 'Item Name', x: margin + 22, w: 237, align: 'left' },
-      { id: 'gst', label: 'Gst Slab', x: margin + 259, w: 42, align: 'center' },
-      { id: 'qty', label: 'Qty. Unit', x: margin + 301, w: 52, align: 'center' },
-      { id: 'mrp', label: 'MRP', x: margin + 353, w: 45, align: 'right' },
-      { id: 'price', label: 'Price', x: margin + 398, w: 48, align: 'right' },
-      { id: 'dis', label: 'Dis.', x: margin + 446, w: 38, align: 'right' },
-      { id: 'amt', label: 'Amount (Rs.)', x: margin + 484, w: 61, align: 'right' },
+      { id: 'item', label: 'Item Name', x: margin + 22, w: 205, align: 'left' },
+      { id: 'qty', label: 'QTY', x: margin + 227, w: 36, align: 'center' },
+      { id: 'unitPrice', label: 'UNIT PRICE', x: margin + 263, w: 56, align: 'right' },
+      { id: 'taxable', label: 'TAXABLE', x: margin + 319, w: 58, align: 'right' },
+      { id: 'gstPct', label: 'GST%', x: margin + 377, w: 36, align: 'center' },
+      { id: 'gstAmt', label: 'GST AMOUNT', x: margin + 413, w: 64, align: 'right' },
+      { id: 'lineTotal', label: 'LINE TOTAL', x: margin + 477, w: 68.28, align: 'right' },
     ];
 
     // Table Header Row
@@ -187,27 +187,39 @@ export class InvoicePdfGenerator {
     const items = invoice.items || [];
     const itemRowHeight = 14;
 
+    const formatRs = (paise: number) =>
+      `Rs.${((Number(paise) || 0) / 100).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+
     items.forEach((item, idx) => {
       const rowY = currentY;
-      const unitPriceRupees = ((Number(item.unitPricePaise) || 0) / 100).toFixed(2);
-      const lineTotalRupees = ((Number(item.totalPaise) || 0) / 100).toFixed(2);
-      const gstPercent = `${Number(item.gstRatePercent) || 0}%`;
       const qtyNum = Number(item.quantity) || 1;
-      const qtyStr = `${qtyNum.toFixed(2)} Pcs.`;
+      const unitPriceStr = formatRs(item.unitPricePaise);
+      const taxablePaise =
+        typeof item.taxableAmountPaise === 'number'
+          ? item.taxableAmountPaise
+          : Math.round((Number(item.unitPricePaise) || 0) * qtyNum);
+      const taxableStr = formatRs(taxablePaise);
+      const gstPercent = `${Number(item.gstRatePercent) || 0}%`;
+      const gstAmountPaise =
+        (Number(item.cgstPaise) || 0) +
+        (Number(item.sgstPaise) || 0) +
+        (Number(item.igstPaise) || 0);
+      const gstAmountStr = formatRs(gstAmountPaise);
+      const lineTotalStr = formatRs(item.totalPaise);
       totalPcs += qtyNum;
-
-      // Estimate MRP from line total or standard markup
-      const mrpRupees = (((Number(item.unitPricePaise) || 0) * 1.4) / 100).toFixed(2);
 
       doc.fontSize(7).font('Helvetica');
       doc.text(String(idx + 1) + '.', cols[0].x + 2, rowY + 3, { width: cols[0].w - 4, align: 'center' });
       doc.text((item.name || 'Item').toUpperCase(), cols[1].x + 4, rowY + 3, { width: cols[1].w - 6, align: 'left', ellipsis: true });
-      doc.text(gstPercent, cols[2].x + 2, rowY + 3, { width: cols[2].w - 4, align: 'center' });
-      doc.text(qtyStr, cols[3].x + 2, rowY + 3, { width: cols[3].w - 4, align: 'center' });
-      doc.text(mrpRupees, cols[4].x + 2, rowY + 3, { width: cols[4].w - 4, align: 'right' });
-      doc.text(unitPriceRupees, cols[5].x + 2, rowY + 3, { width: cols[5].w - 4, align: 'right' });
-      doc.text('0.00 %', cols[6].x + 2, rowY + 3, { width: cols[6].w - 4, align: 'right' });
-      doc.text(lineTotalRupees, cols[7].x + 2, rowY + 3, { width: cols[7].w - 4, align: 'right' });
+      doc.text(String(qtyNum), cols[2].x + 2, rowY + 3, { width: cols[2].w - 4, align: 'center' });
+      doc.text(unitPriceStr, cols[3].x + 2, rowY + 3, { width: cols[3].w - 4, align: 'right' });
+      doc.text(taxableStr, cols[4].x + 2, rowY + 3, { width: cols[4].w - 4, align: 'right' });
+      doc.text(gstPercent, cols[5].x + 2, rowY + 3, { width: cols[5].w - 4, align: 'center' });
+      doc.text(gstAmountStr, cols[6].x + 2, rowY + 3, { width: cols[6].w - 4, align: 'right' });
+      doc.font('Helvetica-Bold').text(lineTotalStr, cols[7].x + 2, rowY + 3, { width: cols[7].w - 4, align: 'right' });
 
       currentY += itemRowHeight;
     });
