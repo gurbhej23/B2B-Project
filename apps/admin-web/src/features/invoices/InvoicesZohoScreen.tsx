@@ -800,6 +800,117 @@ export const InvoicesZohoScreen: React.FC = () => {
                   </table>
                 </div>
 
+                {/* Mobile & Tablet Invoices Cards View */}
+                <div className="block lg:hidden divide-y divide-[#F0E0D5]/60 bg-white">
+                  {invoices.map((inv) => {
+                    const isOverdue =
+                      inv.status === InvoiceStatus.OVERDUE ||
+                      (inv.outstandingAmountPaise > 0 && new Date(inv.dueDate) < new Date());
+
+                    return (
+                      <div key={inv.id} className="p-4 space-y-3 hover:bg-[#FFF8F3]/30 transition-colors">
+                        {/* Card Header: Invoice Number & Status */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold text-slate-900 text-sm font-mono">
+                                {inv.invoiceNumber}
+                              </span>
+                              {inv.status === InvoiceStatus.DRAFT && (
+                                <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-semibold border border-slate-200">
+                                  Proforma
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs font-semibold text-slate-800 mt-1 truncate">
+                              {inv.retailerBusinessName}
+                            </div>
+                            {(inv.orderNumber || inv.retailerGstin) && (
+                              <div className="text-[11px] text-slate-400 font-mono mt-0.5 truncate">
+                                {inv.orderNumber ? `Order #${inv.orderNumber}` : ''}
+                                {inv.orderNumber && inv.retailerGstin ? ' • ' : ''}
+                                {inv.retailerGstin ? `GST: ${inv.retailerGstin}` : ''}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="shrink-0">
+                            {renderStatusBadge(isOverdue && inv.outstandingAmountPaise > 0 ? InvoiceStatus.OVERDUE : inv.status)}
+                          </div>
+                        </div>
+
+                        {/* Amounts & Dates Grid */}
+                        <div className="grid grid-cols-2 gap-2.5 bg-[#FFF8F3]/60 border border-[#F0E0D5]/80 rounded-xl p-2.5 text-xs">
+                          <div>
+                            <span className="text-[10px] text-[#737373] uppercase font-bold block">Total Amount</span>
+                            <span className="font-bold text-slate-900 font-mono">
+                              {formatPaiseToINR(inv.totalPaise)}
+                            </span>
+                            <span className="text-[10px] text-slate-500 block mt-0.5">
+                              {new Date(inv.issueDate).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-[#737373] uppercase font-bold block">Balance Due</span>
+                            <span
+                              className={`font-bold font-mono ${inv.outstandingAmountPaise === 0
+                                ? 'text-emerald-600'
+                                : isOverdue
+                                  ? 'text-rose-600'
+                                  : 'text-[#E95B2A]'
+                                }`}
+                            >
+                              {formatPaiseToINR(inv.outstandingAmountPaise)}
+                            </span>
+                            <span className={`text-[10px] block mt-0.5 ${isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-500'}`}>
+                              Due: {new Date(inv.dueDate).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Card Actions */}
+                        <div className="flex items-center gap-2 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadPdf(inv.id, inv.invoiceNumber)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#F47732] bg-white hover:bg-[#FFF8F3] rounded-lg border border-slate-200 transition-colors"
+                            title="Download Tax Invoice PDF"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>PDF</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDetails(inv.id)}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#F47732] border border-[#F47732] rounded-lg hover:bg-[#FFF8F3] transition-colors"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View Details</span>
+                          </button>
+                          {isZohoActive && (
+                            <button
+                              type="button"
+                              onClick={() => handleSyncInvoice(inv.id)}
+                              disabled={syncingInvoiceId === inv.id}
+                              className="inline-flex items-center justify-center px-3 py-2 text-xs font-semibold text-[#E95B2A] border border-[#E95B2A] rounded-lg hover:bg-[#FFF8F3] transition-colors disabled:opacity-50"
+                            >
+                              {syncingInvoiceId === inv.id ? 'Syncing...' : 'Zoho'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
                 {/* Footer / Pagination matching Orders table */}
                 <div className="p-4 bg-[#FFF8F3] border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <p className="text-xs text-slate-500 font-medium">
