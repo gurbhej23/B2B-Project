@@ -62,14 +62,14 @@ export function calculateGstBreakdown(
       totalTaxPaise: igstPaise,
     };
   } else {
-    const halfRate = gstRatePercent / 2;
-    const cgstPaise = Math.round((taxableAmountPaise * halfRate) / 100);
-    const sgstPaise = Math.round((taxableAmountPaise * halfRate) / 100);
+    const totalTaxPaise = Math.round((taxableAmountPaise * gstRatePercent) / 100);
+    const cgstPaise = Math.floor(totalTaxPaise / 2);
+    const sgstPaise = totalTaxPaise - cgstPaise;
     return {
       cgstPaise,
       sgstPaise,
       igstPaise: 0,
-      totalTaxPaise: cgstPaise + sgstPaise,
+      totalTaxPaise,
     };
   }
 }

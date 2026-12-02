@@ -1043,11 +1043,11 @@ export const InvoicesZohoScreen: React.FC = () => {
                     <tr className="h-9">
                       <th className="py-2 px-3 text-left">SKU / Item</th>
                       <th className="py-2 px-3 text-center">Qty</th>
-                      <th className="py-2 px-3 text-right">Unit Price</th>
-                      <th className="py-2 px-3 text-right">Taxable</th>
+                      <th className="py-2 px-3 text-center">Unit Price</th>
+                      <th className="py-2 px-3 text-center">Taxable</th>
                       <th className="py-2 px-3 text-center">GST%</th>
-                      <th className="py-2 px-3 text-right">GST Amount</th>
-                      <th className="py-2 px-3 text-right">Line Total</th>
+                      <th className="py-2 px-3 text-center">GST Amount</th>
+                      <th className="py-2 px-3 text-center">Line Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F0E0D5] bg-white">
@@ -1060,11 +1060,11 @@ export const InvoicesZohoScreen: React.FC = () => {
                             <div className="font-mono text-[10px] text-[#737373]">{item.sku}</div>
                           </td>
                           <td className="py-2.5 px-3 text-center font-semibold text-[#292929]">{item.quantity}</td>
-                          <td className="py-2.5 px-3 text-right font-mono">{formatPaiseToINR(item.unitPricePaise)}</td>
-                          <td className="py-2.5 px-3 text-right font-mono">{formatPaiseToINR(item.taxableAmountPaise)}</td>
+                          <td className="py-2.5 px-3 text-center font-mono">{formatPaiseToINR(item.unitPricePaise)}</td>
+                          <td className="py-2.5 px-3 text-center font-mono">{formatPaiseToINR(item.taxableAmountPaise)}</td>
                           <td className="py-2.5 px-3 text-center font-semibold text-[#737373]">{item.gstRatePercent}%</td>
-                          <td className="py-2.5 px-3 text-right font-mono text-[#737373]">{formatPaiseToINR(taxTotal)}</td>
-                          <td className="py-2.5 px-3 text-right font-mono font-bold text-[#292929]">
+                          <td className="py-2.5 px-3 text-center font-mono text-[#737373]">{formatPaiseToINR(taxTotal)}</td>
+                          <td className="py-2.5 px-3 text-center font-mono font-bold text-[#292929]">
                             {formatPaiseToINR(item.totalPaise)}
                           </td>
                         </tr>

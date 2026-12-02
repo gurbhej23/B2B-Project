@@ -308,9 +308,9 @@ export class CartService {
       let itemIgstPaise = 0;
 
       if (isIntraState) {
-        const halfRate = it.effectiveGstRate / 2;
-        itemCgstPaise = Math.round((finalItemTaxablePaise * halfRate) / 100);
-        itemSgstPaise = Math.round((finalItemTaxablePaise * halfRate) / 100);
+        const totalItemGstPaise = Math.round((finalItemTaxablePaise * it.effectiveGstRate) / 100);
+        itemCgstPaise = Math.floor(totalItemGstPaise / 2);
+        itemSgstPaise = totalItemGstPaise - itemCgstPaise;
       } else {
         itemIgstPaise = Math.round((finalItemTaxablePaise * it.effectiveGstRate) / 100);
       }

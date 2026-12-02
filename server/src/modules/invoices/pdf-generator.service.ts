@@ -154,21 +154,23 @@ export class InvoicePdfGenerator {
     // Table Columns Configuration
     // Total width = 545.28
     const cols = [
-      { id: 'sn', label: 'S.N.', x: margin, w: 22, align: 'center' },
-      { id: 'item', label: 'Item Name', x: margin + 22, w: 205, align: 'left' },
-      { id: 'qty', label: 'QTY', x: margin + 227, w: 36, align: 'center' },
-      { id: 'unitPrice', label: 'UNIT PRICE', x: margin + 263, w: 56, align: 'right' },
-      { id: 'taxable', label: 'TAXABLE', x: margin + 319, w: 58, align: 'right' },
-      { id: 'gstPct', label: 'GST%', x: margin + 377, w: 36, align: 'center' },
-      { id: 'gstAmt', label: 'GST AMOUNT', x: margin + 413, w: 64, align: 'right' },
-      { id: 'lineTotal', label: 'LINE TOTAL', x: margin + 477, w: 68.28, align: 'right' },
+      { id: 'sn', label: 'S.N.', x: margin, w: 20, align: 'center' },
+      { id: 'item', label: 'Item Name', x: margin + 20, w: 141.28, align: 'left' },
+      { id: 'qty', label: 'QTY', x: margin + 161.28, w: 26, align: 'center' },
+      { id: 'unitPrice', label: 'UNIT PRICE', x: margin + 187.28, w: 48, align: 'center' },
+      { id: 'grossAmt', label: 'GROSS AMOUNT', x: margin + 235.28, w: 60, align: 'center' },
+      { id: 'discount', label: 'DISCOUNT', x: margin + 295.28, w: 46, align: 'center' },
+      { id: 'taxable', label: 'TAXABLE', x: margin + 341.28, w: 52, align: 'center' },
+      { id: 'gstPct', label: 'GST%', x: margin + 393.28, w: 30, align: 'center' },
+      { id: 'gstAmt', label: 'GST AMOUNT', x: margin + 423.28, w: 56, align: 'center' },
+      { id: 'lineTotal', label: 'LINE TOTAL', x: margin + 479.28, w: 66, align: 'center' },
     ];
 
     // Table Header Row
     const tableHeaderY = currentY;
     const headerRowHeight = 15;
 
-    doc.fontSize(7).font('Helvetica-Bold').fillColor('#000000');
+    doc.fontSize(6.2).font('Helvetica-Bold').fillColor('#000000');
     cols.forEach((col) => {
       doc.text(col.label, col.x + 2, tableHeaderY + 4, {
         width: col.w - 4,
@@ -196,30 +198,38 @@ export class InvoicePdfGenerator {
     items.forEach((item, idx) => {
       const rowY = currentY;
       const qtyNum = Number(item.quantity) || 1;
-      const unitPriceStr = formatRs(item.unitPricePaise);
+      const unitPricePaise = Number(item.unitPricePaise) || 0;
+      const grossPaise = Math.round(unitPricePaise * qtyNum);
       const taxablePaise =
         typeof item.taxableAmountPaise === 'number'
           ? item.taxableAmountPaise
-          : Math.round((Number(item.unitPricePaise) || 0) * qtyNum);
-      const taxableStr = formatRs(taxablePaise);
+          : grossPaise;
+      const discountPaise = Math.max(0, grossPaise - taxablePaise);
       const gstPercent = `${Number(item.gstRatePercent) || 0}%`;
       const gstAmountPaise =
         (Number(item.cgstPaise) || 0) +
         (Number(item.sgstPaise) || 0) +
         (Number(item.igstPaise) || 0);
+
+      const unitPriceStr = formatRs(unitPricePaise);
+      const grossStr = formatRs(grossPaise);
+      const discountStr = formatRs(discountPaise);
+      const taxableStr = formatRs(taxablePaise);
       const gstAmountStr = formatRs(gstAmountPaise);
       const lineTotalStr = formatRs(item.totalPaise);
       totalPcs += qtyNum;
 
-      doc.fontSize(7).font('Helvetica');
+      doc.fontSize(6.8).font('Helvetica');
       doc.text(String(idx + 1) + '.', cols[0].x + 2, rowY + 3, { width: cols[0].w - 4, align: 'center' });
-      doc.text((item.name || 'Item').toUpperCase(), cols[1].x + 4, rowY + 3, { width: cols[1].w - 6, align: 'left', ellipsis: true });
+      doc.text((item.name || 'Item').toUpperCase(), cols[1].x + 3, rowY + 3, { width: cols[1].w - 5, align: 'left', ellipsis: true });
       doc.text(String(qtyNum), cols[2].x + 2, rowY + 3, { width: cols[2].w - 4, align: 'center' });
-      doc.text(unitPriceStr, cols[3].x + 2, rowY + 3, { width: cols[3].w - 4, align: 'right' });
-      doc.text(taxableStr, cols[4].x + 2, rowY + 3, { width: cols[4].w - 4, align: 'right' });
-      doc.text(gstPercent, cols[5].x + 2, rowY + 3, { width: cols[5].w - 4, align: 'center' });
-      doc.text(gstAmountStr, cols[6].x + 2, rowY + 3, { width: cols[6].w - 4, align: 'right' });
-      doc.font('Helvetica-Bold').text(lineTotalStr, cols[7].x + 2, rowY + 3, { width: cols[7].w - 4, align: 'right' });
+      doc.text(unitPriceStr, cols[3].x + 2, rowY + 3, { width: cols[3].w - 4, align: 'center' });
+      doc.text(grossStr, cols[4].x + 2, rowY + 3, { width: cols[4].w - 4, align: 'center' });
+      doc.text(discountStr, cols[5].x + 2, rowY + 3, { width: cols[5].w - 4, align: 'center' });
+      doc.text(taxableStr, cols[6].x + 2, rowY + 3, { width: cols[6].w - 4, align: 'center' });
+      doc.text(gstPercent, cols[7].x + 2, rowY + 3, { width: cols[7].w - 4, align: 'center' });
+      doc.text(gstAmountStr, cols[8].x + 2, rowY + 3, { width: cols[8].w - 4, align: 'center' });
+      doc.font('Helvetica-Bold').text(lineTotalStr, cols[9].x + 2, rowY + 3, { width: cols[9].w - 4, align: 'center' });
 
       currentY += itemRowHeight;
     });
@@ -238,32 +248,14 @@ export class InvoicePdfGenerator {
     currentY = tableEndLineY;
     doc.moveTo(margin, currentY).lineTo(margin + contentWidth, currentY).stroke();
 
-    // Subtotal Row & Round Off
+    // Subtotal Row (exact totalPaise without rounding)
     const totalRupees = (Number(invoice.totalPaise) || 0) / 100;
-    const integerTotal = Math.max(0, Math.round(totalRupees));
-    const roundOff = (integerTotal - totalRupees).toFixed(2);
-
     const subtotalText = totalRupees.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const grandTotalText = integerTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    // Subtotal
-    doc.fontSize(7.5).font('Helvetica-Bold');
-    doc.text(subtotalText, cols[7].x + 2, currentY + 3, { width: cols[7].w - 4, align: 'right' });
-    currentY += 12;
-
-    // Round Off
-    doc.fontSize(7).font('Helvetica');
-    doc.text('Less : Rounded Off (-)', cols[3].x, currentY + 2, { width: cols[4].w + cols[5].w + cols[6].w, align: 'right' });
-    doc.text(roundOff, cols[7].x + 2, currentY + 2, { width: cols[7].w - 4, align: 'right' });
-    currentY += 12;
-
-    doc.moveTo(margin, currentY).lineTo(margin + contentWidth, currentY).stroke();
-
-    // Grand Total Row
     doc.fontSize(8).font('Helvetica-Bold');
-    doc.text('Grand Total', margin + 120, currentY + 4);
-    doc.text(`${totalPcs.toFixed(2)} Pcs.`, cols[3].x, currentY + 4, { width: cols[3].w, align: 'center' });
-    doc.text(`Rs. ${grandTotalText}`, cols[7].x + 2, currentY + 4, { width: cols[7].w - 4, align: 'right' });
+    doc.text('Subtotal', margin + 100, currentY + 4);
+    doc.text(`${totalPcs} Pcs.`, cols[2].x - 6, currentY + 4, { width: cols[2].w + 12, align: 'center' });
+    doc.text(`Rs. ${subtotalText}`, cols[9].x + 2, currentY + 4, { width: cols[9].w - 4, align: 'right' });
 
     currentY += 16;
     doc.moveTo(margin, currentY).lineTo(margin + contentWidth, currentY).stroke();
@@ -367,7 +359,7 @@ export class InvoicePdfGenerator {
     doc.moveTo(margin, currentY).lineTo(margin + contentWidth, currentY).stroke();
 
     // Amount in Words
-    const words = amountInWordsINR(integerTotal);
+    const words = amountInWordsINR(Math.max(0, Math.round(totalRupees)));
     doc.fontSize(8).font('Helvetica-Bold').text(words, margin + 8, currentY + 4);
 
     currentY += 16;
